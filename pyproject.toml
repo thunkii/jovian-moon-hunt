@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jovian-moon-hunt"
+version = "1.0.0"
+description = "Archival image search, CADC SODA shift-and-stack recovery, N-body orbit fitting, and 3D orbital visualization for irregular moons of Jupiter"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "astropy>=6.0",
+    "sep>=1.2",
+    "certifi>=2024.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["jovian_moons*"]

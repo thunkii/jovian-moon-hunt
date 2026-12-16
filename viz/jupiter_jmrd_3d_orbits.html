@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jupiter Irregular Moon System — 3D Orbital Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --background: #070b14;
+    --card: #0f172a;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --border: #1e293b;
+    --secondary: #1e293b;
+    --primary: #22d3ee;
+    --primary-foreground: #070b14;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not(.dark) {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #cbd5e1;
+      --secondary: #f1f5f9;
+      --primary: #0891b2;
+      --primary-foreground: #ffffff;
+    }
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas { display: block; touch-action: none; }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+  .chip-active {
+    background: var(--secondary);
+    border-color: var(--primary);
+    color: var(--foreground);
+  }
+  .chip-inactive {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted-foreground);
+    opacity: 0.65;
+  }
+  .tab-active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .tab-inactive {
+    background: var(--secondary);
+    color: var(--muted-foreground);
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+
+  <!-- Header -->
+  <header class="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
+            Jupiter Moon System &mdash; 3D Orbital Explorer
+          </h1>
+          <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium">
+            J2000 Ecliptic &middot; Epoch 2025-01-01
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          16 JMRD moons (&ge;14d arc, N-body fitted) alongside 115 known Jovian moons (JPL Horizons) &middot; Hill sphere R<sub>H</sub> &approx; 53.1 Mkm
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+          <button id="btnView3D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-active">3D Orbits</button>
+          <button id="btnView2D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive">2D (a, i) &amp; (a, e)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 min-h-0">
+
+    <!-- Left Viewport Column -->
+    <section class="flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-h-[560px]">
+      <!-- Canvas Stage -->
+      <div id="stageWrap" class="relative flex-1 min-h-[480px] overflow-hidden select-none">
+        <canvas id="mainCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- Camera Presets (3D only) -->
+        <div id="camPresets" class="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[70%] pointer-events-auto">
+          <button data-preset="iso" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Isometric</button>
+          <button data-preset="top" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Top-Down</button>
+          <button data-preset="edge" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Edge-On</button>
+          <button data-preset="outer" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Carme / Ananke</button>
+          <button data-preset="inner" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Inner &amp; Himalia</button>
+          <button data-preset="galilean" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Galileans</button>
+        </div>
+
+        <!-- HUD Top Right -->
+        <div class="absolute top-3 right-3 text-right pointer-events-none">
+          <div class="inline-block rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 shadow-sm">
+            <div id="hudDate" class="text-xs font-semibold font-mono text-[var(--foreground)]">2025-01-01</div>
+            <div id="hudCam" class="text-xs text-[var(--muted-foreground)] font-mono">d = 68.0 Mkm</div>
+          </div>
+        </div>
+
+        <!-- Bottom-left Controls Hint -->
+        <div id="controlsHint" class="absolute bottom-3 left-3 pointer-events-none hidden sm:block">
+          <div class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] shadow-sm">
+            Drag: rotate &middot; Scroll: zoom &middot; Shift+Drag: pan &middot; Click moon: inspect &middot; Dbl-click: reset
+          </div>
+        </div>
+
+        <!-- Zoom +/- Buttons (Bottom Right) -->
+        <div id="zoomControls" class="absolute bottom-3 right-3 flex flex-col gap-1 pointer-events-auto">
+          <button id="btnZoomIn" title="Zoom In" class="w-8 h-8 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold text-sm flex items-center justify-center shadow-sm">+</button>
+          <button id="btnZoomOut" title="Zoom Out" class="w-8 h-8 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold text-sm flex items-center justify-center shadow-sm">&minus;</button>
+        </div>
+
+        <!-- Floating Hover Tooltip -->
+        <div id="hoverTip" class="hidden absolute z-20 pointer-events-none rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 shadow-lg max-w-[260px]">
+          <div id="tipTitle" class="text-xs font-semibold text-[var(--foreground)]"></div>
+          <div id="tipSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></div>
+          <div id="tipElem" class="text-xs font-mono text-[var(--foreground)] mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Transport & Display Options -->
+      <div class="border-t border-[var(--border)] bg-[var(--card)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Time Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPlay" class="text-xs font-medium px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition min-w-[74px]">
+            Pause
+          </button>
+          <button id="btnStepBack" class="text-xs px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)]">&minus;30d</button>
+          <button id="btnStepFwd" class="text-xs px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)]">+30d</button>
+          <button id="btnResetTime" class="text-xs px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">2025-01-01</button>
+          <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] ml-1">
+            <span>Speed</span>
+            <select id="selSpeed" class="text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1">
+              <option value="-60">&minus;60 d/s</option>
+              <option value="15">15 d/s</option>
+              <option value="45" selected>45 d/s</option>
+              <option value="120">120 d/s</option>
+              <option value="300">300 d/s</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Visual Toggles -->
+        <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkJmrdLabels" type="checkbox" checked class="rounded" />
+            <span>JMRD labels</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkKnownLabels" type="checkbox" class="rounded" />
+            <span>Major known</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkHill" type="checkbox" checked class="rounded" />
+            <span>Hill sphere</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkGrid" type="checkbox" checked class="rounded" />
+            <span>Ecliptic grid</span>
+          </label>
+          <label class="flex items-center gap-1.5">
+            <span>Known trails</span>
+            <select id="selKnownAlpha" class="text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-1.5 py-1">
+              <option value="0">Off</option>
+              <option value="0.22" selected>Subtle</option>
+              <option value="0.52">Bright</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar -->
+    <aside class="flex flex-col gap-3 min-h-0">
+
+      <!-- Selected Moon Inspector -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="inspSwatch" class="inline-block w-3 h-3 rounded-sm shrink-0"></span>
+              <h2 id="inspName" class="text-sm font-semibold text-[var(--foreground)] truncate">Select a moon</h2>
+              <span id="inspBadge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium"></span>
+            </div>
+            <div id="inspGroup" class="text-xs text-[var(--muted-foreground)] mt-1"></div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btnFocusSel" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)]">Frame</button>
+            <button id="btnClearSel" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">&times;</button>
+          </div>
+        </div>
+
+        <!-- Optional note callout -->
+        <div id="inspLinkBox" class="hidden mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)]"></div>
+
+        <!-- Orbital Elements Grid -->
+        <div id="inspGrid" class="mt-3 grid grid-cols-3 gap-2"></div>
+
+        <!-- JMRD Fit Metadata -->
+        <div id="inspJmrdMeta" class="hidden mt-3 pt-2.5 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1"></div>
+      </div>
+
+      <!-- Layer Filters -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Layers &amp; Families</h3>
+          <div class="flex gap-1.5">
+            <button id="btnLayerAll" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]">All</button>
+            <button id="btnLayerJmrd" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]">JMRD Only</button>
+          </div>
+        </div>
+        <div id="layerChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Searchable Moon Catalog -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col flex-1 min-h-[220px] max-h-[360px]">
+        <div class="flex items-center gap-2 mb-2">
+          <input id="txtSearch" type="text" placeholder="Search 131 moons..." class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          <div class="inline-flex rounded-md border border-[var(--border)] p-0.5 bg-[var(--background)] shrink-0">
+            <button data-cat="all" class="cat-btn text-xs px-2 py-1 rounded tab-active">All</button>
+            <button data-cat="jmrd" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">JMRD</button>
+            <button data-cat="known" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">Known</button>
+          </div>
+        </div>
+        <div id="moonList" class="flex-1 overflow-y-auto scroll-thin divide-y divide-[var(--border)] pr-1"></div>
+      </div>
+
+    </aside>
+  </main>
+
+<script>
+(() => {
+  // === EMBEDDED DATASET (20 JMRD >=14d + 115 Known Moons, J2000 Ecliptic, Epoch 2025-01-01) ===
+  const RAW = {"jmrd":[{"n":"JMRD253","g":"Carme","j":1,"my":1,"a":24.324,"e":0.1967,"i":165.08,"om":172.14,"w":146.88,"M":137.2,"P":775.0,"arc":8363.3,"nobs":23,"rms":0.271,"H":18.09,"span":"2002-01-10 to 2024-12-03","ep":"2003-02-08"},{"n":"JMRD261","g":"Carme","j":1,"my":1,"a":23.803,"e":0.3089,"i":164.18,"om":203.66,"w":239.82,"M":56.51,"P":750.2,"arc":7537.0,"nobs":19,"rms":0.228,"H":17.27,"span":"2002-01-10 to 2022-08-30","ep":"2003-02-12"},{"n":"JMRD238","g":"Carme","j":1,"my":1,"a":24.567,"e":0.1907,"i":166.8,"om":72.34,"w":295.62,"M":251.83,"P":786.6,"arc":7210.0,"nobs":21,"rms":0.27,"H":17.14,"span":"2001-12-10 to 2021-09-06","ep":"2003-02-12"},{"n":"JMRD234","g":"Carme","j":1,"my":1,"a":23.7,"e":0.2091,"i":164.22,"om":335.23,"w":302.41,"M":165.43,"P":745.4,"arc":7179.2,"nobs":18,"rms":0.109,"H":17.32,"span":"2002-01-10 to 2021-09-06","ep":"2003-02-12"},{"n":"JMRD252","g":"Carme","j":1,"my":1,"a":23.97,"e":0.1612,"i":164.5,"om":291.95,"w":251.56,"M":145.23,"P":758.1,"arc":6788.0,"nobs":27,"rms":0.255,"H":17.16,"span":"2003-02-05 to 2021-09-06","ep":"2003-02-25"},{"n":"JMRD236","g":"Carme","j":1,"my":1,"a":22.706,"e":0.2232,"i":162.5,"om":314.93,"w":7.16,"M":180.5,"P":699.0,"arc":5965.9,"nobs":33,"rms":0.342,"H":17.06,"span":"2002-01-10 to 2018-05-12","ep":"2003-02-12"},{"n":"JMRD227","g":"Carme","j":1,"my":1,"a":23.071,"e":0.2061,"i":165.84,"om":42.39,"w":133.42,"M":334.75,"P":715.9,"arc":5139.4,"nobs":21,"rms":0.185,"H":16.98,"span":"2002-01-10 to 2016-02-05","ep":"2003-02-06"},{"n":"JMRD226","g":"Carme","j":1,"my":1,"a":24.574,"e":0.2744,"i":166.97,"om":53.72,"w":90.16,"M":238.22,"P":787.0,"arc":5133.2,"nobs":26,"rms":0.192,"H":16.97,"span":"2003-02-05 to 2017-02-24","ep":"2003-02-24"},{"n":"JMRD235","g":"Carme","j":1,"my":0,"a":23.13,"e":0.1972,"i":163.86,"om":287.17,"w":160.87,"M":354.45,"P":718.7,"arc":29.8,"nobs":10,"rms":0.239,"H":17.57,"span":"2003-02-05 to 2003-03-07","ep":"2003-02-15"},{"n":"JMRD223","g":"Himalia","j":1,"my":0,"a":11.941,"e":0.2754,"i":29.64,"om":82.05,"w":285.43,"M":226.77,"P":266.6,"arc":29.8,"nobs":14,"rms":0.205,"H":16.97,"span":"2003-02-05 to 2003-03-07","ep":"2003-02-08"},{"n":"JMRD242","g":"Carme","j":1,"my":0,"a":23.703,"e":0.1841,"i":163.33,"om":279.0,"w":186.61,"M":75.04,"P":745.5,"arc":29.0,"nobs":14,"rms":0.192,"H":17.27,"span":"2003-02-05 to 2003-03-06","ep":"2003-02-12"},{"n":"JMRD250","g":"Carme","j":1,"my":0,"a":25.581,"e":0.3691,"i":163.77,"om":37.71,"w":170.41,"M":222.3,"P":835.8,"arc":20.1,"nobs":12,"rms":0.253,"H":17.47,"span":"2003-02-05 to 2003-02-25","ep":"2003-02-08"},{"n":"JMRD257","g":"Ananke","j":1,"my":0,"a":21.952,"e":0.1575,"i":148.78,"om":191.44,"w":170.05,"M":114.8,"P":664.5,"arc":20.1,"nobs":11,"rms":0.137,"H":17.27,"span":"2003-02-05 to 2003-02-25","ep":"2003-02-08"},{"n":"JMRD256","g":"Ananke","j":1,"my":0,"a":20.91,"e":0.203,"i":146.82,"om":125.91,"w":66.67,"M":129.97,"P":617.7,"arc":20.0,"nobs":10,"rms":0.127,"H":17.17,"span":"2003-02-05 to 2003-02-25","ep":"2003-02-08"},{"n":"JMRD233","g":"Carme","j":1,"my":0,"a":23.482,"e":0.2639,"i":165.19,"om":32.44,"w":310.66,"M":117.25,"P":735.1,"arc":19.1,"nobs":11,"rms":0.118,"H":17.37,"span":"2003-02-05 to 2003-02-24","ep":"2003-02-12"},{"n":"JMRD258","g":"Carme","j":1,"my":0,"a":23.705,"e":0.264,"i":167.08,"om":105.02,"w":119.85,"M":352.13,"P":745.6,"arc":19.0,"nobs":10,"rms":0.148,"H":16.66,"span":"2003-02-05 to 2003-02-24","ep":"2003-02-12"}],"known":[{"n":"Metis","g":"Inner","j":0,"my":1,"a":0.129,"e":0.007,"i":2.22,"om":337.89,"w":0.71,"M":352.83,"P":0.3,"r":21.5},{"n":"Adrastea","g":"Inner","j":0,"my":1,"a":0.13,"e":0.0065,"i":2.22,"om":337.65,"w":189.39,"M":355.91,"P":0.3,"r":8.2},{"n":"Amalthea","g":"Inner","j":0,"my":1,"a":0.182,"e":0.0061,"i":2.11,"om":347.42,"w":0.02,"M":335.94,"P":0.5,"r":83.5},{"n":"Thebe","g":"Inner","j":0,"my":1,"a":0.222,"e":0.0154,"i":1.76,"om":309.49,"w":202.98,"M":198.87,"P":0.7,"r":49.3},{"n":"Io","g":"Galilean","j":0,"my":1,"a":0.422,"e":0.0042,"i":2.18,"om":338.07,"w":164.65,"M":74.89,"P":1.8,"r":1821.5},{"n":"Europa","g":"Galilean","j":0,"my":1,"a":0.671,"e":0.0097,"i":2.25,"om":326.03,"w":349.2,"M":40.73,"P":3.6,"r":1560.8},{"n":"Ganymede","g":"Galilean","j":0,"my":1,"a":1.071,"e":0.0017,"i":2.33,"om":339.49,"w":0.03,"M":355.72,"P":7.2,"r":2631.2},{"n":"Callisto","g":"Galilean","j":0,"my":1,"a":1.882,"e":0.0072,"i":1.95,"om":336.76,"w":32.65,"M":126.02,"P":16.7,"r":2410.3},{"n":"Themisto","g":"Other Prograde","j":0,"my":1,"a":7.397,"e":0.2821,"i":44.48,"om":188.05,"w":245.47,"M":17.98,"P":130.0},{"n":"S/2011 J 4","g":"Himalia","j":0,"my":1,"a":11.072,"e":0.1482,"i":27.01,"om":309.73,"w":100.62,"M":297.67,"P":238.0},{"n":"Leda","g":"Himalia","j":0,"my":1,"a":11.104,"e":0.1434,"i":27.95,"om":186.26,"w":326.53,"M":170.69,"P":239.1,"r":5.0},{"n":"Ersa","g":"Himalia","j":0,"my":1,"a":11.384,"e":0.1011,"i":31.29,"om":86.44,"w":5.32,"M":104.25,"P":248.2},{"n":"S/2018 J 2","g":"Himalia","j":0,"my":1,"a":11.397,"e":0.136,"i":30.47,"om":64.18,"w":3.0,"M":259.53,"P":248.6},{"n":"Pandia","g":"Himalia","j":0,"my":1,"a":11.441,"e":0.2082,"i":27.68,"om":219.85,"w":255.58,"M":210.15,"P":250.0},{"n":"Himalia","g":"Himalia","j":0,"my":1,"a":11.525,"e":0.1605,"i":29.31,"om":38.25,"w":41.31,"M":182.73,"P":252.8,"r":85.0},{"n":"Lysithea","g":"Himalia","j":0,"my":1,"a":11.703,"e":0.1443,"i":26.23,"om":335.04,"w":107.67,"M":25.54,"P":258.7,"r":12.0},{"n":"S/2011 J 3","g":"Himalia","j":0,"my":1,"a":11.712,"e":0.1733,"i":29.78,"om":93.57,"w":217.35,"M":358.29,"P":259.0},{"n":"Elara","g":"Himalia","j":0,"my":1,"a":11.727,"e":0.2036,"i":30.23,"om":83.85,"w":209.62,"M":357.31,"P":259.5,"r":40.0},{"n":"S/2017 J 17","g":"Himalia","j":0,"my":1,"a":11.74,"e":0.1471,"i":28.31,"om":287.39,"w":161.86,"M":96.01,"P":259.9},{"n":"Dia","g":"Himalia","j":0,"my":1,"a":12.15,"e":0.2474,"i":27.58,"om":257.69,"w":252.38,"M":204.52,"P":273.6},{"n":"S/2018 J 4","g":"Other Prograde","j":0,"my":1,"a":16.482,"e":0.068,"i":50.61,"om":19.51,"w":253.54,"M":335.09,"P":432.3},{"n":"Carpo","g":"Other Prograde","j":0,"my":1,"a":16.767,"e":0.6561,"i":47.04,"om":340.64,"w":82.4,"M":63.97,"P":443.6},{"n":"Valetudo","g":"Other Prograde","j":0,"my":1,"a":18.807,"e":0.2203,"i":35.18,"om":224.7,"w":187.87,"M":26.49,"P":527.0},{"n":"Euporie","g":"Ananke","j":0,"my":1,"a":19.4,"e":0.1095,"i":146.13,"om":129.1,"w":91.45,"M":347.73,"P":552.1},{"n":"Mneme","g":"Pasiphae","j":0,"my":1,"a":20.157,"e":0.432,"i":152.24,"om":101.83,"w":106.33,"M":179.29,"P":584.7},{"n":"S/2021 J 3","g":"Ananke","j":0,"my":1,"a":20.197,"e":0.3979,"i":150.22,"om":232.43,"w":266.47,"M":124.27,"P":586.5},{"n":"S/2016 J 1","g":"Pasiphae","j":0,"my":1,"a":20.329,"e":0.1546,"i":140.31,"om":315.6,"w":338.42,"M":155.76,"P":592.2},{"n":"S/2010 J 2","g":"Pasiphae","j":0,"my":1,"a":20.371,"e":0.4237,"i":152.91,"om":84.61,"w":87.35,"M":236.25,"P":594.1},{"n":"S/2017 J 3","g":"Ananke","j":0,"my":1,"a":20.425,"e":0.1305,"i":149.12,"om":102.35,"w":204.48,"M":63.01,"P":596.4},{"n":"S/2003 J 16","g":"Ananke","j":0,"my":1,"a":20.484,"e":0.3783,"i":150.47,"om":109.41,"w":116.59,"M":222.24,"P":599.0},{"n":"Harpalyke","g":"Ananke","j":0,"my":1,"a":20.486,"e":0.1254,"i":148.02,"om":110.2,"w":187.35,"M":121.64,"P":599.1},{"n":"S/2003 J 2","g":"Ananke","j":0,"my":1,"a":20.513,"e":0.362,"i":153.72,"om":67.67,"w":253.28,"M":230.55,"P":600.3},{"n":"Ananke","g":"Ananke","j":0,"my":1,"a":20.528,"e":0.2336,"i":148.57,"om":106.19,"w":135.07,"M":123.38,"P":600.9,"r":10.0},{"n":"S/2017 J 7","g":"Ananke","j":0,"my":1,"a":20.635,"e":0.201,"i":142.61,"om":341.94,"w":335.16,"M":230.69,"P":605.6},{"n":"Iocaste","g":"Ananke","j":0,"my":1,"a":20.672,"e":0.2018,"i":146.96,"om":353.99,"w":112.46,"M":54.39,"P":607.3},{"n":"S/2003 J 18","g":"Ananke","j":0,"my":1,"a":20.744,"e":0.0673,"i":145.7,"om":232.85,"w":127.39,"M":15.68,"P":610.4},{"n":"S/2017 J 10","g":"Ananke","j":0,"my":1,"a":20.753,"e":0.2251,"i":145.99,"om":37.42,"w":235.24,"M":355.5,"P":610.8},{"n":"S/2003 J 12","g":"Ananke","j":0,"my":1,"a":20.822,"e":0.2514,"i":151.24,"om":147.13,"w":110.97,"M":56.75,"P":613.9},{"n":"Praxidike","g":"Ananke","j":0,"my":1,"a":20.897,"e":0.2774,"i":147.76,"om":355.01,"w":248.18,"M":351.09,"P":617.2},{"n":"Hermippe","g":"Ananke","j":0,"my":1,"a":20.906,"e":0.1778,"i":150.73,"om":47.13,"w":26.03,"M":269.23,"P":617.6},{"n":"S/2021 J 2","g":"Ananke","j":0,"my":1,"a":20.944,"e":0.28,"i":148.27,"om":351.18,"w":87.34,"M":345.19,"P":619.3},{"n":"Thyone","g":"Ananke","j":0,"my":1,"a":21.038,"e":0.2143,"i":144.03,"om":321.5,"w":152.9,"M":110.36,"P":623.5},{"n":"Eupheme","g":"Ananke","j":0,"my":1,"a":21.059,"e":0.3107,"i":146.78,"om":319.95,"w":118.98,"M":309.75,"P":624.4},{"n":"S/2021 J 1","g":"Ananke","j":0,"my":1,"a":21.184,"e":0.2737,"i":150.33,"om":322.8,"w":95.01,"M":333.07,"P":630.0},{"n":"S/2022 J 3","g":"Ananke","j":0,"my":1,"a":21.206,"e":0.1978,"i":146.94,"om":303.44,"w":67.34,"M":97.61,"P":631.0},{"n":"S/2017 J 9","g":"Ananke","j":0,"my":1,"a":21.258,"e":0.2409,"i":152.16,"om":331.68,"w":335.78,"M":159.95,"P":633.3},{"n":"Euanthe","g":"Ananke","j":0,"my":1,"a":21.276,"e":0.1445,"i":144.83,"om":330.32,"w":16.2,"M":252.76,"P":634.0},{"n":"S/2021 J 8","g":"Ananke","j":0,"my":1,"a":21.335,"e":0.3697,"i":149.98,"om":216.47,"w":73.61,"M":239.68,"P":636.7},{"n":"Helike","g":"Ananke","j":0,"my":1,"a":21.377,"e":0.1379,"i":153.28,"om":170.8,"w":1.95,"M":272.59,"P":638.6},{"n":"S/2010 J 6","g":"Ananke","j":0,"my":1,"a":21.445,"e":0.2504,"i":148.88,"om":15.42,"w":135.78,"M":324.97,"P":641.7},{"n":"Thelxinoe","g":"Ananke","j":0,"my":1,"a":21.452,"e":0.139,"i":150.25,"om":248.71,"w":49.08,"M":86.67,"P":642.0},{"n":"Orthosie","g":"Ananke","j":0,"my":1,"a":21.527,"e":0.4133,"i":146.56,"om":314.98,"w":295.87,"M":94.44,"P":645.3},{"n":"S/2017 J 13","g":"Carme","j":0,"my":1,"a":21.933,"e":0.3716,"i":164.87,"om":207.92,"w":62.88,"M":153.87,"P":663.7},{"n":"Pasithee","g":"Carme","j":0,"my":1,"a":22.032,"e":0.2189,"i":166.38,"om":69.18,"w":318.36,"M":124.31,"P":668.2},{"n":"S/2022 J 1","g":"Carme","j":0,"my":1,"a":22.236,"e":0.2237,"i":165.68,"om":50.7,"w":12.04,"M":281.18,"P":677.5},{"n":"Erinome","g":"Carme","j":0,"my":1,"a":22.237,"e":0.3343,"i":166.81,"om":55.48,"w":95.76,"M":109.07,"P":677.5},{"n":"S/2022 J 2","g":"Carme","j":0,"my":1,"a":22.253,"e":0.3332,"i":163.64,"om":163.78,"w":154.57,"M":230.36,"P":678.2},{"n":"Aitne","g":"Carme","j":0,"my":1,"a":22.279,"e":0.2058,"i":166.28,"om":112.22,"w":233.95,"M":251.7,"P":679.4},{"n":"S/2021 J 6","g":"Carme","j":0,"my":1,"a":22.288,"e":0.2737,"i":164.82,"om":182.53,"w":243.93,"M":79.24,"P":679.8},{"n":"S/2011 J 6","g":"Carme","j":0,"my":1,"a":22.327,"e":0.203,"i":166.53,"om":54.45,"w":309.35,"M":91.52,"P":681.6},{"n":"Kallichore","g":"Carme","j":0,"my":1,"a":22.327,"e":0.3459,"i":164.96,"om":143.29,"w":140.59,"M":232.53,"P":681.6},{"n":"S/2010 J 1","g":"Carme","j":0,"my":1,"a":22.355,"e":0.1846,"i":164.88,"om":22.1,"w":307.74,"M":282.73,"P":682.9},{"n":"S/2016 J 3","g":"Carme","j":0,"my":1,"a":22.371,"e":0.2116,"i":164.24,"om":144.34,"w":198.58,"M":351.98,"P":683.6},{"n":"Taygete","g":"Carme","j":0,"my":1,"a":22.394,"e":0.2084,"i":165.25,"om":43.05,"w":3.33,"M":223.54,"P":684.7},{"n":"S/2003 J 4","g":"Pasiphae","j":0,"my":1,"a":22.407,"e":0.5398,"i":151.68,"om":288.58,"w":287.81,"M":144.01,"P":685.3},{"n":"Arche","g":"Carme","j":0,"my":1,"a":22.422,"e":0.3965,"i":167.55,"om":84.52,"w":280.69,"M":212.95,"P":686.0},{"n":"S/2017 J 18","g":"Carme","j":0,"my":1,"a":22.443,"e":0.2492,"i":164.22,"om":156.43,"w":338.04,"M":2.75,"P":687.0},{"n":"S/2017 J 11","g":"Carme","j":0,"my":1,"a":22.503,"e":0.2147,"i":164.43,"om":244.82,"w":141.82,"M":63.87,"P":689.7},{"n":"S/2011 J 1","g":"Carme","j":0,"my":1,"a":22.589,"e":0.221,"i":163.14,"om":350.54,"w":144.65,"M":38.17,"P":693.7},{"n":"S/2017 J 16","g":"Carme","j":0,"my":1,"a":22.592,"e":0.2847,"i":167.08,"om":119.14,"w":292.22,"M":359.06,"P":693.8},{"n":"S/2003 J 9","g":"Carme","j":0,"my":1,"a":22.61,"e":0.2517,"i":164.2,"om":149.23,"w":25.46,"M":153.19,"P":694.6},{"n":"Kale","g":"Carme","j":0,"my":1,"a":22.665,"e":0.2421,"i":163.22,"om":168.26,"w":167.52,"M":23.51,"P":697.2},{"n":"Megaclite","g":"Pasiphae","j":0,"my":1,"a":22.705,"e":0.5434,"i":146.17,"om":13.87,"w":31.87,"M":170.52,"P":699.0},{"n":"S/2017 J 14","g":"Pasiphae","j":0,"my":1,"a":22.731,"e":0.647,"i":145.54,"om":7.65,"w":228.99,"M":96.39,"P":700.2},{"n":"Philophrosyne","g":"Pasiphae","j":0,"my":1,"a":22.787,"e":0.2279,"i":145.84,"om":316.71,"w":79.75,"M":94.41,"P":702.8},{"n":"S/2017 J 15","g":"Pasiphae","j":0,"my":1,"a":22.798,"e":0.2368,"i":150.82,"om":45.47,"w":101.9,"M":81.22,"P":703.3},{"n":"Kalyke","g":"Carme","j":0,"my":1,"a":22.837,"e":0.2589,"i":163.89,"om":157.15,"w":340.76,"M":357.14,"P":705.1},{"n":"S/2003 J 19","g":"Carme","j":0,"my":1,"a":22.854,"e":0.2689,"i":166.0,"om":139.56,"w":302.98,"M":357.55,"P":705.9},{"n":"S/2003 J 24","g":"Carme","j":0,"my":1,"a":22.897,"e":0.2286,"i":162.55,"om":308.89,"w":184.7,"M":4.17,"P":707.9},{"n":"S/2003 J 10","g":"Carme","j":0,"my":1,"a":22.9,"e":0.2739,"i":165.0,"om":264.4,"w":288.3,"M":3.73,"P":708.0},{"n":"S/2018 J 3","g":"Carme","j":0,"my":1,"a":22.906,"e":0.262,"i":165.49,"om":242.63,"w":284.6,"M":356.1,"P":708.3},{"n":"Eukelade","g":"Carme","j":0,"my":1,"a":22.938,"e":0.2389,"i":164.45,"om":295.32,"w":68.04,"M":6.27,"P":709.8},{"n":"Sponde","g":"Pasiphae","j":0,"my":1,"a":22.973,"e":0.1904,"i":146.9,"om":227.07,"w":172.41,"M":239.36,"P":711.4},{"n":"S/2021 J 5","g":"Carme","j":0,"my":1,"a":23.018,"e":0.3016,"i":164.56,"om":252.41,"w":52.44,"M":276.43,"P":713.5},{"n":"Sinope","g":"Carme","j":0,"my":1,"a":23.064,"e":0.3984,"i":160.58,"om":40.92,"w":68.27,"M":199.43,"P":715.7,"r":14.0},{"n":"S/2003 J 23","g":"Pasiphae","j":0,"my":1,"a":23.084,"e":0.2831,"i":139.22,"om":158.75,"w":333.12,"M":207.18,"P":716.6},{"n":"S/2017 J 6","g":"Pasiphae","j":0,"my":1,"a":23.132,"e":0.3988,"i":154.8,"om":69.66,"w":101.71,"M":333.15,"P":718.8},{"n":"S/2021 J 7","g":"Pasiphae","j":0,"my":1,"a":23.216,"e":0.2706,"i":151.51,"om":25.62,"w":83.54,"M":303.69,"P":722.8},{"n":"Carme","g":"Carme","j":0,"my":1,"a":23.233,"e":0.2125,"i":164.25,"om":222.61,"w":133.18,"M":31.02,"P":723.6,"r":15.0},{"n":"Chaldene","g":"Carme","j":0,"my":1,"a":23.459,"e":0.1517,"i":164.11,"om":236.69,"w":359.23,"M":118.79,"P":734.1},{"n":"S/2011 J 2","g":"Pasiphae","j":0,"my":1,"a":23.502,"e":0.2458,"i":150.03,"om":128.72,"w":2.89,"M":201.46,"P":736.1},{"n":"Callirrhoe","g":"Pasiphae","j":0,"my":1,"a":23.504,"e":0.4174,"i":150.1,"om":20.34,"w":74.33,"M":176.26,"P":736.2},{"n":"S/2010 J 3","g":"Pasiphae","j":0,"my":1,"a":23.512,"e":0.3004,"i":151.88,"om":75.96,"w":114.63,"M":325.89,"P":736.6},{"n":"S/2016 J 4","g":"Pasiphae","j":0,"my":1,"a":23.517,"e":0.3262,"i":144.26,"om":323.84,"w":323.67,"M":99.91,"P":736.8},{"n":"S/2018 J 5","g":"Carme","j":0,"my":1,"a":23.547,"e":0.2782,"i":165.09,"om":289.11,"w":92.38,"M":150.0,"P":738.3},{"n":"Hegemone","g":"Pasiphae","j":0,"my":1,"a":23.569,"e":0.3879,"i":156.34,"om":74.85,"w":297.69,"M":17.13,"P":739.3},{"n":"S/2010 J 4","g":"Carme","j":0,"my":1,"a":23.604,"e":0.3522,"i":165.53,"om":247.09,"w":259.23,"M":285.83,"P":740.9},{"n":"Isonoe","g":"Carme","j":0,"my":1,"a":23.636,"e":0.2901,"i":164.73,"om":229.93,"w":227.72,"M":317.7,"P":742.4},{"n":"S/2017 J 2","g":"Carme","j":0,"my":1,"a":23.782,"e":0.2907,"i":167.46,"om":107.68,"w":279.68,"M":112.53,"P":749.3},{"n":"S/2024 J 1","g":"Carme","j":0,"my":1,"a":23.795,"e":0.2972,"i":163.33,"om":0.62,"w":203.62,"M":29.68,"P":750.0},{"n":"Herse","g":"Carme","j":0,"my":1,"a":23.83,"e":0.2704,"i":165.89,"om":27.93,"w":55.88,"M":300.37,"P":751.6},{"n":"S/2021 J 4","g":"Carme","j":0,"my":1,"a":23.836,"e":0.2952,"i":164.35,"om":220.95,"w":234.65,"M":54.22,"P":751.9},{"n":"S/2011 J 5","g":"Carme","j":0,"my":1,"a":23.846,"e":0.2685,"i":163.67,"om":152.52,"w":182.51,"M":226.64,"P":752.3},{"n":"S/2017 J 1","g":"Pasiphae","j":0,"my":1,"a":23.852,"e":0.2993,"i":144.84,"om":9.2,"w":125.47,"M":340.46,"P":752.6},{"n":"S/2017 J 12","g":"Carme","j":0,"my":1,"a":23.884,"e":0.1685,"i":164.32,"om":326.88,"w":81.73,"M":126.85,"P":754.1},{"n":"Eirene","g":"Carme","j":0,"my":1,"a":23.902,"e":0.1382,"i":163.67,"om":280.61,"w":203.44,"M":149.49,"P":755.0},{"n":"S/2017 J 8","g":"Carme","j":0,"my":1,"a":23.928,"e":0.2123,"i":165.32,"om":192.36,"w":59.22,"M":252.12,"P":756.2},{"n":"Eurydome","g":"Pasiphae","j":0,"my":1,"a":24.067,"e":0.2492,"i":151.78,"om":45.08,"w":277.28,"M":241.29,"P":762.8},{"n":"Pasiphae","g":"Pasiphae","j":0,"my":1,"a":24.155,"e":0.5891,"i":156.0,"om":68.61,"w":276.07,"M":27.54,"P":767.0,"r":18.0},{"n":"S/2010 J 5","g":"Carme","j":0,"my":1,"a":24.367,"e":0.2853,"i":166.14,"om":50.16,"w":52.81,"M":105.11,"P":777.2},{"n":"S/2017 J 5","g":"Carme","j":0,"my":1,"a":24.429,"e":0.1538,"i":165.67,"om":147.2,"w":39.78,"M":210.2,"P":780.1},{"n":"Autonoe","g":"Pasiphae","j":0,"my":1,"a":24.868,"e":0.1791,"i":149.89,"om":21.25,"w":156.16,"M":146.86,"P":801.2},{"n":"Cyllene","g":"Pasiphae","j":0,"my":1,"a":24.9,"e":0.2974,"i":148.92,"om":19.83,"w":309.25,"M":180.04,"P":802.8},{"n":"Kore","g":"Pasiphae","j":0,"my":1,"a":24.924,"e":0.3884,"i":142.11,"om":41.47,"w":223.47,"M":306.2,"P":803.9},{"n":"Aoede","g":"Pasiphae","j":0,"my":1,"a":25.123,"e":0.2754,"i":152.72,"om":288.97,"w":174.5,"M":204.91,"P":813.6}]};
+
+  const MOONS = [...RAW.jmrd, ...RAW.known];
+  const DEG = Math.PI / 180;
+  const HILL_R = 53.1; // Mkm
+  const EPOCH_MS = Date.UTC(2025, 0, 1, 0, 0, 0);
+  const MAJOR_KNOWN = new Set([
+    "Io", "Europa", "Ganymede", "Callisto",
+    "Himalia", "Elara", "Pasiphae", "Sinope", "Carme", "Ananke", "Themisto", "Carpo", "Valetudo"
+  ]);
+
+  // Layer definitions & theme-aware palette
+  const LAYERS = [
+    { key: "jmrd_my",       label: "JMRD Multi-Yr",   kind: "jmrd",  shape: "diamond" },
+    { key: "jmrd_2003",     label: "JMRD 2003",       kind: "jmrd",  shape: "diamond" },
+    { key: "Carme",         label: "Carme",           kind: "known", shape: "dot" },
+    { key: "Ananke",        label: "Ananke",          kind: "known", shape: "dot" },
+    { key: "Pasiphae",      label: "Pasiphae",        kind: "known", shape: "dot" },
+    { key: "Himalia",       label: "Himalia",         kind: "known", shape: "dot" },
+    { key: "Other Prograde",label: "Other Prograde",  kind: "known", shape: "dot" },
+    { key: "Galilean",      label: "Galilean",        kind: "known", shape: "dot" },
+    { key: "Inner",         label: "Inner",           kind: "known", shape: "dot" }
+  ];
+
+  function layerKeyFor(m) {
+    if (m.j) return m.my ? "jmrd_my" : "jmrd_2003";
+    return m.g;
+  }
+
+  if (!document.documentElement.classList.contains('light') && !document.documentElement.classList.contains('dark')) {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.classList.add('light');
+    }
+  }
+  function isLightTheme() {
+    return document.documentElement.classList.contains("light");
+  }
+
+  function getPalette() {
+    const light = isLightTheme();
+    const cs = getComputedStyle(document.documentElement);
+    const fg = cs.getPropertyValue("--foreground").trim() || (light ? "#0f172a" : "#f1f5f9");
+    const muted = cs.getPropertyValue("--muted-foreground").trim() || (light ? "#64748b" : "#94a3b8");
+    const border = cs.getPropertyValue("--border").trim() || (light ? "#cbd5e1" : "#334155");
+    const bg = cs.getPropertyValue("--card").trim() || (light ? "#ffffff" : "#0b1120");
+    return {
+      light, fg, muted, border,
+      canvasBg: light ? "#f8fafc" : "#070b14",
+      gridLine: light ? "rgba(100,116,139,0.22)" : "rgba(148,163,184,0.16)",
+      gridText: light ? "rgba(71,85,105,0.72)" : "rgba(148,163,184,0.62)",
+      hillLine: light ? "rgba(51,65,85,0.22)" : "rgba(148,163,184,0.18)",
+      axisX: light ? "rgba(220,38,38,0.55)" : "rgba(248,113,113,0.55)",
+      axisY: light ? "rgba(22,163,74,0.55)" : "rgba(74,222,128,0.55)",
+      axisZ: light ? "rgba(37,99,235,0.60)" : "rgba(96,165,250,0.65)",
+      selectGlow: light ? "#111827" : "#ffffff",
+      colors: light ? {
+        jmrd_my: "#0891b2",
+        jmrd_2003: "#d97706",
+        Carme: "#e11d48",
+        Ananke: "#7c3aed",
+        Pasiphae: "#475569",
+        Himalia: "#2563eb",
+        "Other Prograde": "#0d9488",
+        Galilean: "#b45309",
+        Inner: "#64748b"
+      } : {
+        jmrd_my: "#22d3ee",
+        jmrd_2003: "#fbbf24",
+        Carme: "#fb7185",
+        Ananke: "#a78bfa",
+        Pasiphae: "#94a3b8",
+        Himalia: "#60a5fa",
+        "Other Prograde": "#2dd4bf",
+        Galilean: "#f59e0b",
+        Inner: "#cbd5e1"
+      }
+    };
+  }
+
+  // === PRECOMPUTE 3D ORBITAL BASIS & SAMPLED ELLIPSES ===
+  const ORBIT_SEGMENTS = 96;
+  for (const m of MOONS) {
+    m.layer = layerKeyFor(m);
+    m.q = m.a * (1 - m.e);
+    m.Q = m.a * (1 + m.e);
+    const O = m.om * DEG, inc = m.i * DEG, w = m.w * DEG;
+    const cO = Math.cos(O), sO = Math.sin(O);
+    const ci = Math.cos(inc), si = Math.sin(inc);
+    const cw = Math.cos(w), sw = Math.sin(w);
+    // Perifocal unit vectors P (towards periapsis) & Q (90 deg in orbital plane) in J2000 ecliptic
+    m.Pvec = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si];
+    m.Qvec = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si];
+    m.bSemi = m.a * Math.sqrt(Math.max(1e-6, 1 - m.e * m.e));
+    m.M0rad = m.M * DEG;
+    m.nRadPerDay = (2 * Math.PI) / Math.max(0.1, m.P);
+
+    // Pre-sample full closed 3D ellipse
+    const pts = new Float32Array((ORBIT_SEGMENTS + 1) * 3);
+    for (let k = 0; k <= ORBIT_SEGMENTS; k++) {
+      const E = (k / ORBIT_SEGMENTS) * Math.PI * 2;
+      const xo = m.a * (Math.cos(E) - m.e);
+      const yo = m.bSemi * Math.sin(E);
+      pts[k * 3]     = xo * m.Pvec[0] + yo * m.Qvec[0];
+      pts[k * 3 + 1] = xo * m.Pvec[1] + yo * m.Qvec[1];
+      pts[k * 3 + 2] = xo * m.Pvec[2] + yo * m.Qvec[2];
+    }
+    m.pts = pts;
+
+    // Periapsis, Apoapsis, and Ecliptic Nodes (ascending / descending)
+    m.rPeri = [m.q * m.Pvec[0], m.q * m.Pvec[1], m.q * m.Pvec[2]];
+    m.rApo  = [-m.Q * m.Pvec[0], -m.Q * m.Pvec[1], -m.Q * m.Pvec[2]];
+    const pSLR = m.a * (1 - m.e * m.e);
+    const rAsc = pSLR / (1 + m.e * Math.cos(-w));
+    const rDesc = pSLR / (1 + m.e * Math.cos(Math.PI - w));
+    m.rAsc  = [rAsc * cO, rAsc * sO, 0];
+    m.rDesc = [-rDesc * cO, -rDesc * sO, 0];
+  }
+
+  function moonPosAt(m, dtDays) {
+    let M = (m.M0rad + m.nRadPerDay * dtDays) % (Math.PI * 2);
+    if (M < 0) M += Math.PI * 2;
+    let E = M + m.e * Math.sin(M);
+    for (let it = 0; it < 5; it++) {
+      const f = E - m.e * Math.sin(E) - M;
+      const fp = 1 - m.e * Math.cos(E);
+      E -= f / fp;
+    }
+    const xo = m.a * (Math.cos(E) - m.e);
+    const yo = m.bSemi * Math.sin(E);
+    return [
+      xo * m.Pvec[0] + yo * m.Qvec[0],
+      xo * m.Pvec[1] + yo * m.Qvec[1],
+      xo * m.Pvec[2] + yo * m.Qvec[2]
+    ];
+  }
+
+  // === APPLICATION STATE ===
+  const state = {
+    view: "3d", // "3d" | "2d"
+    playing: true,
+    simDays: 0,
+    speedDaysPerSec: 45,
+    yaw: 0.72,
+    pitch: 0.44,
+    dist: 68.0,
+    target: [0, 0, 0],
+    targetAnim: null,
+    selected: MOONS.find(m => m.n === "JMRD253") || MOONS[0],
+    hovered: null,
+    showJmrdLabels: true,
+    showKnownLabels: false,
+    showHill: true,
+    showGrid: true,
+    knownOrbitAlpha: 0.22,
+    layers: Object.fromEntries(LAYERS.map(l => [l.key, true])),
+    catFilter: "all",
+    search: ""
+  };
+
+  let pal = getPalette();
+
+  // === DOM REFS ===
+  const canvas = document.getElementById("mainCanvas");
+  const ctx = canvas.getContext("2d");
+  const stageWrap = document.getElementById("stageWrap");
+  const hudDate = document.getElementById("hudDate");
+  const hudCam = document.getElementById("hudCam");
+  const hoverTip = document.getElementById("hoverTip");
+  const tipTitle = document.getElementById("tipTitle");
+  const tipSub = document.getElementById("tipSub");
+  const tipElem = document.getElementById("tipElem");
+
+  // === 3D CAMERA & PROJECTION ===
+  function getCameraBasis() {
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const camPos = [
+      state.target[0] + state.dist * cp * cy,
+      state.target[1] + state.dist * cp * sy,
+      state.target[2] + state.dist * sp
+    ];
+    // Forward vector from cam -> target
+    const fwd = [-cp * cy, -cp * sy, -sp];
+    // Right = normalize(cross(fwd, [0,0,1])) = normalize([-cp*sy, cp*cy, 0]) -> [-sy, cy, 0]
+    const right = [-sy, cy, 0];
+    // Up = cross(right, fwd)
+    const up = [
+      right[1] * fwd[2] - right[2] * fwd[1],
+      right[2] * fwd[0] - right[0] * fwd[2],
+      right[0] * fwd[1] - right[1] * fwd[0]
+    ];
+    return { camPos, fwd, right, up };
+  }
+
+  function makeProjector(W, H, cam) {
+    const f = Math.min(W, H) * 1.12;
+    const cx0 = W * 0.5, cy0 = H * 0.5;
+    const { camPos, fwd, right, up } = cam;
+    return function proj(x, y, z) {
+      const dx = x - camPos[0], dy = y - camPos[1], dz = z - camPos[2];
+      const cz = dx * fwd[0] + dy * fwd[1] + dz * fwd[2];
+      if (cz <= 0.08) return null;
+      const cx = dx * right[0] + dy * right[1] + dz * right[2];
+      const cy = dx * up[0] + dy * up[1] + dz * up[2];
+      const s = f / cz;
+      return { x: cx0 + cx * s, y: cy0 - cy * s, z: cz, s };
+    };
+  }
+
+  // Track screen positions of visible moons for crisp hover & click hit-testing
+  let hitMarkers = [];
+
+  // === DRAW 3D SCENE ===
+  function draw3D(W, H) {
+    ctx.fillStyle = pal.canvasBg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial backdrop glow centered near Jupiter
+    const cam = getCameraBasis();
+    const proj = makeProjector(W, H, cam);
+    const pJup = proj(0, 0, 0);
+
+    if (pJup && !pal.light) {
+      const grad = ctx.createRadialGradient(pJup.x, pJup.y, 6, pJup.x, pJup.y, Math.min(W, H) * 0.52);
+      grad.addColorStop(0, "rgba(56,189,248,0.06)");
+      grad.addColorStop(1, "rgba(7,11,20,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 1. Ecliptic Polar Grid & Axes
+    if (state.showGrid) {
+      const rings = state.dist < 8 ? [0.5, 1, 2, 3] : (state.dist < 28 ? [2, 5, 10, 15, 20] : [10, 20, 30, 40, 50]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = pal.gridLine;
+      ctx.setLineDash([4, 4]);
+      for (const r of rings) {
+        ctx.beginPath();
+        let moved = false;
+        for (let k = 0; k <= 96; k++) {
+          const th = (k / 96) * Math.PI * 2;
+          const p = proj(r * Math.cos(th), r * Math.sin(th), 0);
+          if (!p) { moved = false; continue; }
+          if (!moved) { ctx.moveTo(p.x, p.y); moved = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        const pl = proj(r * Math.cos(0.45), r * Math.sin(0.45), 0);
+        if (pl && pl.x > 10 && pl.x < W - 40 && pl.y > 10 && pl.y < H - 10) {
+          ctx.fillStyle = pal.gridText;
+          ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(r + " Mkm", pl.x + 3, pl.y - 3);
+        }
+      }
+      ctx.setLineDash([]);
+
+      // Ecliptic +X, +Y, +Z axes
+      const axLen = state.dist < 8 ? 2.4 : (state.dist < 28 ? 16 : 36);
+      const axes = [
+        { v: [axLen, 0, 0], c: pal.axisX, lbl: "+X (\u2648 J2000)" },
+        { v: [0, axLen, 0], c: pal.axisY, lbl: "+Y" },
+        { v: [0, 0, axLen * 0.55], c: pal.axisZ, lbl: "+Z (Ecl. N)" }
+      ];
+      for (const ax of axes) {
+        const p0 = proj(0, 0, 0), p1 = proj(ax.v[0], ax.v[1], ax.v[2]);
+        if (p0 && p1) {
+          ctx.strokeStyle = ax.c;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+          ctx.fillStyle = ax.c;
+          ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(ax.lbl, p1.x + 4, p1.y + 3);
+        }
+      }
+    }
+
+    // 2. Hill Sphere Wireframe (R_H = 53.1 Mkm)
+    if (state.showHill && state.dist > 14) {
+      ctx.strokeStyle = pal.hillLine;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      // 3 orthogonal great circles + 2 latitude rings
+      const drawCircle3D = (fn) => {
+        ctx.beginPath();
+        let moved = false;
+        for (let k = 0; k <= 80; k++) {
+          const th = (k / 80) * Math.PI * 2;
+          const [x, y, z] = fn(th);
+          const p = proj(x, y, z);
+          if (!p) { moved = false; continue; }
+          if (!moved) { ctx.moveTo(p.x, p.y); moved = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      };
+      drawCircle3D(t => [HILL_R * Math.cos(t), HILL_R * Math.sin(t), 0]);
+      drawCircle3D(t => [HILL_R * Math.cos(t), 0, HILL_R * Math.sin(t)]);
+      drawCircle3D(t => [0, HILL_R * Math.cos(t), HILL_R * Math.sin(t)]);
+      ctx.setLineDash([]);
+      const pTop = proj(0, 0, HILL_R);
+      if (pTop && pTop.y > 16 && pTop.y < H - 16) {
+        ctx.fillStyle = pal.gridText;
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText("Hill Sphere (53.1 Mkm)", pTop.x + 6, pTop.y + 4);
+      }
+    }
+
+    // 3. Draw Orbit Trails (Known moons subtle first, then JMRD moons crisp, then Selected on top)
+    const visibleMoons = MOONS.filter(m => state.layers[m.layer]);
+
+    const drawOrbit = (m, color, alpha, lineWidth, depthCue) => {
+      const pts = m.pts;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      if (!depthCue) {
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        let moved = false;
+        for (let k = 0; k <= ORBIT_SEGMENTS; k++) {
+          const p = proj(pts[k * 3], pts[k * 3 + 1], pts[k * 3 + 2]);
+          if (!p) { moved = false; continue; }
+          if (!moved) { ctx.moveTo(p.x, p.y); moved = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        return;
+      }
+      // Depth-cued orbit in 8-segment chunks (near side brighter, far side softer)
+      const step = 6;
+      for (let k = 0; k < ORBIT_SEGMENTS; k += step) {
+        const kMid = k + step / 2;
+        const pMid = proj(pts[kMid * 3], pts[kMid * 3 + 1], pts[kMid * 3 + 2]);
+        const depthFactor = pMid ? Math.max(0.32, Math.min(1.05, (state.dist * 1.15) / Math.max(1, pMid.z))) : 0.4;
+        ctx.globalAlpha = Math.min(1, alpha * depthFactor);
+        ctx.beginPath();
+        let moved = false;
+        for (let j = k; j <= Math.min(ORBIT_SEGMENTS, k + step); j++) {
+          const p = proj(pts[j * 3], pts[j * 3 + 1], pts[j * 3 + 2]);
+          if (!p) { moved = false; continue; }
+          if (!moved) { ctx.moveTo(p.x, p.y); moved = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    // Known moon trails
+    if (state.knownOrbitAlpha > 0) {
+      for (const m of visibleMoons) {
+        if (m.j || m === state.selected || m === state.hovered) continue;
+        drawOrbit(m, pal.colors[m.layer], state.knownOrbitAlpha, m.g === "Galilean" ? 1.2 : 0.85, false);
+      }
+    }
+
+    // JMRD moon trails (crisp depth-cued)
+    for (const m of visibleMoons) {
+      if (!m.j || m === state.selected || m === state.hovered) continue;
+      drawOrbit(m, pal.colors[m.layer], pal.light ? 0.78 : 0.72, m.my ? 1.7 : 1.45, true);
+    }
+
+    // Hovered & Selected moon trails + apsides + nodal line
+    const emphasis = [];
+    if (state.hovered && state.hovered !== state.selected && state.layers[state.hovered.layer]) emphasis.push({ m: state.hovered, isSel: false });
+    if (state.selected && state.layers[state.selected.layer]) emphasis.push({ m: state.selected, isSel: true });
+
+    for (const { m, isSel } of emphasis) {
+      const col = pal.colors[m.layer];
+      drawOrbit(m, col, 0.98, isSel ? 2.8 : 2.2, false);
+      if (isSel) {
+        // Line of nodes (ascending <-> descending on ecliptic plane)
+        const pAsc = proj(m.rAsc[0], m.rAsc[1], m.rAsc[2]);
+        const pDesc = proj(m.rDesc[0], m.rDesc[1], m.rDesc[2]);
+        if (pAsc && pDesc) {
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pAsc.x, pAsc.y);
+          ctx.lineTo(pDesc.x, pDesc.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Periapsis (q) and Apoapsis (Q) markers
+        const pQ1 = proj(m.rPeri[0], m.rPeri[1], m.rPeri[2]);
+        const pQ2 = proj(m.rApo[0], m.rApo[1], m.rApo[2]);
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        if (pQ1) {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(pQ1.x, pQ1.y, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText("q=" + m.q.toFixed(1), pQ1.x + 6, pQ1.y + 3);
+        }
+        if (pQ2) {
+          ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(pQ2.x, pQ2.y, 3.2, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.fillText("Q=" + m.Q.toFixed(1), pQ2.x + 6, pQ2.y + 3);
+        }
+      }
+    }
+
+    // 4. Depth-Sorted Bodies (Jupiter + All Visible Moons)
+    const drawList = [];
+    if (pJup) {
+      drawList.push({ type: "jupiter", z: pJup.z, p: pJup });
+    }
+    hitMarkers = [];
+    for (const m of visibleMoons) {
+      const pos = moonPosAt(m, state.simDays);
+      const p = proj(pos[0], pos[1], pos[2]);
+      if (!p) continue;
+      if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) continue;
+      drawList.push({ type: "moon", m, z: p.z, p });
+      hitMarkers.push({ m, x: p.x, y: p.y, z: p.z, r: m.j ? 10 : 7 });
+    }
+    // Back-to-front painter's sort
+    drawList.sort((a, b) => b.z - a.z);
+
+    for (const item of drawList) {
+      if (item.type === "jupiter") {
+        const p = item.p;
+        // Physical radius is 0.0715 Mkm; exaggerate slightly when zoomed out so Jupiter is always clear
+        const rPx = Math.max(6.5, Math.min(28, 0.0715 * p.s + 5.5));
+        const g = ctx.createRadialGradient(p.x - rPx * 0.3, p.y - rPx * 0.3, rPx * 0.12, p.x, p.y, rPx);
+        g.addColorStop(0, "#fef3c7");
+        g.addColorStop(0.45, "#d97706");
+        g.addColorStop(0.85, "#92400e");
+        g.addColorStop(1, "#451a03");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rPx, 0, Math.PI * 2);
+        ctx.fill();
+        // Subtle equatorial bands
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x, p.y, rPx, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = "rgba(120,53,15,0.35)";
+        ctx.fillRect(p.x - rPx, p.y - rPx * 0.35, rPx * 2, rPx * 0.22);
+        ctx.fillRect(p.x - rPx, p.y + rPx * 0.14, rPx * 2, rPx * 0.18);
+        ctx.restore();
+        ctx.strokeStyle = pal.light ? "rgba(120,53,15,0.45)" : "rgba(253,230,138,0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rPx, 0, Math.PI * 2); ctx.stroke();
+        continue;
+      }
+
+      const { m, p } = item;
+      const col = pal.colors[m.layer];
+      const isSel = m === state.selected;
+      const isHov = m === state.hovered;
+
+      if (m.j) {
+        // JMRD Moon: crisp luminous diamond marker
+        const sz = isSel ? 7.5 : (isHov ? 6.8 : (m.my ? 5.6 : 5.0));
+        if (isSel || isHov) {
+          ctx.save();
+          ctx.strokeStyle = pal.selectGlow;
+          ctx.globalAlpha = isSel ? 0.9 : 0.65;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, sz + 4.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - sz);
+        ctx.lineTo(p.x + sz, p.y);
+        ctx.lineTo(p.x, p.y + sz);
+        ctx.lineTo(p.x - sz, p.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = pal.light ? "#ffffff" : "#070b14";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        if ((state.showJmrdLabels && state.dist > 8) || isSel || isHov) {
+          ctx.font = (isSel || isHov ? "600 12px " : "500 11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillStyle = isSel ? pal.selectGlow : col;
+          ctx.fillText(m.n, p.x + sz + 4, p.y + 4);
+        }
+      } else {
+        // Known Moon: clean circle
+        const rad = isSel ? 5.5 : (isHov ? 4.8 : (m.g === "Galilean" ? 3.8 : 2.6));
+        if (isSel || isHov) {
+          ctx.strokeStyle = pal.selectGlow;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad + 3.5, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        if (isSel || isHov || (state.showKnownLabels && MAJOR_KNOWN.has(m.n)) || (state.dist < 8 && m.a < 3)) {
+          ctx.font = (isSel ? "600 12px " : "11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillStyle = isSel ? pal.selectGlow : pal.muted;
+          ctx.fillText(m.n, p.x + rad + 4, p.y + 3.5);
+        }
+      }
+    }
+
+    // Update HUD
+    const curDate = new Date(EPOCH_MS + state.simDays * 86400000);
+    hudDate.textContent = curDate.toISOString().slice(0, 10);
+    hudCam.textContent = "d = " + state.dist.toFixed(1) + " Mkm";
+  }
+
+  // === DRAW 2D (a, i) & (a, e) DYNAMICAL FAMILY PLOTS ===
+  function draw2D(W, H) {
+    ctx.fillStyle = pal.canvasBg;
+    ctx.fillRect(0, 0, W, H);
+    hitMarkers = [];
+
+    const padL = 56, padR = 24, padT = 36, padB = 42, gap = 46;
+    const isStack = W < 680;
+    const panels = isStack
+      ? [
+          { x: padL, y: padT, w: W - padL - padR, h: (H - padT - padB - gap) * 0.5, yKey: "i", yMin: 0, yMax: 180, yLabel: "Inclination i (\u00b0)", title: "Semi-Major Axis vs. Inclination (a, i)" },
+          { x: padL, y: padT + (H - padT - padB - gap) * 0.5 + gap, w: W - padL - padR, h: (H - padT - padB - gap) * 0.5, yKey: "e", yMin: 0, yMax: 0.72, yLabel: "Eccentricity e", title: "Semi-Major Axis vs. Eccentricity (a, e)" }
+        ]
+      : [
+          { x: padL, y: padT, w: (W - padL - padR - gap) * 0.52, h: H - padT - padB, yKey: "i", yMin: 0, yMax: 180, yLabel: "Inclination i (\u00b0)", title: "Semi-Major Axis vs. Inclination (a, i)" },
+          { x: padL + (W - padL - padR - gap) * 0.52 + gap, y: padT, w: (W - padL - padR - gap) * 0.48, h: H - padT - padB, yKey: "e", yMin: 0, yMax: 0.72, yLabel: "Eccentricity e", title: "Semi-Major Axis vs. Eccentricity (a, e)" }
+        ];
+
+    const aMin = 0, aMax = 28;
+    const visibleMoons = MOONS.filter(m => state.layers[m.layer]);
+
+    for (const pn of panels) {
+      const sx = a => pn.x + ((a - aMin) / (aMax - aMin)) * pn.w;
+      const sy = v => pn.y + pn.h - ((v - pn.yMin) / (pn.yMax - pn.yMin)) * pn.h;
+
+      // Panel title
+      ctx.fillStyle = pal.fg;
+      ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(pn.title, pn.x, pn.y - 12);
+
+      // Grid lines
+      ctx.strokeStyle = pal.gridLine;
+      ctx.lineWidth = 1;
+      for (let a = 0; a <= 28; a += 4) {
+        const px = sx(a);
+        ctx.beginPath(); ctx.moveTo(px, pn.y); ctx.lineTo(px, pn.y + pn.h); ctx.stroke();
+        ctx.fillStyle = pal.gridText;
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText(String(a), px - 6, pn.y + pn.h + 16);
+      }
+      const yStep = pn.yKey === "i" ? 30 : 0.1;
+      for (let v = pn.yMin; v <= pn.yMax + 1e-6; v += yStep) {
+        const py = sy(v);
+        ctx.beginPath(); ctx.moveTo(pn.x, py); ctx.lineTo(pn.x + pn.w, py); ctx.stroke();
+        ctx.fillStyle = pal.gridText;
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const lbl = pn.yKey === "i" ? (Math.round(v) + "\u00b0") : v.toFixed(1);
+        ctx.fillText(lbl, pn.x - 36, py + 4);
+      }
+
+      // 90 deg prograde/retrograde divider on (a, i)
+      if (pn.yKey === "i") {
+        const py90 = sy(90);
+        ctx.save();
+        ctx.strokeStyle = pal.muted;
+        ctx.globalAlpha = 0.45;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(pn.x, py90); ctx.lineTo(pn.x + pn.w, py90); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = pal.gridText;
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("Retrograde (i > 90\u00b0)", pn.x + 8, py90 - 6);
+        ctx.fillText("Prograde (i < 90\u00b0)", pn.x + 8, py90 + 14);
+      }
+
+      // Frame border
+      ctx.strokeStyle = pal.border;
+      ctx.strokeRect(pn.x, pn.y, pn.w, pn.h);
+
+      // Axis labels
+      ctx.fillStyle = pal.muted;
+      ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("Semi-major axis a (Mkm)", pn.x + pn.w * 0.5 - 68, pn.y + pn.h + 34);
+
+      // Plot known first, then JMRD on top
+      const ordered = [...visibleMoons.filter(m => !m.j), ...visibleMoons.filter(m => m.j)];
+      for (const m of ordered) {
+        const px = sx(m.a);
+        const py = sy(m[pn.yKey]);
+        const col = pal.colors[m.layer];
+        const isSel = m === state.selected;
+        const isHov = m === state.hovered;
+        hitMarkers.push({ m, x: px, y: py, z: m.j ? 1 : 2, r: m.j ? 10 : 7 });
+
+        if (m.j) {
+          const sz = isSel ? 7 : (isHov ? 6.5 : 5.2);
+          if (isSel || isHov) {
+            ctx.strokeStyle = pal.selectGlow; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(px, py, sz + 4, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(px, py - sz); ctx.lineTo(px + sz, py); ctx.lineTo(px, py + sz); ctx.lineTo(px - sz, py);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = pal.light ? "#ffffff" : "#070b14";
+          ctx.lineWidth = 1.1; ctx.stroke();
+          if (isSel || isHov) {
+            ctx.fillStyle = pal.selectGlow;
+            ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(m.n, px + 9, py + 4);
+          }
+        } else {
+          const rad = isSel ? 5.2 : (isHov ? 4.5 : 3.2);
+          if (isSel || isHov) {
+            ctx.strokeStyle = pal.selectGlow; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(px, py, rad + 3, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = col;
+          ctx.globalAlpha = isSel || isHov ? 1 : 0.72;
+          ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          if (isSel || isHov) {
+            ctx.fillStyle = pal.selectGlow;
+            ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(m.n, px + 8, py + 4);
+          }
+        }
+      }
+    }
+    hudDate.textContent = "Dynamical Families";
+    hudCam.textContent = visibleMoons.length + " moons shown";
+  }
+
+  // === RESIZE & RENDER LOOP ===
+  let canvasW = 800, canvasH = 540, dpr = 1;
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    canvasW = Math.max(300, Math.floor(rect.width));
+    canvasH = Math.max(420, Math.floor(rect.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = canvasW * dpr;
+    canvas.height = canvasH * dpr;
+    canvas.style.width = canvasW + "px";
+    canvas.style.height = canvasH + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+
+  function render() {
+    if (state.view === "3d") draw3D(canvasW, canvasH);
+    else draw2D(canvasW, canvasH);
+  }
+
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    let dirty = false;
+
+    if (state.playing && state.view === "3d") {
+      state.simDays += state.speedDaysPerSec * dt;
+      dirty = true;
+    }
+
+    if (state.targetAnim) {
+      const a = state.targetAnim;
+      a.t = Math.min(1, a.t + dt * 3.5);
+      const ease = 1 - Math.pow(1 - a.t, 3);
+      state.yaw = a.y0 + (a.y1 - a.y0) * ease;
+      state.pitch = a.p0 + (a.p1 - a.p0) * ease;
+      state.dist = a.d0 + (a.d1 - a.d0) * ease;
+      state.target = [
+        a.tx0 + (a.tx1 - a.tx0) * ease,
+        a.ty0 + (a.ty1 - a.ty0) * ease,
+        a.tz0 + (a.tz1 - a.tz0) * ease
+      ];
+      if (a.t >= 1) state.targetAnim = null;
+      dirty = true;
+    }
+
+    if (dirty) render();
+    requestAnimationFrame(tick);
+  }
+
+  function animateCameraTo(yaw, pitch, dist, target = [0, 0, 0]) {
+    state.targetAnim = {
+      t: 0,
+      y0: state.yaw, y1: yaw,
+      p0: state.pitch, p1: pitch,
+      d0: state.dist, d1: dist,
+      tx0: state.target[0], tx1: target[0],
+      ty0: state.target[1], ty1: target[1],
+      tz0: state.target[2], tz1: target[2]
+    };
+  }
+
+  // === POINTER INTERACTIONS (ORBIT / PAN / ZOOM / PICK) ===
+  let dragMode = null, dragX = 0, dragY = 0, dragMoved = false;
+
+  function pickAt(mx, my) {
+    let best = null, bestScore = 1e9;
+    for (const h of hitMarkers) {
+      const d = Math.hypot(h.x - mx, h.y - my);
+      if (d <= h.r + 3) {
+        // Slightly prefer JMRD moons when two markers overlap
+        const score = d - (h.m.j ? 2.5 : 0);
+        if (score < bestScore) { bestScore = score; best = h.m; }
+      }
+    }
+    return best;
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    canvas.setPointerCapture(e.pointerId);
+    state.targetAnim = null;
+    dragX = e.clientX; dragY = e.clientY; dragMoved = false;
+    dragMode = (e.shiftKey || e.button === 2) ? "pan" : "orbit";
+  });
+
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+  canvas.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+
+    if (dragMode && state.view === "3d") {
+      const dx = e.clientX - dragX, dy = e.clientY - dragY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
+      dragX = e.clientX; dragY = e.clientY;
+      if (dragMode === "orbit") {
+        state.yaw -= dx * 0.0075;
+        state.pitch = Math.max(-1.55, Math.min(1.55, state.pitch + dy * 0.0075));
+      } else {
+        const cam = getCameraBasis();
+        const panScale = state.dist * 0.0016;
+        for (let k = 0; k < 3; k++) {
+          state.target[k] += (-dx * cam.right[k] + dy * cam.up[k]) * panScale;
+        }
+      }
+      hoverTip.classList.add("hidden");
+      render();
+      return;
+    }
+
+    const hit = pickAt(mx, my);
+    if (hit !== state.hovered) {
+      state.hovered = hit;
+      canvas.style.cursor = hit ? "pointer" : (state.view === "3d" ? "grab" : "default");
+      render();
+    }
+    if (hit) {
+      tipTitle.textContent = hit.n + (hit.j ? (hit.my ? " \u2022 JMRD Multi-Yr" : " \u2022 JMRD 2003") : " \u2022 Known");
+      tipSub.textContent = hit.g + " group" + (hit.j ? ` \u00b7 ${hit.arc}d arc \u00b7 ${hit.rms}" RMS` : ` \u00b7 P = ${hit.P} d`);
+      tipElem.textContent = `a=${hit.a.toFixed(2)} Mkm  e=${hit.e.toFixed(3)}  i=${hit.i.toFixed(1)}\u00b0`;
+      const tx = Math.min(canvasW - 268, Math.max(10, mx + 14));
+      const ty = Math.min(canvasH - 86, Math.max(10, my - 12));
+      hoverTip.style.left = tx + "px";
+      hoverTip.style.top = ty + "px";
+      hoverTip.classList.remove("hidden");
+    } else {
+      hoverTip.classList.add("hidden");
+    }
+  });
+
+  canvas.addEventListener("pointerup", e => {
+    const wasMoved = dragMoved;
+    dragMode = null;
+    if (!wasMoved) {
+      const rect = canvas.getBoundingClientRect();
+      const hit = pickAt(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit) selectMoon(hit);
+    }
+  });
+
+  canvas.addEventListener("pointerleave", () => {
+    dragMode = null;
+    if (state.hovered) { state.hovered = null; render(); }
+    hoverTip.classList.add("hidden");
+  });
+
+  canvas.addEventListener("wheel", e => {
+    if (state.view !== "3d") return;
+    e.preventDefault();
+    state.targetAnim = null;
+    const factor = Math.exp(e.deltaY * 0.0012);
+    state.dist = Math.max(1.8, Math.min(180, state.dist * factor));
+    render();
+  }, { passive: false });
+
+  canvas.addEventListener("dblclick", () => {
+    if (state.view === "3d") animateCameraTo(0.72, 0.44, 68.0, [0, 0, 0]);
+  });
+
+  // === SIDEBAR UI BUILDERS ===
+  function selectMoon(m) {
+    state.selected = m;
+    updateInspector();
+    renderMoonList();
+    render();
+  }
+
+  function updateInspector() {
+    const m = state.selected;
+    const sw = document.getElementById("inspSwatch");
+    const nm = document.getElementById("inspName");
+    const bg = document.getElementById("inspBadge");
+    const gp = document.getElementById("inspGroup");
+    const lk = document.getElementById("inspLinkBox");
+    const gr = document.getElementById("inspGrid");
+    const mt = document.getElementById("inspJmrdMeta");
+
+    if (!m) {
+      sw.style.background = "transparent";
+      nm.textContent = "No moon selected";
+      bg.textContent = "";
+      gp.textContent = "Click any moon in the viewport or catalog list to inspect its 3D orbit.";
+      lk.classList.add("hidden");
+      gr.innerHTML = "";
+      mt.classList.add("hidden");
+      return;
+    }
+
+    const col = pal.colors[m.layer];
+    sw.style.background = col;
+    sw.style.transform = m.j ? "rotate(45deg)" : "none";
+    nm.textContent = m.n;
+    bg.textContent = m.j ? (m.my ? "JMRD Multi-Yr" : "JMRD 2003") : "Known Moon";
+    const sense = m.i >= 90 ? "Retrograde" : "Prograde";
+    gp.textContent = `${m.g} group \u00b7 ${sense}` + (m.r ? ` \u00b7 R \u2248 ${m.r} km` : "");
+
+    if (m.note) {
+      lk.classList.remove("hidden");
+      lk.innerHTML = `<strong>Merged Arc:</strong> ${m.note}`;
+    } else {
+      lk.classList.add("hidden");
+    }
+
+    const cells = [
+      ["a (Mkm)", m.a.toFixed(3)],
+      ["e", m.e.toFixed(4)],
+      ["i (\u00b0)", m.i.toFixed(2) + "\u00b0"],
+      ["\u03a9 (\u00b0)", m.om.toFixed(1) + "\u00b0"],
+      ["\u03c9 (\u00b0)", m.w.toFixed(1) + "\u00b0"],
+      ["Period", m.P >= 10 ? (m.P.toFixed(1) + " d") : (m.P.toFixed(2) + " d")],
+      ["Periapsis q", m.q.toFixed(2) + " Mkm"],
+      ["Apoapsis Q", m.Q.toFixed(2) + " Mkm"],
+      ["M (2025)", m.M.toFixed(1) + "\u00b0"]
+    ];
+    gr.innerHTML = cells.map(([k, v]) => `
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
+        <div class="text-xs text-[var(--muted-foreground)]">${k}</div>
+        <div class="text-xs font-mono font-semibold text-[var(--foreground)] mt-0.5">${v}</div>
+      </div>
+    `).join("");
+
+    if (m.j) {
+      mt.classList.remove("hidden");
+      const arcStr = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
+      mt.innerHTML = `
+        <div class="flex justify-between"><span>Observational arc</span><span class="font-mono text-[var(--foreground)]">${arcStr}</span></div>
+        <div class="flex justify-between"><span>Date span</span><span class="font-mono text-[var(--foreground)]">${m.span}</span></div>
+        <div class="flex justify-between"><span>Obs / 2D RMS</span><span class="font-mono text-[var(--foreground)]">${m.nobs} obs &middot; ${m.rms.toFixed(3)}"</span></div>
+        <div class="flex justify-between"><span>Est. abs. mag H<sub>V</sub></span><span class="font-mono text-[var(--foreground)]">${m.H != null ? m.H.toFixed(2) : "&mdash;"}</span></div>
+      `;
+    } else {
+      mt.classList.add("hidden");
+    }
+  }
+
+  function renderLayerChips() {
+    const wrap = document.getElementById("layerChips");
+    wrap.innerHTML = "";
+    for (const l of LAYERS) {
+      const cnt = MOONS.filter(m => m.layer === l.key).length;
+      const active = state.layers[l.key];
+      const col = pal.colors[l.key];
+      const btn = document.createElement("button");
+      btn.className = `inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition font-medium ${active ? "chip-active" : "chip-inactive"}`;
+      const marker = l.shape === "diamond"
+        ? `<span class="inline-block w-2.5 h-2.5 shrink-0" style="background:${col};transform:rotate(45deg)"></span>`
+        : `<span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>`;
+      btn.innerHTML = `${marker}<span>${l.label}</span><span class="font-mono text-[var(--muted-foreground)]">${cnt}</span>`;
+      btn.onclick = () => {
+        state.layers[l.key] = !state.layers[l.key];
+        renderLayerChips();
+        render();
+      };
+      wrap.appendChild(btn);
+    }
+  }
+
+  function renderMoonList() {
+    const listEl = document.getElementById("moonList");
+    const q = state.search.trim().toLowerCase();
+    const filtered = MOONS.filter(m => {
+      if (state.catFilter === "jmrd" && !m.j) return false;
+      if (state.catFilter === "known" && m.j) return false;
+      if (q && !m.n.toLowerCase().includes(q) && !m.g.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    listEl.innerHTML = "";
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-4 text-center">No matching moons</div>`;
+      return;
+    }
+
+    for (const m of filtered) {
+      const isSel = m === state.selected;
+      const col = pal.colors[m.layer];
+      const row = document.createElement("button");
+      row.className = `w-full text-left px-2 py-1.5 flex items-center justify-between gap-2 hover:bg-[var(--secondary)] transition rounded ${isSel ? "bg-[var(--secondary)]" : ""}`;
+      const shape = m.j
+        ? `<span class="inline-block w-2.5 h-2.5 shrink-0" style="background:${col};transform:rotate(45deg)"></span>`
+        : `<span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>`;
+      const rightTxt = m.j
+        ? `${m.arc >= 365 ? (m.arc / 365.25).toFixed(1) + "y" : m.arc.toFixed(0) + "d"} \u00b7 ${m.a.toFixed(1)}`
+        : `${m.a.toFixed(1)} Mkm \u00b7 ${m.i.toFixed(0)}\u00b0`;
+      row.innerHTML = `
+        <span class="flex items-center gap-2 min-w-0">
+          ${shape}
+          <span class="text-xs font-medium text-[var(--foreground)] truncate">${m.n}</span>
+          <span class="text-xs text-[var(--muted-foreground)] truncate">${m.g}</span>
+        </span>
+        <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${rightTxt}</span>
+      `;
+      row.onclick = () => {
+        if (!state.layers[m.layer]) {
+          state.layers[m.layer] = true;
+          renderLayerChips();
+        }
+        selectMoon(m);
+      };
+      listEl.appendChild(row);
+    }
+  }
+
+  // === WIRE CONTROLS ===
+  document.getElementById("btnView3D").onclick = () => {
+    state.view = "3d";
+    document.getElementById("btnView3D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-active";
+    document.getElementById("btnView2D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive";
+    document.getElementById("camPresets").classList.remove("hidden");
+    document.getElementById("zoomControls").classList.remove("hidden");
+    document.getElementById("controlsHint").classList.remove("hidden");
+    render();
+  };
+  document.getElementById("btnView2D").onclick = () => {
+    state.view = "2d";
+    document.getElementById("btnView2D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-active";
+    document.getElementById("btnView3D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive";
+    document.getElementById("camPresets").classList.add("hidden");
+    document.getElementById("zoomControls").classList.add("hidden");
+    document.getElementById("controlsHint").classList.add("hidden");
+    render();
+  };
+
+  const PRESETS = {
+    iso:      [0.72, 0.44, 68.0],
+    top:      [0.0,  1.54, 72.0],
+    edge:     [0.0,  0.04, 68.0],
+    outer:    [0.95, 0.36, 56.0],
+    inner:    [0.65, 0.46, 30.0],
+    galilean: [0.65, 0.50,  4.8]
+  };
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.onclick = () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (p) animateCameraTo(p[0], p[1], p[2], [0, 0, 0]);
+    };
+  });
+
+  document.getElementById("btnZoomIn").onclick = () => {
+    state.targetAnim = null;
+    state.dist = Math.max(1.8, state.dist * 0.78);
+    render();
+  };
+  document.getElementById("btnZoomOut").onclick = () => {
+    state.targetAnim = null;
+    state.dist = Math.min(180, state.dist * 1.28);
+    render();
+  };
+
+  const btnPlay = document.getElementById("btnPlay");
+  btnPlay.onclick = () => {
+    state.playing = !state.playing;
+    btnPlay.textContent = state.playing ? "Pause" : "Play";
+  };
+  document.getElementById("btnStepBack").onclick = () => { state.simDays -= 30; render(); };
+  document.getElementById("btnStepFwd").onclick = () => { state.simDays += 30; render(); };
+  document.getElementById("btnResetTime").onclick = () => { state.simDays = 0; render(); };
+  document.getElementById("selSpeed").onchange = e => { state.speedDaysPerSec = Number(e.target.value); };
+
+  document.getElementById("chkJmrdLabels").onchange = e => { state.showJmrdLabels = e.target.checked; render(); };
+  document.getElementById("chkKnownLabels").onchange = e => { state.showKnownLabels = e.target.checked; render(); };
+  document.getElementById("chkHill").onchange = e => { state.showHill = e.target.checked; render(); };
+  document.getElementById("chkGrid").onchange = e => { state.showGrid = e.target.checked; render(); };
+  document.getElementById("selKnownAlpha").onchange = e => { state.knownOrbitAlpha = Number(e.target.value); render(); };
+
+  document.getElementById("btnFocusSel").onclick = () => {
+    const m = state.selected;
+    if (!m) return;
+    if (state.view !== "3d") document.getElementById("btnView3D").click();
+    const d = Math.max(3.2, Math.min(85, m.Q * 2.4));
+    animateCameraTo(state.yaw, 0.42, d, [0, 0, 0]);
+  };
+  document.getElementById("btnClearSel").onclick = () => selectMoon(null);
+
+  document.getElementById("btnLayerAll").onclick = () => {
+    for (const l of LAYERS) state.layers[l.key] = true;
+    renderLayerChips(); render();
+  };
+  document.getElementById("btnLayerJmrd").onclick = () => {
+    for (const l of LAYERS) state.layers[l.key] = (l.kind === "jmrd");
+    renderLayerChips(); render();
+  };
+
+  document.getElementById("txtSearch").oninput = e => {
+    state.search = e.target.value;
+    renderMoonList();
+  };
+  document.querySelectorAll(".cat-btn").forEach(btn => {
+    btn.onclick = () => {
+      state.catFilter = btn.dataset.cat;
+      document.querySelectorAll(".cat-btn").forEach(b => {
+        b.className = "cat-btn text-xs px-2 py-1 rounded " + (b === btn ? "tab-active" : "tab-inactive");
+      });
+      renderMoonList();
+    };
+  });
+
+  // === LIVE THEME SYNC ===
+  function onThemeChange() {
+    pal = getPalette();
+    renderLayerChips();
+    updateInspector();
+    renderMoonList();
+    render();
+  }
+  window.addEventListener("themechange", onThemeChange);
+  window.addEventListener("resize", resizeCanvas);
+
+  // === INIT ===
+  renderLayerChips();
+  updateInspector();
+  renderMoonList();
+  resizeCanvas();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

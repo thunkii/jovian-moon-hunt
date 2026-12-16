@@ -1,0 +1,24 @@
+# Python / virtualenvs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Large archival astronomy downloads & caches (fetched at runtime)
+*.fits
+*.fits.fz
+*.fit
+work/
+tmp_fits/
+soda_tmp/
+catalogs/
+stamps/
+gaia_dr3_*.csv
+
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/

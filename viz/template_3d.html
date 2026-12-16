@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jupiter Irregular Moon System — 3D Orbital Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --background: #070b14;
+    --card: #0f172a;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --border: #1e293b;
+    --secondary: #1e293b;
+    --primary: #22d3ee;
+    --primary-foreground: #070b14;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not(.dark) {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #cbd5e1;
+      --secondary: #f1f5f9;
+      --primary: #0891b2;
+      --primary-foreground: #ffffff;
+    }
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas { display: block; touch-action: none; }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+  .chip-active {
+    background: var(--secondary);
+    border-color: var(--primary);
+    color: var(--foreground);
+  }
+  .chip-inactive {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted-foreground);
+    opacity: 0.65;
+  }
+  .tab-active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .tab-inactive {
+    background: var(--secondary);
+    color: var(--muted-foreground);
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+
+  <!-- Header -->
+  <header class="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
+            Jupiter Moon System &mdash; 3D Orbital Explorer
+          </h1>
+          <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium">
+            J2000 Ecliptic &middot; Epoch 2025-01-01
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          __N_JMRD__ JMRD moons (&ge;14d arc, N-body fitted) alongside __N_KNOWN__ known Jovian moons (JPL Horizons) &middot; Hill sphere R<sub>H</sub> &approx; 53.1 Mkm
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+          <button id="btnView3D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-active">3D Orbits</button>
+          <button id="btnView2D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive">2D (a, i) &amp; (a, e)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 min-h-0">
+
+    <!-- Left Viewport Column -->
+    <section class="flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-h-[560px]">
+      <!-- Canvas Stage -->
+      <div id="stageWrap" class="relative flex-1 min-h-[480px] overflow-hidden select-none">
+        <canvas id="mainCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- Camera Presets (3D only) -->
+        <div id="camPresets" class="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[70%] pointer-events-auto">
+          <button data-preset="iso" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Isometric</button>
+          <button data-preset="top" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Top-Down</button>
+          <button data-preset="edge" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Edge-On</button>
+          <button data-preset="outer" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Carme / Ananke</button>
+          <button data-preset="inner" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Inner &amp; Himalia</button>
+          <button data-preset="galilean" class="preset-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium shadow-sm">Galileans</button>
+        </div>
+
+        <!-- HUD Top Right -->
+        <div class="absolute top-3 right-3 text-right pointer-events-none">
+          <div class="inline-block rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 shadow-sm">
+            <div id="hudDate" class="text-xs font-semibold font-mono text-[var(--foreground)]">2025-01-01</div>
+            <div id="hudCam" class="text-xs text-[var(--muted-foreground)] font-mono">d = 68.0 Mkm</div>
+          </div>
+        </div>
+
+        <!-- Bottom-left Controls Hint -->
+        <div id="controlsHint" class="absolute bottom-3 left-3 pointer-events-none hidden sm:block">
+          <div class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] shadow-sm">
+            Drag: rotate &middot; Scroll: zoom &middot; Shift+Drag: pan &middot; Click moon: inspect &middot; Dbl-click: reset
+          </div>
+        </div>
+
+        <!-- Zoom +/- Buttons (Bottom Right) -->
+        <div id="zoomControls" class="absolute bottom-3 right-3 flex flex-col gap-1 pointer-events-auto">
+          <button id="btnZoomIn" title="Zoom In" class="w-8 h-8 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold text-sm flex items-center justify-center shadow-sm">+</button>
+          <button id="btnZoomOut" title="Zoom Out" class="w-8 h-8 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold text-sm flex items-center justify-center shadow-sm">&minus;</button>
+        </div>
+
+        <!-- Floating Hover Tooltip -->
+        <div id="hoverTip" class="hidden absolute z-20 pointer-events-none rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 shadow-lg max-w-[260px]">
+          <div id="tipTitle" class="text-xs font-semibold text-[var(--foreground)]"></div>
+          <div id="tipSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></div>
+          <div id="tipElem" class="text-xs font-mono text-[var(--foreground)] mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Transport & Display Options -->
+      <div class="border-t border-[var(--border)] bg-[var(--card)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Time Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPlay" class="text-xs font-medium px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition min-w-[74px]">
+            Pause
+          </button>
+          <button id="btnStepBack" class="text-xs px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)]">&minus;30d</button>
+          <button id="btnStepFwd" class="text-xs px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)]">+30d</button>
+          <button id="btnResetTime" class="text-xs px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">2025-01-01</button>
+          <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] ml-1">
+            <span>Speed</span>
+            <select id="selSpeed" class="text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1">
+              <option value="-60">&minus;60 d/s</option>
+              <option value="15">15 d/s</option>
+              <option value="45" selected>45 d/s</option>
+              <option value="120">120 d/s</option>
+              <option value="300">300 d/s</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Visual Toggles -->
+        <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkJmrdLabels" type="checkbox" checked class="rounded" />
+            <span>JMRD labels</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkKnownLabels" type="checkbox" class="rounded" />
+            <span>Major known</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkHill" type="checkbox" checked class="rounded" />
+            <span>Hill sphere</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkGrid" type="checkbox" checked class="rounded" />
+            <span>Ecliptic grid</span>
+          </label>
+          <label class="flex items-center gap-1.5">
+            <span>Known trails</span>
+            <select id="selKnownAlpha" class="text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-1.5 py-1">
+              <option value="0">Off</option>
+              <option value="0.22" selected>Subtle</option>
+              <option value="0.52">Bright</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar -->
+    <aside class="flex flex-col gap-3 min-h-0">
+
+      <!-- Selected Moon Inspector -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="inspSwatch" class="inline-block w-3 h-3 rounded-sm shrink-0"></span>
+              <h2 id="inspName" class="text-sm font-semibold text-[var(--foreground)] truncate">Select a moon</h2>
+              <span id="inspBadge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium"></span>
+            </div>
+            <div id="inspGroup" class="text-xs text-[var(--muted-foreground)] mt-1"></div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btnFocusSel" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)]">Frame</button>
+            <button id="btnClearSel" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">&times;</button>
+          </div>
+        </div>
+
+        <!-- Optional note callout -->
+        <div id="inspLinkBox" class="hidden mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)]"></div>
+
+        <!-- Orbital Elements Grid -->
+        <div id="inspGrid" class="mt-3 grid grid-cols-3 gap-2"></div>
+
+        <!-- JMRD Fit Metadata -->
+        <div id="inspJmrdMeta" class="hidden mt-3 pt-2.5 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1"></div>
+      </div>
+
+      <!-- Layer Filters -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Layers &amp; Families</h3>
+          <div class="flex gap-1.5">
+            <button id="btnLayerAll" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]">All</button>
+            <button id="btnLayerJmrd" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]">JMRD Only</button>
+          </div>
+        </div>
+        <div id="layerChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Searchable Moon Catalog -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col flex-1 min-h-[220px] max-h-[360px]">
+        <div class="flex items-center gap-2 mb-2">
+          <input id="txtSearch" type="text" placeholder="Search __N_TOTAL__ moons..." class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          <div class="inline-flex rounded-md border border-[var(--border)] p-0.5 bg-[var(--background)] shrink-0">
+            <button data-cat="all" class="cat-btn text-xs px-2 py-1 rounded tab-active">All</button>
+            <button data-cat="jmrd" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">JMRD</button>
+            <button data-cat="known" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">Known</button>
+          </div>
+        </div>
+        <div id="moonList" class="flex-1 overflow-y-auto scroll-thin divide-y divide-[var(--border)] pr-1"></div>
+      </div>
+
+    </aside>
+  </main>
+
+<script>
+(() => {
+  // === EMBEDDED DATASET (20 JMRD >=14d + 115 Known Moons, J2000 Ecliptic, Epoch 2025-01-01) ===
+  const RAW = __MOONS_DATA__;
+
+  const MOONS = [...RAW.jmrd, ...RAW.known];
+  const DEG = Math.PI / 180;
+  const HILL_R = 53.1; // Mkm
+  const EPOCH_MS = Date.UTC(2025, 0, 1, 0, 0, 0);
+  const MAJOR_KNOWN = new Set([
+    "Io", "Europa", "Ganymede", "Callisto",
+    "Himalia", "Elara", "Pasiphae", "Sinope", "Carme", "Ananke", "Themisto", "Carpo", "Valetudo"
+  ]);
+
+  // Layer definitions & theme-aware palette
+  const LAYERS = [
+    { key: "jmrd_my",       label: "JMRD Multi-Yr",   kind: "jmrd",  shape: "diamond" },
+    { key: "jmrd_2003",     label: "JMRD 2003",       kind: "jmrd",  shape: "diamond" },
+    { key: "Carme",         label: "Carme",           kind: "known", shape: "dot" },
+    { key: "Ananke",        label: "Ananke",          kind: "known", shape: "dot" },
+    { key: "Pasiphae",      label: "Pasiphae",        kind: "known", shape: "dot" },
+    { key: "Himalia",       label: "Himalia",         kind: "known", shape: "dot" },
+    { key: "Other Prograde",label: "Other Prograde",  kind: "known", shape: "dot" },
+    { key: "Galilean",      label: "Galilean",        kind: "known", shape: "dot" },
+    { key: "Inner",         label: "Inner",           kind: "known", shape: "dot" }
+  ];
+
+  function layerKeyFor(m) {
+    if (m.j) return m.my ? "jmrd_my" : "jmrd_2003";
+    return m.g;
+  }
+
+  if (!document.documentElement.classList.contains('light') && !document.documentElement.classList.contains('dark')) {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.classList.add('light');
+    }
+  }
+  function isLightTheme() {
+    return document.documentElement.classList.contains("light");
+  }
+
+  function getPalette() {
+    const light = isLightTheme();
+    const cs = getComputedStyle(document.documentElement);
+    const fg = cs.getPropertyValue("--foreground").trim() || (light ? "#0f172a" : "#f1f5f9");
+    const muted = cs.getPropertyValue("--muted-foreground").trim() || (light ? "#64748b" : "#94a3b8");
+    const border = cs.getPropertyValue("--border").trim() || (light ? "#cbd5e1" : "#334155");
+    const bg = cs.getPropertyValue("--card").trim() || (light ? "#ffffff" : "#0b1120");
+    return {
+      light, fg, muted, border,
+      canvasBg: light ? "#f8fafc" : "#070b14",
+      gridLine: light ? "rgba(100,116,139,0.22)" : "rgba(148,163,184,0.16)",
+      gridText: light ? "rgba(71,85,105,0.72)" : "rgba(148,163,184,0.62)",
+      hillLine: light ? "rgba(51,65,85,0.22)" : "rgba(148,163,184,0.18)",
+      axisX: light ? "rgba(220,38,38,0.55)" : "rgba(248,113,113,0.55)",
+      axisY: light ? "rgba(22,163,74,0.55)" : "rgba(74,222,128,0.55)",
+      axisZ: light ? "rgba(37,99,235,0.60)" : "rgba(96,165,250,0.65)",
+      selectGlow: light ? "#111827" : "#ffffff",
+      colors: light ? {
+        jmrd_my: "#0891b2",
+        jmrd_2003: "#d97706",
+        Carme: "#e11d48",
+        Ananke: "#7c3aed",
+        Pasiphae: "#475569",
+        Himalia: "#2563eb",
+        "Other Prograde": "#0d9488",
+        Galilean: "#b45309",
+        Inner: "#64748b"
+      } : {
+        jmrd_my: "#22d3ee",
+        jmrd_2003: "#fbbf24",
+        Carme: "#fb7185",
+        Ananke: "#a78bfa",
+        Pasiphae: "#94a3b8",
+        Himalia: "#60a5fa",
+        "Other Prograde": "#2dd4bf",
+        Galilean: "#f59e0b",
+        Inner: "#cbd5e1"
+      }
+    };
+  }
+
+  // === PRECOMPUTE 3D ORBITAL BASIS & SAMPLED ELLIPSES ===
+  const ORBIT_SEGMENTS = 96;
+  for (const m of MOONS) {
+    m.layer = layerKeyFor(m);
+    m.q = m.a * (1 - m.e);
+    m.Q = m.a * (1 + m.e);
+    const O = m.om * DEG, inc = m.i * DEG, w = m.w * DEG;
+    const cO = Math.cos(O), sO = Math.sin(O);
+    const ci = Math.cos(inc), si = Math.sin(inc);
+    const cw = Math.cos(w), sw = Math.sin(w);
+    // Perifocal unit vectors P (towards periapsis) & Q (90 deg in orbital plane) in J2000 ecliptic
+    m.Pvec = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si];
+    m.Qvec = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si];
+    m.bSemi = m.a * Math.sqrt(Math.max(1e-6, 1 - m.e * m.e));
+    m.M0rad = m.M * DEG;
+    m.nRadPerDay = (2 * Math.PI) / Math.max(0.1, m.P);
+
+    // Pre-sample full closed 3D ellipse
+    const pts = new Float32Array((ORBIT_SEGMENTS + 1) * 3);
+    for (let k = 0; k <= ORBIT_SEGMENTS; k++) {
+      const E = (k / ORBIT_SEGMENTS) * Math.PI * 2;
+      const xo = m.a * (Math.cos(E) - m.e);
+      const yo = m.bSemi * Math.sin(E);
+      pts[k * 3]     = xo * m.Pvec[0] + yo * m.Qvec[0];
+      pts[k * 3 + 1] = xo * m.Pvec[1] + yo * m.Qvec[1];
+      pts[k * 3 + 2] = xo * m.Pvec[2] + yo * m.Qvec[2];
+    }
+    m.pts = pts;
+
+    // Periapsis, Apoapsis, and Ecliptic Nodes (ascending / descending)
+    m.rPeri = [m.q * m.Pvec[0], m.q * m.Pvec[1], m.q * m.Pvec[2]];
+    m.rApo  = [-m.Q * m.Pvec[0], -m.Q * m.Pvec[1], -m.Q * m.Pvec[2]];
+    const pSLR = m.a * (1 - m.e * m.e);
+    const rAsc = pSLR / (1 + m.e * Math.cos(-w));
+    const rDesc = pSLR / (1 + m.e * Math.cos(Math.PI - w));
+    m.rAsc  = [rAsc * cO, rAsc * sO, 0];
+    m.rDesc = [-rDesc * cO, -rDesc * sO, 0];
+  }
+
+  function moonPosAt(m, dtDays) {
+    let M = (m.M0rad + m.nRadPerDay * dtDays) % (Math.PI * 2);
+    if (M < 0) M += Math.PI * 2;
+    let E = M + m.e * Math.sin(M);
+    for (let it = 0; it < 5; it++) {
+      const f = E - m.e * Math.sin(E) - M;
+      const fp = 1 - m.e * Math.cos(E);
+      E -= f / fp;
+    }
+    const xo = m.a * (Math.cos(E) - m.e);
+    const yo = m.bSemi * Math.sin(E);
+    return [
+      xo * m.Pvec[0] + yo * m.Qvec[0],
+      xo * m.Pvec[1] + yo * m.Qvec[1],
+      xo * m.Pvec[2] + yo * m.Qvec[2]
+    ];
+  }
+
+  // === APPLICATION STATE ===
+  const state = {
+    view: "3d", // "3d" | "2d"
+    playing: true,
+    simDays: 0,
+    speedDaysPerSec: 45,
+    yaw: 0.72,
+    pitch: 0.44,
+    dist: 68.0,
+    target: [0, 0, 0],
+    targetAnim: null,
+    selected: MOONS.find(m => m.n === "JMRD253") || MOONS[0],
+    hovered: null,
+    showJmrdLabels: true,
+    showKnownLabels: false,
+    showHill: true,
+    showGrid: true,
+    knownOrbitAlpha: 0.22,
+    layers: Object.fromEntries(LAYERS.map(l => [l.key, true])),
+    catFilter: "all",
+    search: ""
+  };
+
+  let pal = getPalette();
+
+  // === DOM REFS ===
+  const canvas = document.getElementById("mainCanvas");
+  const ctx = canvas.getContext("2d");
+  const stageWrap = document.getElementById("stageWrap");
+  const hudDate = document.getElementById("hudDate");
+  const hudCam = document.getElementById("hudCam");
+  const hoverTip = document.getElementById("hoverTip");
+  const tipTitle = document.getElementById("tipTitle");
+  const tipSub = document.getElementById("tipSub");
+  const tipElem = document.getElementById("tipElem");
+
+  // === 3D CAMERA & PROJECTION ===
+  function getCameraBasis() {
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const camPos = [
+      state.target[0] + state.dist * cp * cy,
+      state.target[1] + state.dist * cp * sy,
+      state.target[2] + state.dist * sp
+    ];
+    // Forward vector from cam -> target
+    const fwd = [-cp * cy, -cp * sy, -sp];
+    // Right = normalize(cross(fwd, [0,0,1])) = normalize([-cp*sy, cp*cy, 0]) -> [-sy, cy, 0]
+    const right = [-sy, cy, 0];
+    // Up = cross(right, fwd)
+    const up = [
+      right[1] * fwd[2] - right[2] * fwd[1],
+      right[2] * fwd[0] - right[0] * fwd[2],
+      right[0] * fwd[1] - right[1] * fwd[0]
+    ];
+    return { camPos, fwd, right, up };
+  }
+
+  function makeProjector(W, H, cam) {
+    const f = Math.min(W, H) * 1.12;
+    const cx0 = W * 0.5, cy0 = H * 0.5;
+    const { camPos, fwd, right, up } = cam;
+    return function proj(x, y, z) {
+      const dx = x - camPos[0], dy = y - camPos[1], dz = z - camPos[2];
+      const cz = dx * fwd[0] + dy * fwd[1] + dz * fwd[2];
+      if (cz <= 0.08) return null;
+      const cx = dx * right[0] + dy * right[1] + dz * right[2];
+      const cy = dx * up[0] + dy * up[1] + dz * up[2];
+      const s = f / cz;
+      return { x: cx0 + cx * s, y: cy0 - cy * s, z: cz, s };
+    };
+  }
+
+  // Track screen positions of visible moons for crisp hover & click hit-testing
+  let hitMarkers = [];
+
+  // === DRAW 3D SCENE ===
+  function draw3D(W, H) {
+    ctx.fillStyle = pal.canvasBg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial backdrop glow centered near Jupiter
+    const cam = getCameraBasis();
+    const proj = makeProjector(W, H, cam);
+    const pJup = proj(0, 0, 0);
+
+    if (pJup && !pal.light) {
+      const grad = ctx.createRadialGradient(pJup.x, pJup.y, 6, pJup.x, pJup.y, Math.min(W, H) * 0.52);
+      grad.addColorStop(0, "rgba(56,189,248,0.06)");
+      grad.addColorStop(1, "rgba(7,11,20,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 1. Ecliptic Polar Grid & Axes
+    if (state.showGrid) {
+      const rings = state.dist < 8 ? [0.5, 1, 2, 3] : (state.dist < 28 ? [2, 5, 10, 15, 20] : [10, 20, 30, 40, 50]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = pal.gridLine;
+      ctx.setLineDash([4, 4]);
+      for (const r of rings) {
+        ctx.beginPath();
+        let moved = false;
+        for (let k = 0; k <= 96; k++) {
+          const th = (k / 96) * Math.PI * 2;
+          const p = proj(r * Math.cos(th), r * Math.sin(th), 0);
+          if (!p) { moved = false; continue; }
+          if (!moved) { ctx.moveTo(p.x, p.y); moved = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        const pl = proj(r * Math.cos(0.45), r * Math.sin(0.45), 0);
+        if (pl && pl.x > 10 && pl.x < W - 40 && pl.y > 10 && pl.y < H - 10) {
+          ctx.fillStyle = pal.gridText;
+          ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(r + " Mkm", pl.x + 3, pl.y - 3);
+        }
+      }
+      ctx.setLineDash([]);
+
+      // Ecliptic +X, +Y, +Z axes
+      const axLen = state.dist < 8 ? 2.4 : (state.dist < 28 ? 16 : 36);
+      const axes = [
+        { v: [axLen, 0, 0], c: pal.axisX, lbl: "+X (\u2648 J2000)" },
+        { v: [0, axLen, 0], c: pal.axisY, lbl: "+Y" },
+        { v: [0, 0, axLen * 0.55], c: pal.axisZ, lbl: "+Z (Ecl. N)" }
+      ];
+      for (const ax of axes) {
+        const p0 = proj(0, 0, 0), p1 = proj(ax.v[0], ax.v[1], ax.v[2]);
+        if (p0 && p1) {
+          ctx.strokeStyle = ax.c;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+          ctx.fillStyle = ax.c;
+          ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(ax.lbl, p1.x + 4, p1.y + 3);
+        }
+      }
+    }
+
+    // 2. Hill Sphere Wireframe (R_H = 53.1 Mkm)
+    if (state.showHill && state.dist > 14) {
+      ctx.strokeStyle = pal.hillLine;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      // 3 orthogonal great circles + 2 latitude rings
+      const drawCircle3D = (fn) => {
+        ctx.beginPath();
+        let moved = false;
+        for (let k = 0; k <= 80; k++) {
+          const th = (k / 80) * Math.PI * 2;
+          const [x, y, z] = fn(th);
+          const p = proj(x, y, z);
+          if (!p) { moved = false; continue; }
+          if (!moved) { ctx.moveTo(p.x, p.y); moved = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      };
+      drawCircle3D(t => [HILL_R * Math.cos(t), HILL_R * Math.sin(t), 0]);
+      drawCircle3D(t => [HILL_R * Math.cos(t), 0, HILL_R * Math.sin(t)]);
+      drawCircle3D(t => [0, HILL_R * Math.cos(t), HILL_R * Math.sin(t)]);
+      ctx.setLineDash([]);
+      const pTop = proj(0, 0, HILL_R);
+      if (pTop && pTop.y > 16 && pTop.y < H - 16) {
+        ctx.fillStyle = pal.gridText;
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText("Hill Sphere (53.1 Mkm)", pTop.x + 6, pTop.y + 4);
+      }
+    }
+
+    // 3. Draw Orbit Trails (Known moons subtle first, then JMRD moons crisp, then Selected on top)
+    const visibleMoons = MOONS.filter(m => state.layers[m.layer]);
+
+    const drawOrbit = (m, color, alpha, lineWidth, depthCue) => {
+      const pts = m.pts;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      if (!depthCue) {
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        let moved = false;
+        for (let k = 0; k <= ORBIT_SEGMENTS; k++) {
+          const p = proj(pts[k * 3], pts[k * 3 + 1], pts[k * 3 + 2]);
+          if (!p) { moved = false; continue; }
+          if (!moved) { ctx.moveTo(p.x, p.y); moved = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        return;
+      }
+      // Depth-cued orbit in 8-segment chunks (near side brighter, far side softer)
+      const step = 6;
+      for (let k = 0; k < ORBIT_SEGMENTS; k += step) {
+        const kMid = k + step / 2;
+        const pMid = proj(pts[kMid * 3], pts[kMid * 3 + 1], pts[kMid * 3 + 2]);
+        const depthFactor = pMid ? Math.max(0.32, Math.min(1.05, (state.dist * 1.15) / Math.max(1, pMid.z))) : 0.4;
+        ctx.globalAlpha = Math.min(1, alpha * depthFactor);
+        ctx.beginPath();
+        let moved = false;
+        for (let j = k; j <= Math.min(ORBIT_SEGMENTS, k + step); j++) {
+          const p = proj(pts[j * 3], pts[j * 3 + 1], pts[j * 3 + 2]);
+          if (!p) { moved = false; continue; }
+          if (!moved) { ctx.moveTo(p.x, p.y); moved = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    // Known moon trails
+    if (state.knownOrbitAlpha > 0) {
+      for (const m of visibleMoons) {
+        if (m.j || m === state.selected || m === state.hovered) continue;
+        drawOrbit(m, pal.colors[m.layer], state.knownOrbitAlpha, m.g === "Galilean" ? 1.2 : 0.85, false);
+      }
+    }
+
+    // JMRD moon trails (crisp depth-cued)
+    for (const m of visibleMoons) {
+      if (!m.j || m === state.selected || m === state.hovered) continue;
+      drawOrbit(m, pal.colors[m.layer], pal.light ? 0.78 : 0.72, m.my ? 1.7 : 1.45, true);
+    }
+
+    // Hovered & Selected moon trails + apsides + nodal line
+    const emphasis = [];
+    if (state.hovered && state.hovered !== state.selected && state.layers[state.hovered.layer]) emphasis.push({ m: state.hovered, isSel: false });
+    if (state.selected && state.layers[state.selected.layer]) emphasis.push({ m: state.selected, isSel: true });
+
+    for (const { m, isSel } of emphasis) {
+      const col = pal.colors[m.layer];
+      drawOrbit(m, col, 0.98, isSel ? 2.8 : 2.2, false);
+      if (isSel) {
+        // Line of nodes (ascending <-> descending on ecliptic plane)
+        const pAsc = proj(m.rAsc[0], m.rAsc[1], m.rAsc[2]);
+        const pDesc = proj(m.rDesc[0], m.rDesc[1], m.rDesc[2]);
+        if (pAsc && pDesc) {
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pAsc.x, pAsc.y);
+          ctx.lineTo(pDesc.x, pDesc.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Periapsis (q) and Apoapsis (Q) markers
+        const pQ1 = proj(m.rPeri[0], m.rPeri[1], m.rPeri[2]);
+        const pQ2 = proj(m.rApo[0], m.rApo[1], m.rApo[2]);
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        if (pQ1) {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(pQ1.x, pQ1.y, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText("q=" + m.q.toFixed(1), pQ1.x + 6, pQ1.y + 3);
+        }
+        if (pQ2) {
+          ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(pQ2.x, pQ2.y, 3.2, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.fillText("Q=" + m.Q.toFixed(1), pQ2.x + 6, pQ2.y + 3);
+        }
+      }
+    }
+
+    // 4. Depth-Sorted Bodies (Jupiter + All Visible Moons)
+    const drawList = [];
+    if (pJup) {
+      drawList.push({ type: "jupiter", z: pJup.z, p: pJup });
+    }
+    hitMarkers = [];
+    for (const m of visibleMoons) {
+      const pos = moonPosAt(m, state.simDays);
+      const p = proj(pos[0], pos[1], pos[2]);
+      if (!p) continue;
+      if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) continue;
+      drawList.push({ type: "moon", m, z: p.z, p });
+      hitMarkers.push({ m, x: p.x, y: p.y, z: p.z, r: m.j ? 10 : 7 });
+    }
+    // Back-to-front painter's sort
+    drawList.sort((a, b) => b.z - a.z);
+
+    for (const item of drawList) {
+      if (item.type === "jupiter") {
+        const p = item.p;
+        // Physical radius is 0.0715 Mkm; exaggerate slightly when zoomed out so Jupiter is always clear
+        const rPx = Math.max(6.5, Math.min(28, 0.0715 * p.s + 5.5));
+        const g = ctx.createRadialGradient(p.x - rPx * 0.3, p.y - rPx * 0.3, rPx * 0.12, p.x, p.y, rPx);
+        g.addColorStop(0, "#fef3c7");
+        g.addColorStop(0.45, "#d97706");
+        g.addColorStop(0.85, "#92400e");
+        g.addColorStop(1, "#451a03");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rPx, 0, Math.PI * 2);
+        ctx.fill();
+        // Subtle equatorial bands
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x, p.y, rPx, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = "rgba(120,53,15,0.35)";
+        ctx.fillRect(p.x - rPx, p.y - rPx * 0.35, rPx * 2, rPx * 0.22);
+        ctx.fillRect(p.x - rPx, p.y + rPx * 0.14, rPx * 2, rPx * 0.18);
+        ctx.restore();
+        ctx.strokeStyle = pal.light ? "rgba(120,53,15,0.45)" : "rgba(253,230,138,0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rPx, 0, Math.PI * 2); ctx.stroke();
+        continue;
+      }
+
+      const { m, p } = item;
+      const col = pal.colors[m.layer];
+      const isSel = m === state.selected;
+      const isHov = m === state.hovered;
+
+      if (m.j) {
+        // JMRD Moon: crisp luminous diamond marker
+        const sz = isSel ? 7.5 : (isHov ? 6.8 : (m.my ? 5.6 : 5.0));
+        if (isSel || isHov) {
+          ctx.save();
+          ctx.strokeStyle = pal.selectGlow;
+          ctx.globalAlpha = isSel ? 0.9 : 0.65;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, sz + 4.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - sz);
+        ctx.lineTo(p.x + sz, p.y);
+        ctx.lineTo(p.x, p.y + sz);
+        ctx.lineTo(p.x - sz, p.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = pal.light ? "#ffffff" : "#070b14";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        if ((state.showJmrdLabels && state.dist > 8) || isSel || isHov) {
+          ctx.font = (isSel || isHov ? "600 12px " : "500 11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillStyle = isSel ? pal.selectGlow : col;
+          ctx.fillText(m.n, p.x + sz + 4, p.y + 4);
+        }
+      } else {
+        // Known Moon: clean circle
+        const rad = isSel ? 5.5 : (isHov ? 4.8 : (m.g === "Galilean" ? 3.8 : 2.6));
+        if (isSel || isHov) {
+          ctx.strokeStyle = pal.selectGlow;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad + 3.5, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        if (isSel || isHov || (state.showKnownLabels && MAJOR_KNOWN.has(m.n)) || (state.dist < 8 && m.a < 3)) {
+          ctx.font = (isSel ? "600 12px " : "11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillStyle = isSel ? pal.selectGlow : pal.muted;
+          ctx.fillText(m.n, p.x + rad + 4, p.y + 3.5);
+        }
+      }
+    }
+
+    // Update HUD
+    const curDate = new Date(EPOCH_MS + state.simDays * 86400000);
+    hudDate.textContent = curDate.toISOString().slice(0, 10);
+    hudCam.textContent = "d = " + state.dist.toFixed(1) + " Mkm";
+  }
+
+  // === DRAW 2D (a, i) & (a, e) DYNAMICAL FAMILY PLOTS ===
+  function draw2D(W, H) {
+    ctx.fillStyle = pal.canvasBg;
+    ctx.fillRect(0, 0, W, H);
+    hitMarkers = [];
+
+    const padL = 56, padR = 24, padT = 36, padB = 42, gap = 46;
+    const isStack = W < 680;
+    const panels = isStack
+      ? [
+          { x: padL, y: padT, w: W - padL - padR, h: (H - padT - padB - gap) * 0.5, yKey: "i", yMin: 0, yMax: 180, yLabel: "Inclination i (\u00b0)", title: "Semi-Major Axis vs. Inclination (a, i)" },
+          { x: padL, y: padT + (H - padT - padB - gap) * 0.5 + gap, w: W - padL - padR, h: (H - padT - padB - gap) * 0.5, yKey: "e", yMin: 0, yMax: 0.72, yLabel: "Eccentricity e", title: "Semi-Major Axis vs. Eccentricity (a, e)" }
+        ]
+      : [
+          { x: padL, y: padT, w: (W - padL - padR - gap) * 0.52, h: H - padT - padB, yKey: "i", yMin: 0, yMax: 180, yLabel: "Inclination i (\u00b0)", title: "Semi-Major Axis vs. Inclination (a, i)" },
+          { x: padL + (W - padL - padR - gap) * 0.52 + gap, y: padT, w: (W - padL - padR - gap) * 0.48, h: H - padT - padB, yKey: "e", yMin: 0, yMax: 0.72, yLabel: "Eccentricity e", title: "Semi-Major Axis vs. Eccentricity (a, e)" }
+        ];
+
+    const aMin = 0, aMax = 28;
+    const visibleMoons = MOONS.filter(m => state.layers[m.layer]);
+
+    for (const pn of panels) {
+      const sx = a => pn.x + ((a - aMin) / (aMax - aMin)) * pn.w;
+      const sy = v => pn.y + pn.h - ((v - pn.yMin) / (pn.yMax - pn.yMin)) * pn.h;
+
+      // Panel title
+      ctx.fillStyle = pal.fg;
+      ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(pn.title, pn.x, pn.y - 12);
+
+      // Grid lines
+      ctx.strokeStyle = pal.gridLine;
+      ctx.lineWidth = 1;
+      for (let a = 0; a <= 28; a += 4) {
+        const px = sx(a);
+        ctx.beginPath(); ctx.moveTo(px, pn.y); ctx.lineTo(px, pn.y + pn.h); ctx.stroke();
+        ctx.fillStyle = pal.gridText;
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText(String(a), px - 6, pn.y + pn.h + 16);
+      }
+      const yStep = pn.yKey === "i" ? 30 : 0.1;
+      for (let v = pn.yMin; v <= pn.yMax + 1e-6; v += yStep) {
+        const py = sy(v);
+        ctx.beginPath(); ctx.moveTo(pn.x, py); ctx.lineTo(pn.x + pn.w, py); ctx.stroke();
+        ctx.fillStyle = pal.gridText;
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const lbl = pn.yKey === "i" ? (Math.round(v) + "\u00b0") : v.toFixed(1);
+        ctx.fillText(lbl, pn.x - 36, py + 4);
+      }
+
+      // 90 deg prograde/retrograde divider on (a, i)
+      if (pn.yKey === "i") {
+        const py90 = sy(90);
+        ctx.save();
+        ctx.strokeStyle = pal.muted;
+        ctx.globalAlpha = 0.45;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(pn.x, py90); ctx.lineTo(pn.x + pn.w, py90); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = pal.gridText;
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("Retrograde (i > 90\u00b0)", pn.x + 8, py90 - 6);
+        ctx.fillText("Prograde (i < 90\u00b0)", pn.x + 8, py90 + 14);
+      }
+
+      // Frame border
+      ctx.strokeStyle = pal.border;
+      ctx.strokeRect(pn.x, pn.y, pn.w, pn.h);
+
+      // Axis labels
+      ctx.fillStyle = pal.muted;
+      ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("Semi-major axis a (Mkm)", pn.x + pn.w * 0.5 - 68, pn.y + pn.h + 34);
+
+      // Plot known first, then JMRD on top
+      const ordered = [...visibleMoons.filter(m => !m.j), ...visibleMoons.filter(m => m.j)];
+      for (const m of ordered) {
+        const px = sx(m.a);
+        const py = sy(m[pn.yKey]);
+        const col = pal.colors[m.layer];
+        const isSel = m === state.selected;
+        const isHov = m === state.hovered;
+        hitMarkers.push({ m, x: px, y: py, z: m.j ? 1 : 2, r: m.j ? 10 : 7 });
+
+        if (m.j) {
+          const sz = isSel ? 7 : (isHov ? 6.5 : 5.2);
+          if (isSel || isHov) {
+            ctx.strokeStyle = pal.selectGlow; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(px, py, sz + 4, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(px, py - sz); ctx.lineTo(px + sz, py); ctx.lineTo(px, py + sz); ctx.lineTo(px - sz, py);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = pal.light ? "#ffffff" : "#070b14";
+          ctx.lineWidth = 1.1; ctx.stroke();
+          if (isSel || isHov) {
+            ctx.fillStyle = pal.selectGlow;
+            ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(m.n, px + 9, py + 4);
+          }
+        } else {
+          const rad = isSel ? 5.2 : (isHov ? 4.5 : 3.2);
+          if (isSel || isHov) {
+            ctx.strokeStyle = pal.selectGlow; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(px, py, rad + 3, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = col;
+          ctx.globalAlpha = isSel || isHov ? 1 : 0.72;
+          ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          if (isSel || isHov) {
+            ctx.fillStyle = pal.selectGlow;
+            ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(m.n, px + 8, py + 4);
+          }
+        }
+      }
+    }
+    hudDate.textContent = "Dynamical Families";
+    hudCam.textContent = visibleMoons.length + " moons shown";
+  }
+
+  // === RESIZE & RENDER LOOP ===
+  let canvasW = 800, canvasH = 540, dpr = 1;
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    canvasW = Math.max(300, Math.floor(rect.width));
+    canvasH = Math.max(420, Math.floor(rect.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = canvasW * dpr;
+    canvas.height = canvasH * dpr;
+    canvas.style.width = canvasW + "px";
+    canvas.style.height = canvasH + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+
+  function render() {
+    if (state.view === "3d") draw3D(canvasW, canvasH);
+    else draw2D(canvasW, canvasH);
+  }
+
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    let dirty = false;
+
+    if (state.playing && state.view === "3d") {
+      state.simDays += state.speedDaysPerSec * dt;
+      dirty = true;
+    }
+
+    if (state.targetAnim) {
+      const a = state.targetAnim;
+      a.t = Math.min(1, a.t + dt * 3.5);
+      const ease = 1 - Math.pow(1 - a.t, 3);
+      state.yaw = a.y0 + (a.y1 - a.y0) * ease;
+      state.pitch = a.p0 + (a.p1 - a.p0) * ease;
+      state.dist = a.d0 + (a.d1 - a.d0) * ease;
+      state.target = [
+        a.tx0 + (a.tx1 - a.tx0) * ease,
+        a.ty0 + (a.ty1 - a.ty0) * ease,
+        a.tz0 + (a.tz1 - a.tz0) * ease
+      ];
+      if (a.t >= 1) state.targetAnim = null;
+      dirty = true;
+    }
+
+    if (dirty) render();
+    requestAnimationFrame(tick);
+  }
+
+  function animateCameraTo(yaw, pitch, dist, target = [0, 0, 0]) {
+    state.targetAnim = {
+      t: 0,
+      y0: state.yaw, y1: yaw,
+      p0: state.pitch, p1: pitch,
+      d0: state.dist, d1: dist,
+      tx0: state.target[0], tx1: target[0],
+      ty0: state.target[1], ty1: target[1],
+      tz0: state.target[2], tz1: target[2]
+    };
+  }
+
+  // === POINTER INTERACTIONS (ORBIT / PAN / ZOOM / PICK) ===
+  let dragMode = null, dragX = 0, dragY = 0, dragMoved = false;
+
+  function pickAt(mx, my) {
+    let best = null, bestScore = 1e9;
+    for (const h of hitMarkers) {
+      const d = Math.hypot(h.x - mx, h.y - my);
+      if (d <= h.r + 3) {
+        // Slightly prefer JMRD moons when two markers overlap
+        const score = d - (h.m.j ? 2.5 : 0);
+        if (score < bestScore) { bestScore = score; best = h.m; }
+      }
+    }
+    return best;
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    canvas.setPointerCapture(e.pointerId);
+    state.targetAnim = null;
+    dragX = e.clientX; dragY = e.clientY; dragMoved = false;
+    dragMode = (e.shiftKey || e.button === 2) ? "pan" : "orbit";
+  });
+
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+  canvas.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+
+    if (dragMode && state.view === "3d") {
+      const dx = e.clientX - dragX, dy = e.clientY - dragY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
+      dragX = e.clientX; dragY = e.clientY;
+      if (dragMode === "orbit") {
+        state.yaw -= dx * 0.0075;
+        state.pitch = Math.max(-1.55, Math.min(1.55, state.pitch + dy * 0.0075));
+      } else {
+        const cam = getCameraBasis();
+        const panScale = state.dist * 0.0016;
+        for (let k = 0; k < 3; k++) {
+          state.target[k] += (-dx * cam.right[k] + dy * cam.up[k]) * panScale;
+        }
+      }
+      hoverTip.classList.add("hidden");
+      render();
+      return;
+    }
+
+    const hit = pickAt(mx, my);
+    if (hit !== state.hovered) {
+      state.hovered = hit;
+      canvas.style.cursor = hit ? "pointer" : (state.view === "3d" ? "grab" : "default");
+      render();
+    }
+    if (hit) {
+      tipTitle.textContent = hit.n + (hit.j ? (hit.my ? " \u2022 JMRD Multi-Yr" : " \u2022 JMRD 2003") : " \u2022 Known");
+      tipSub.textContent = hit.g + " group" + (hit.j ? ` \u00b7 ${hit.arc}d arc \u00b7 ${hit.rms}" RMS` : ` \u00b7 P = ${hit.P} d`);
+      tipElem.textContent = `a=${hit.a.toFixed(2)} Mkm  e=${hit.e.toFixed(3)}  i=${hit.i.toFixed(1)}\u00b0`;
+      const tx = Math.min(canvasW - 268, Math.max(10, mx + 14));
+      const ty = Math.min(canvasH - 86, Math.max(10, my - 12));
+      hoverTip.style.left = tx + "px";
+      hoverTip.style.top = ty + "px";
+      hoverTip.classList.remove("hidden");
+    } else {
+      hoverTip.classList.add("hidden");
+    }
+  });
+
+  canvas.addEventListener("pointerup", e => {
+    const wasMoved = dragMoved;
+    dragMode = null;
+    if (!wasMoved) {
+      const rect = canvas.getBoundingClientRect();
+      const hit = pickAt(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit) selectMoon(hit);
+    }
+  });
+
+  canvas.addEventListener("pointerleave", () => {
+    dragMode = null;
+    if (state.hovered) { state.hovered = null; render(); }
+    hoverTip.classList.add("hidden");
+  });
+
+  canvas.addEventListener("wheel", e => {
+    if (state.view !== "3d") return;
+    e.preventDefault();
+    state.targetAnim = null;
+    const factor = Math.exp(e.deltaY * 0.0012);
+    state.dist = Math.max(1.8, Math.min(180, state.dist * factor));
+    render();
+  }, { passive: false });
+
+  canvas.addEventListener("dblclick", () => {
+    if (state.view === "3d") animateCameraTo(0.72, 0.44, 68.0, [0, 0, 0]);
+  });
+
+  // === SIDEBAR UI BUILDERS ===
+  function selectMoon(m) {
+    state.selected = m;
+    updateInspector();
+    renderMoonList();
+    render();
+  }
+
+  function updateInspector() {
+    const m = state.selected;
+    const sw = document.getElementById("inspSwatch");
+    const nm = document.getElementById("inspName");
+    const bg = document.getElementById("inspBadge");
+    const gp = document.getElementById("inspGroup");
+    const lk = document.getElementById("inspLinkBox");
+    const gr = document.getElementById("inspGrid");
+    const mt = document.getElementById("inspJmrdMeta");
+
+    if (!m) {
+      sw.style.background = "transparent";
+      nm.textContent = "No moon selected";
+      bg.textContent = "";
+      gp.textContent = "Click any moon in the viewport or catalog list to inspect its 3D orbit.";
+      lk.classList.add("hidden");
+      gr.innerHTML = "";
+      mt.classList.add("hidden");
+      return;
+    }
+
+    const col = pal.colors[m.layer];
+    sw.style.background = col;
+    sw.style.transform = m.j ? "rotate(45deg)" : "none";
+    nm.textContent = m.n;
+    bg.textContent = m.j ? (m.my ? "JMRD Multi-Yr" : "JMRD 2003") : "Known Moon";
+    const sense = m.i >= 90 ? "Retrograde" : "Prograde";
+    gp.textContent = `${m.g} group \u00b7 ${sense}` + (m.r ? ` \u00b7 R \u2248 ${m.r} km` : "");
+
+    if (m.note) {
+      lk.classList.remove("hidden");
+      lk.innerHTML = `<strong>Merged Arc:</strong> ${m.note}`;
+    } else {
+      lk.classList.add("hidden");
+    }
+
+    const cells = [
+      ["a (Mkm)", m.a.toFixed(3)],
+      ["e", m.e.toFixed(4)],
+      ["i (\u00b0)", m.i.toFixed(2) + "\u00b0"],
+      ["\u03a9 (\u00b0)", m.om.toFixed(1) + "\u00b0"],
+      ["\u03c9 (\u00b0)", m.w.toFixed(1) + "\u00b0"],
+      ["Period", m.P >= 10 ? (m.P.toFixed(1) + " d") : (m.P.toFixed(2) + " d")],
+      ["Periapsis q", m.q.toFixed(2) + " Mkm"],
+      ["Apoapsis Q", m.Q.toFixed(2) + " Mkm"],
+      ["M (2025)", m.M.toFixed(1) + "\u00b0"]
+    ];
+    gr.innerHTML = cells.map(([k, v]) => `
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
+        <div class="text-xs text-[var(--muted-foreground)]">${k}</div>
+        <div class="text-xs font-mono font-semibold text-[var(--foreground)] mt-0.5">${v}</div>
+      </div>
+    `).join("");
+
+    if (m.j) {
+      mt.classList.remove("hidden");
+      const arcStr = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
+      mt.innerHTML = `
+        <div class="flex justify-between"><span>Observational arc</span><span class="font-mono text-[var(--foreground)]">${arcStr}</span></div>
+        <div class="flex justify-between"><span>Date span</span><span class="font-mono text-[var(--foreground)]">${m.span}</span></div>
+        <div class="flex justify-between"><span>Obs / 2D RMS</span><span class="font-mono text-[var(--foreground)]">${m.nobs} obs &middot; ${m.rms.toFixed(3)}"</span></div>
+        <div class="flex justify-between"><span>Est. abs. mag H<sub>V</sub></span><span class="font-mono text-[var(--foreground)]">${m.H != null ? m.H.toFixed(2) : "&mdash;"}</span></div>
+      `;
+    } else {
+      mt.classList.add("hidden");
+    }
+  }
+
+  function renderLayerChips() {
+    const wrap = document.getElementById("layerChips");
+    wrap.innerHTML = "";
+    for (const l of LAYERS) {
+      const cnt = MOONS.filter(m => m.layer === l.key).length;
+      const active = state.layers[l.key];
+      const col = pal.colors[l.key];
+      const btn = document.createElement("button");
+      btn.className = `inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition font-medium ${active ? "chip-active" : "chip-inactive"}`;
+      const marker = l.shape === "diamond"
+        ? `<span class="inline-block w-2.5 h-2.5 shrink-0" style="background:${col};transform:rotate(45deg)"></span>`
+        : `<span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>`;
+      btn.innerHTML = `${marker}<span>${l.label}</span><span class="font-mono text-[var(--muted-foreground)]">${cnt}</span>`;
+      btn.onclick = () => {
+        state.layers[l.key] = !state.layers[l.key];
+        renderLayerChips();
+        render();
+      };
+      wrap.appendChild(btn);
+    }
+  }
+
+  function renderMoonList() {
+    const listEl = document.getElementById("moonList");
+    const q = state.search.trim().toLowerCase();
+    const filtered = MOONS.filter(m => {
+      if (state.catFilter === "jmrd" && !m.j) return false;
+      if (state.catFilter === "known" && m.j) return false;
+      if (q && !m.n.toLowerCase().includes(q) && !m.g.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    listEl.innerHTML = "";
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-4 text-center">No matching moons</div>`;
+      return;
+    }
+
+    for (const m of filtered) {
+      const isSel = m === state.selected;
+      const col = pal.colors[m.layer];
+      const row = document.createElement("button");
+      row.className = `w-full text-left px-2 py-1.5 flex items-center justify-between gap-2 hover:bg-[var(--secondary)] transition rounded ${isSel ? "bg-[var(--secondary)]" : ""}`;
+      const shape = m.j
+        ? `<span class="inline-block w-2.5 h-2.5 shrink-0" style="background:${col};transform:rotate(45deg)"></span>`
+        : `<span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>`;
+      const rightTxt = m.j
+        ? `${m.arc >= 365 ? (m.arc / 365.25).toFixed(1) + "y" : m.arc.toFixed(0) + "d"} \u00b7 ${m.a.toFixed(1)}`
+        : `${m.a.toFixed(1)} Mkm \u00b7 ${m.i.toFixed(0)}\u00b0`;
+      row.innerHTML = `
+        <span class="flex items-center gap-2 min-w-0">
+          ${shape}
+          <span class="text-xs font-medium text-[var(--foreground)] truncate">${m.n}</span>
+          <span class="text-xs text-[var(--muted-foreground)] truncate">${m.g}</span>
+        </span>
+        <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${rightTxt}</span>
+      `;
+      row.onclick = () => {
+        if (!state.layers[m.layer]) {
+          state.layers[m.layer] = true;
+          renderLayerChips();
+        }
+        selectMoon(m);
+      };
+      listEl.appendChild(row);
+    }
+  }
+
+  // === WIRE CONTROLS ===
+  document.getElementById("btnView3D").onclick = () => {
+    state.view = "3d";
+    document.getElementById("btnView3D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-active";
+    document.getElementById("btnView2D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive";
+    document.getElementById("camPresets").classList.remove("hidden");
+    document.getElementById("zoomControls").classList.remove("hidden");
+    document.getElementById("controlsHint").classList.remove("hidden");
+    render();
+  };
+  document.getElementById("btnView2D").onclick = () => {
+    state.view = "2d";
+    document.getElementById("btnView2D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-active";
+    document.getElementById("btnView3D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive";
+    document.getElementById("camPresets").classList.add("hidden");
+    document.getElementById("zoomControls").classList.add("hidden");
+    document.getElementById("controlsHint").classList.add("hidden");
+    render();
+  };
+
+  const PRESETS = {
+    iso:      [0.72, 0.44, 68.0],
+    top:      [0.0,  1.54, 72.0],
+    edge:     [0.0,  0.04, 68.0],
+    outer:    [0.95, 0.36, 56.0],
+    inner:    [0.65, 0.46, 30.0],
+    galilean: [0.65, 0.50,  4.8]
+  };
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.onclick = () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (p) animateCameraTo(p[0], p[1], p[2], [0, 0, 0]);
+    };
+  });
+
+  document.getElementById("btnZoomIn").onclick = () => {
+    state.targetAnim = null;
+    state.dist = Math.max(1.8, state.dist * 0.78);
+    render();
+  };
+  document.getElementById("btnZoomOut").onclick = () => {
+    state.targetAnim = null;
+    state.dist = Math.min(180, state.dist * 1.28);
+    render();
+  };
+
+  const btnPlay = document.getElementById("btnPlay");
+  btnPlay.onclick = () => {
+    state.playing = !state.playing;
+    btnPlay.textContent = state.playing ? "Pause" : "Play";
+  };
+  document.getElementById("btnStepBack").onclick = () => { state.simDays -= 30; render(); };
+  document.getElementById("btnStepFwd").onclick = () => { state.simDays += 30; render(); };
+  document.getElementById("btnResetTime").onclick = () => { state.simDays = 0; render(); };
+  document.getElementById("selSpeed").onchange = e => { state.speedDaysPerSec = Number(e.target.value); };
+
+  document.getElementById("chkJmrdLabels").onchange = e => { state.showJmrdLabels = e.target.checked; render(); };
+  document.getElementById("chkKnownLabels").onchange = e => { state.showKnownLabels = e.target.checked; render(); };
+  document.getElementById("chkHill").onchange = e => { state.showHill = e.target.checked; render(); };
+  document.getElementById("chkGrid").onchange = e => { state.showGrid = e.target.checked; render(); };
+  document.getElementById("selKnownAlpha").onchange = e => { state.knownOrbitAlpha = Number(e.target.value); render(); };
+
+  document.getElementById("btnFocusSel").onclick = () => {
+    const m = state.selected;
+    if (!m) return;
+    if (state.view !== "3d") document.getElementById("btnView3D").click();
+    const d = Math.max(3.2, Math.min(85, m.Q * 2.4));
+    animateCameraTo(state.yaw, 0.42, d, [0, 0, 0]);
+  };
+  document.getElementById("btnClearSel").onclick = () => selectMoon(null);
+
+  document.getElementById("btnLayerAll").onclick = () => {
+    for (const l of LAYERS) state.layers[l.key] = true;
+    renderLayerChips(); render();
+  };
+  document.getElementById("btnLayerJmrd").onclick = () => {
+    for (const l of LAYERS) state.layers[l.key] = (l.kind === "jmrd");
+    renderLayerChips(); render();
+  };
+
+  document.getElementById("txtSearch").oninput = e => {
+    state.search = e.target.value;
+    renderMoonList();
+  };
+  document.querySelectorAll(".cat-btn").forEach(btn => {
+    btn.onclick = () => {
+      state.catFilter = btn.dataset.cat;
+      document.querySelectorAll(".cat-btn").forEach(b => {
+        b.className = "cat-btn text-xs px-2 py-1 rounded " + (b === btn ? "tab-active" : "tab-inactive");
+      });
+      renderMoonList();
+    };
+  });
+
+  // === LIVE THEME SYNC ===
+  function onThemeChange() {
+    pal = getPalette();
+    renderLayerChips();
+    updateInspector();
+    renderMoonList();
+    render();
+  }
+  window.addEventListener("themechange", onThemeChange);
+  window.addEventListener("resize", resizeCanvas);
+
+  // === INIT ===
+  renderLayerChips();
+  updateInspector();
+  renderMoonList();
+  resizeCanvas();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

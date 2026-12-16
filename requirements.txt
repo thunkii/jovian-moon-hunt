@@ -1,0 +1,5 @@
+numpy>=1.26
+scipy>=1.11
+astropy>=6.0
+sep>=1.2
+certifi>=2024.0
