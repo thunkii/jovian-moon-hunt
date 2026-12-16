@@ -3,6 +3,8 @@
 
 [Orbit Visualization](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html)
 
+[Sam's writeup](https://groups.io/g/mpml/topic/122798337)
+
 Throughout 2026, Sam Deen, with assistance from K Ly and other members of the Asteroid Hunters Discord, found 16 new irregular moons of Jupiter in archival imagery from 2002 and 2003, primarily pointings from the Subaru Telescope (`T09`) Suprime-Cam and the Canada-France-Hawaii Telescope (`T14`) MegaCam, the latter during its commissioning. These images were taken by Scott Sheppard and Brett J. Gladman as part of their successful irregular moon search, but they missed many of the fainter satellites that have been identified more recently or not at all.
 
 The vast majority of the search was conducted by hand, with Sam looking over the Subaru and CFHT pointings to identify moving targets, eliminate artifacts, asteroids, and other junk, and where possible, extending short-arc moons through later telescope imagery and ITF tracklets. This enabled the identification of over 60 new `JMRD*` moon candidates, of which 8 have one-opposition orbits from 2002 and 2003, and 8 were recovered to multi-year arcs that match none of the existing 115 published Jovian moons. The combined astrometry was submitted to the MPC by Sam on 15 December 2026, and is provided as-is in `data/astrometry/JMRD2 moons [CFHT|DECam|Subaru]_ades.psv`. 
