@@ -13,7 +13,7 @@ In the final phase of the project, I (Maia K) used AI tools (Gemini 4 Neon, high
 
 All of these moons are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 13 of the moons are in the Carme group, with 2 in the Ananke group (`JMRD257`, `JMRD256`), and one in the Himalia group (`JMRD223`).
 
-All code and other files in this repo are AI-generated. They are provided for the purposes of replication, documentation, and completeness.
+All code and other files in this repo, excluding the submitted astrometry, are AI-generated. They are provided for the purposes of replication, documentation, and completeness.
 
 The orbital elements of the 8 long-arc moons are given in the table below as of **`2025-01-01 00:00 TDB`** (and in `data/orbits/jmrd_16_orbits.csv`). The 8 single-opposition moons observed in 2003 (arc length `19–30 d`) have their osculating `(a, e, i, Ω, ω)` given at the 2003 epoch, with mean anomaly `M` advanced to `2025-01-01`.
 
