@@ -15,7 +15,7 @@ All of these moons are tiny, with `H_v` greater than 16.5, and will likely not r
 
 All code and other files in this repo, excluding the submitted astrometry, are AI-generated. They are provided for the purposes of replication, documentation, and completeness.
 
-The orbital elements of the 8 long-arc moons are given in the table below as of **`2025-01-01 00:00 TDB`** (and in `data/orbits/jmrd_16_orbits.csv`). The 8 single-opposition moons observed in 2003 (arc length `19–30 d`) have their osculating `(a, e, i, Ω, ω)` given at the 2003 epoch, with mean anomaly `M` advanced to `2025-01-01`.
+The orbital elements of the 8 long-arc moons are given in the table below as of **`2025-01-01 00:00 TDB`** (and in `data/orbits/jmrd_16_orbits.csv`). The 8 single-opposition moons observed in 2003 (arc length `19–30 d`) have their osculating `(a, e, i)` given at the 2003 epoch.
 
 | Designation | Arc (d) | Obs | 2D RMS | 1D RMS | `a` (Mkm) | `e` | `i` (°) | `P` (d) | `H_v` | Family | Date Span |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
