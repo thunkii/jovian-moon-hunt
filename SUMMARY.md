@@ -14,18 +14,21 @@ jovian-moon-hunt/
 │   ├── ephemeris.py            # JPL Horizons SSB vector & known-moon fetcher + MPC ObsCodes
 │   ├── dynamics.py             # 25-yr N-body Jovicentric propagator (DOP853), RK4 grid, LM & LOV linker
 │   ├── imaging.py              # Subaru TPV WCS fix, SEP extraction, Gaia DR3 lock, CADC SODA & shift-and-stack
+│   ├── subaru*.py              # Mosaic extraction, blind tracklet search and review replay
+│   ├── cfht_followup.py        # Reviewed SODA triplet remeasurement
 │   └── photometry.py           # IAU H-G absolute magnitude (H_V) estimator
 ├── pipelines/                  # Clean, runnable CLI scripts for each stage
 │   ├── 01_fetch_ephemerides.py     # Fetch 2001–2026 Horizons vectors, MPC codes & 115 known moons
 │   ├── 02_cfht_tracklet_search.py  # CADC CFHT 2003 TAP query & triplet moving-tracklet search
-│   ├── 03_subaru_blind_search.py   # Public CADC SUBARUCADC download, WCS/PHOTZP repair & SEP extraction
+│   ├── 03_subaru_blind_search.py   # Blind T09 search, optional T09/T14 review replay & comparison
 │   ├── 04_jmrd_t09_cfht_recovery.py# Targeted N-body ephemeris prediction, CADC SODA cutout & SkyBoT check
 │   ├── 05_fit_orbits.py            # Full N-body orbit determination for all >=14d moons
 │   └── 06_build_3d_viewer.py       # Generates standalone interactive HTML5 3D orbital explorer
 ├── data/
 │   ├── astrometry/             # MPC80 astrometry deliverables, and ADES astrometry as submitted to MPC
 │   ├── orbits/                 # Fitted JMRD orbits (JSON/CSV), 115 known moons, MPC ObsCodes
-│   └── ephemeris/              # Pre-bundled 2001–2026 Horizons SSB state vectors (468 KB)
+│   ├── survey/                 # Gaia calibration subsets and review decisions
+│   └── ephemeris/              # Horizons SSB state vectors and survey-specific Jupiter grids
 ├── viz/
 │   ├── template_3d.html        # Pure-JS 3D perspective + 2D (a,i)/(a,e) viewer template
 │   └── jupiter_jmrd_3d_orbits.html # Ready-to-open standalone 3D orbital explorer (132 moons)
@@ -50,11 +53,11 @@ jovian-moon-hunt/
 - Targeted recovery of **`JMRD252`** in `2003-02-25` CFHT (`Sheppard 0225_8`) and extension to `2003-03-25`/`27` (`mar25ut502`, `mar27ut702`) expanded its 2003 arc from 2.9 days to **13 observations over 49.9 days** (`a = 23.164 Mkm, i = 163.55°`), which directly enabled a full **18.6-year multi-opposition recovery** across 2009 (`T14`), 2016 (`T09`), and 2021 (`568`) (**27 observations, 6,788.0 d, `0.255"` 2D / `0.180"` 1D RMS**).
 
 ### Phase 3 — Independent Blind Subaru Suprime-Cam (2002–2003) Search
-- Conducted a **100% blind archival search** (ignoring all prior `JMRD*` detections) on **161 calibrated Subaru Suprime-Cam mosaics** (`SUPA*p.fits.fz`, Jan 2002 & Feb–Mar 2003) fetched from public **CADC `SUBARUCADC`** (bypassing SMOKA downtime).
+- Conducted a **100% blind archival search** (ignoring all prior `JMRD*` detections) on **161 calibrated Subaru Suprime-Cam mosaics** (`SUPA*p.fits.fz`, Jan 2002 & Feb–Mar 2003) fetched from public **CADC `SUBARUCADC`** (bypassing SMOKA downtime). Full step-by-step replication commands (`--query-cadc` → `--fetch-known-ephem` → `--extract-all` → `--search --vet-skybot` → optional `--replay-review` → `--crossmatch`) are documented in `REPLICATION.md` and implemented in `pipelines/03_subaru_blind_search.py`.
 - Key pipeline fixes unlocked high recall:
   1. **WCS `TPV` repair**: Stripping legacy Subaru `PC001001..PC002002` and `CDELT1/2` header keywords before initializing `astropy.wcs.WCS` restores `~0.03"` Gaia DR3 astrometry across all 10 CCDs.
   2. **`PHOTZP=0` CCD repair**: Three Feb 5 CCDs lacked valid header zeropoints; falling back to per-exposure median zeropoints recovered 8,363 sources and upgraded `S03B007` (`JMRD261`) to an 11-obs, 19.0-day Carme-group orbit.
-  3. **Multi-layer `L1–L5` search + visual & SkyBoT vetting**: Blindly recovered **34 known irregular Jovian moons** and produced **17 visually verified blind candidates** (`data/astrometry/subaru_blind_all.txt`), with **8/8 (100%) precision** on Run 1 non-tentative 2003 detections upon external cross-matching (`S03B001=JMRD233`, `S03B002=JMRD236`, `S03B003=S/2021 J 2`, `S03B004=JMRD258`, `S03B005=JMRD231`, `S03B007=JMRD261`, `S03B008=JMRD251`, `S03B009=Jupiter LXVI`; Run 2 added `S03B010=JMRD242`, `S03B011=JMRD227`, `S03B012=JMRD224`, `S03B014=JMRD256`, `S02B001` new/precovery, plus `S02B002`/`003`).
+  3. **Multi-layer `L1–L5` search + visual & SkyBoT vetting**: The original runs reported **34 known-moon track recoveries** (including repeat detections). The archive preserves **18 blind candidates** regardless of subsequent human classification (`data/astrometry/subaru_blind_all.txt`), with **12/18 matching `jmrd_all_combined.txt` within `0.01"–0.23"`** upon post-discovery cross-matching (`S02B002=JMRD204`, `S02B003=JMRD214`, `S03B001=JMRD233`, `S03B002=JMRD236`, `S03B004=JMRD258`, `S03B005=JMRD231`, `S03B007=JMRD261`, `S03B008=JMRD251`, `S03B010=JMRD242`, `S03B011=JMRD227`, `S03B012=JMRD224`, `S03B014=JMRD256`), plus 3 known-moon precoveries/recoveries (`S02B001=S/2017 J 2`, `S03B003=S/2021 J 2`, `S03B009=Jupiter LXVI`) and 3 human-rejected leads (`S03B006` and `S03B013` imaging artifacts, `S03B015` likely asteroid).
 
 ### Phase 4 — Full 25-Year N-Body Orbits & 3D Visualization
 - Extended the N-body integrator across **2001–2026** (`data/ephemeris/vec0126_ssb.npz`) with exact leap-second UTC→TDB conversions and MPC geocentric parallax for all contributing observatory codes (`568`, `T09`, `T14`, `W84`).

@@ -1,5 +1,7 @@
 """MPC 80-column astrometry parsing, formatting, and opposition grouping."""
 from collections import defaultdict
+from datetime import date, timedelta
+from math import floor
 from pathlib import Path
 from astropy.time import Time
 
@@ -54,21 +56,24 @@ def parse_mpc80_file(path):
     return dict(obs)
 
 
-def format_mpc80_line(desig, mjd_utc, ra_deg, dec_deg, mag=None, band="R", stn="T14", cat="V", note=" "):
+def format_mpc80_line(desig, mjd_utc, ra_deg, dec_deg, mag=None, band="R", stn="T14", cat="V", note=" ",
+                      *, discovery=False, survey_precision=False):
     """Format a single optical observation as a standard MPC 80-column record."""
-    t = Time(mjd_utc, format="mjd", scale="utc")
-    iso = t.isot  # YYYY-MM-DDTHH:MM:SS.sss
-    yr = int(iso[0:4])
-    mo = int(iso[5:7])
-    iday = int(iso[8:10])
-    mjd_day0 = Time(f"{yr:04d}-{mo:02d}-{iday:02d}T00:00:00", format="isot", scale="utc").mjd
-    day_val = iday + (mjd_utc - mjd_day0)
+    # The original Subaru deliverable used 5 decimal days, 0.01s RA and
+    # 0.1 arcsec Dec, padded on the right to the same fixed-column widths.
+    precision = 5 if survey_precision else 6
+    fraction = mjd_utc - floor(mjd_utc)
+    day = date(1858, 11, 17) + timedelta(days=floor(mjd_utc))
+    if round(fraction, precision) == 1:
+        day += timedelta(days=1)
+        fraction = 0
+    day_val = day.day + fraction
 
     ra_h = (ra_deg % 360.0) / 15.0
     rh = int(ra_h)
     rm = int((ra_h - rh) * 60.0)
     rs = (ra_h - rh - rm / 60.0) * 3600.0
-    if rs >= 59.995:
+    if rs >= (59.995 if survey_precision else 59.9995):
         rs = 0.0
         rm += 1
         if rm >= 60:
@@ -80,7 +85,7 @@ def format_mpc80_line(desig, mjd_utc, ra_deg, dec_deg, mag=None, band="R", stn="
     dd = int(ad)
     dm = int((ad - dd) * 60.0)
     ds = (ad - dd - dm / 60.0) * 3600.0
-    if ds >= 59.95:
+    if ds >= (59.95 if survey_precision else 59.995):
         ds = 0.0
         dm += 1
         if dm >= 60:
@@ -89,11 +94,15 @@ def format_mpc80_line(desig, mjd_utc, ra_deg, dec_deg, mag=None, band="R", stn="
 
     des_col = f"{desig:>12s}"[:12]
     mag_col = f"{mag:5.1f}{band:1s}" if mag is not None else "      "
+    disc = "*" if discovery else " "
+    day_str = f"{day_val:08.5f} " if survey_precision else f"{day_val:09.6f}"
+    ra_sec = f"{rs:05.2f} " if survey_precision else f"{rs:06.3f}"
+    dec_sec = f"{ds:04.1f} " if survey_precision else f"{ds:05.2f}"
     line = (
-        f"{des_col} {note[0]}C"
-        f"{yr:04d} {mo:02d} {day_val:09.6f}"
-        f"{rh:02d} {rm:02d} {rs:06.3f}"
-        f"{dsgn}{dd:02d} {dm:02d} {ds:05.2f}"
+        f"{des_col}{disc}{note[0]}C"
+        f"{day:%Y %m} {day_str}"
+        f"{rh:02d} {rm:02d} {ra_sec}"
+        f"{dsgn}{dd:02d} {dm:02d} {dec_sec}"
         f"         {mag_col}{cat:1s}     {stn:>3s}"
     )
     return line

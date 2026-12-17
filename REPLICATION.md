@@ -4,7 +4,7 @@ This document explains how to reproduce the orbit fits, interactive 3D orbital v
 
 ---
 
-## 1. Environment Setup
+## Environment Setup
 
 Python **3.10+** is required. All scientific dependencies are pure PyPI packages (`numpy`, `scipy`, `astropy`, `sep`, `certifi`).
 
@@ -26,11 +26,13 @@ Optional environment variables (defaulting to the repository root and `./work`):
 
 ---
 
-## 2. Quick Offline Replication (Orbit Fitting & 3D Visualization)
+## Replicating survey components
+
+### N-body orbit fitting
 
 The repository bundles `data/ephemeris/vec0126_ssb.npz` (468 KB, JPL Horizons 2001–2026 SSB state vectors), `data/orbits/mpc_obscodes.json`, and `data/orbits/known_moons_elements.json`, so you can verify the N-body orbit fitter and rebuild the 3D visualization completely offline.
 
-### Fit a single moon (~2–60 seconds)
+#### Fit a single moon (~2–60 seconds)
 ```bash
 # 29.8-day single-opposition Himalia moon (JMRD223, ~2 seconds)
 python pipelines/05_fit_orbits.py --target JMRD223
@@ -39,7 +41,7 @@ python pipelines/05_fit_orbits.py --target JMRD223
 python pipelines/05_fit_orbits.py --target JMRD252
 ```
 
-### Fit all 17 `>= 14-day` JMRD moons (~6–10 minutes)
+#### Fit all 17 `>= 14-day` JMRD moons (~6–10 minutes)
 ```bash
 python pipelines/05_fit_orbits.py \
   --input data/astrometry/jmrd_all_combined.txt \
@@ -55,13 +57,9 @@ open viz/jupiter_jmrd_3d_orbits.html   # macOS (or open in any modern browser)
 ```
 The output HTML (`viz/jupiter_jmrd_3d_orbits.html`) is completely self-contained (zero WebGL/Three.js CDN dependencies; uses Tailwind Play CDN for layout styling and pure HTML5 `<canvas>` 3D perspective rendering) and can be published directly via **GitHub Pages**.
 
----
 
-## 3. Full Online Replication from Public Archives
+### Obtain ephemerides of known moons
 
-All astronomical archives used in this project are **100% public** and require no credentials.
-
-### Step 1 — Refresh JPL Horizons Ephemerides & Known Jovian Moons (~30 seconds)
 ```bash
 python pipelines/01_fetch_ephemerides.py --force
 ```
@@ -70,26 +68,72 @@ This queries:
 2. **Minor Planet Center (`ObsCodes.html`)** for topocentric geocentric parallax constants (`568`, `T09`, `T14`, `W84`).
 3. **JPL Horizons (`ELEMENTS`, `500@599`, Ecliptic)** at epoch `2025-01-01` for all **115 bound known moons of Jupiter** (`501–505`, `514–516`, and irregulars through `S/2021 J 8`). Rate-limited HTTP 503 responses are automatically retried sequentially.
 
-### Step 2 — Query Public CADC Archives (CFHT MegaPrime & Subaru Suprime-Cam)
+
+### Query CADC CFHT MegaPrime survey fields (for use in CFHT tracklet search)
+
 ```bash
-# Query CADC TAP for 2003 Feb-Apr CFHT MegaPrime Jupiter fields
 python pipelines/02_cfht_tracklet_search.py --query-cadc --out work/cfht_2003_frames.tsv
-
-# Query CADC TAP for Jan 2002 & Feb-Mar 2003 Subaru Suprime-Cam Jupiter mosaics (SUBARUCADC)
-python pipelines/03_subaru_blind_search.py --query-cadc --work-dir work/subaru_blind
 ```
 
-### Step 3 — Download & Extract Subaru Suprime-Cam Mosaics (`SUPA*p.fits.fz`)
-Because SMOKA can be offline, calibrated Suprime-Cam mosaics (`calib_level=2`, 10 CCDs per exposure) are downloaded directly from **CADC `SUBARUCADC`**:
+### Recreate the independent blind Subaru search and compare against the JMRD catalog
+
+This pipeline conducts the automated search of 2002-2003 Subaru (`T09`) and 2003 CFHT (`T14`) pointings, recreating `subaru_blind_all.txt`, and optionally compares them against an existing list of candidates in an external catalog, such as the JMRD moons in `jmrd_all_combined.txt`.
+
+There are **two different outputs**. The blind search outputs an automatically-generated list of moon candidates. The optional replay assigns the historical designations to tracks the search actually found and remeasures the extra visits. Neither stage reads `subaru_blind_all.txt` or any JMRD astrometry. Only the comparison at the end needs the external catalog.
+
+Start in the repository root with a fresh work directory.
+
 ```bash
-# Example: download and extract one 10-CCD mosaic (~130 MB compressed)
-python pipelines/03_subaru_blind_search.py --extract-obs SUPA0018418 --work-dir work/subaru_blind
-```
-Important domain-specific fixes handled automatically by `jovian_moons/imaging.py` and `03_subaru_blind_search.py`:
-- **Legacy Subaru WCS repair**: `SUPA*p.fits.fz` headers include both legacy `PC001001..PC002002`/`CDELT` and `PV1_*`/`PV2_*` distortion terms. Stripping `PC00*` and `CDELT1/2` and setting `CTYPE1/2 = RA---TPV / DEC--TPV` restores `~0.03"` Gaia DR3 astrometry across all 10 CCDs.
-- **`PHOTZP = 0` CCD repair**: Three Feb 5, 2003 CCDs (`SUPA0018431` CCD 6, `SUPA0018439` CCDs 3 & 6) carry `PHOTZP = 0.0`; falling back to the per-exposure median zeropoint recovers faint sources cleanly (e.g., `JMRD261`/`S03B007`).
+pipeline=pipelines/03_subaru_blind_search.py
+work=work/subaru_blind
 
-### Step 4 — Targeted CFHT SODA Cutout Recovery & SkyBoT Vetting
+# 1. Query CADC TAP (161 calibrated Suprime-Cam mosaics).
+python "$pipeline" --work-dir "$work" --query-cadc
+
+# 2. Fetch Maunakea (568) Horizons positions of 107 irregulars for both seasons.
+python "$pipeline" --work-dir "$work" --fetch-known-ephem
+
+# 3. Optional single-mosaic smoke test, then the full download and SEP extraction.
+python "$pipeline" --work-dir "$work" --extract-obs SUPA0018418
+python "$pipeline" --work-dir "$work" --extract-all
+
+# 4. Blind T09 detection, Horizons classification and live IMCCE SkyBoT veto.
+python "$pipeline" --work-dir "$work" --search --vet-skybot
+
+# 5. Optional: apply historical review and remeasure selected T09 and T14 follow-up.
+python "$pipeline" --work-dir "$work" --replay-review
+cmp "$work/reviewed_candidates_mpc80.txt" data/astrometry/subaru_blind_all.txt
+
+# 6. Compare the remeasured catalog with the independent JMRD list.
+python "$pipeline" --work-dir "$work" \
+  --blind-file "$work/reviewed_candidates_mpc80.txt" \
+  --crossmatch data/astrometry/jmrd_all_combined.txt
+```
+
+#### What the steps do
+
+- **Inventory and extraction.** The original ObsCore sky/time windows give 82 January 2002, 32 February 2003 and 47 March 2003 exposures. A target-name search misses fields such as `1A`. Allow for several GB of transfers. Raw `SUPA*p.fits.fz` files are deleted after successful extraction unless `--keep-fits` is set. Rerun `--extract-all` to resume. The search uses exactly the inventory when present; missing frames are an error. Original `step2` NPZ catalogs with matching JSON sidecars are also supported in `catalogs/`.
+- **Measurements.** Strip legacy `PC00*` and `CDELT1/2`, use TPV distortion, and use the midpoint of `MJD-STR`/`MJD-END`. Windowed centroids, shape cuts and a per-CCD aperture correction reproduce the original SEP reduction. `PHOTZP` applies to integrated counts, not counts per second. The exposure median fixes `SUPA0018431` CCD 6 and `SUPA0018439` CCDs 3 and 6, needed for `S03B007`.
+- **Blind output.** `--search` removes stationary detections across overlapping exposures and searches all visit combinations for triplets (L1), adjacent-night links (L2/L3) and high-SNR pairs (L4/L5). It tests projected escape speed and matches known moons by position and rate. `--vet-skybot` queries one cone per shared exposure, rejecting hits within 20″ of each candidate. Rerun after service failures; completed cones are cached in `skybot/` (remove that directory to refresh). Omitting this flag skips the asteroid veto. `blind_candidates.json` retains the known and vetoed tracks separately. `blind_candidates_mpc80.txt` contains the remaining **unreviewed** T09 leads with temporary `B` IDs. Compare those directly by omitting `--blind-file` in 2f. Missing inputs never select the archived catalog implicitly.
+- **Historical replay.** `--replay-review` uses the recorded detector selections in `data/survey/subaru_review.csv`, including the three known recoveries. It is not an automatic substitute for inspecting new candidates. A missing or ambiguous named track stops the replay. The extra Subaru visits are predicted from unrounded seeds: two catalog checks and two new SEP centroids on CADC SODA stamps. For `S03B001/002/003/007`, six reviewed CFHT triplets from Feb 24–25 are recalibrated against Gaia DR3, masked and shift-stacked along bound-orbit predictions. Fifteen T14 measurements have independent centroids; three use the stack position and individual aperture photometry. The joint fit must pass before export. `reviewed_candidates.json` records the source track, review notes and measurements. `reviewed_candidates_mpc80.txt` contains **79 records (61 T09 + 18 T14)** at the original precision. Replays reuse `stamps/` and `soda_tmp/`. Live service content, software versions and calibration changes can affect results; use `cmp` to check rather than assuming equality.
+
+Run the offline regression suite with `python -m unittest discover -s tests -v`. After 2e, set `JOVIAN_TEST_SURVEY=work/subaru_blind` for the same command to include a network-disabled full search and byte comparison using your cached images and catalogs.
+
+### Offline comparison between the automated and JMRD candidate lists
+
+```bash
+python pipelines/03_subaru_blind_search.py \
+  --blind-file data/astrometry/subaru_blind_all.txt \
+  --crossmatch data/astrometry/jmrd_all_combined.txt
+```
+
+Expect **12 of 18** matches against 62 JMRD objects (closest same-visit separations `0.01″–0.23″`). Of the six unmatched tracks, `S02B001`, `S03B003` and `S03B009` have associations with known Jovian moons. Human review identified `S03B006` and `S03B013` as imaging artifacts and `S03B015` as a likely asteroid. All remain in the blind catalog so the automated results can be audited. These 18 automated candidates are **not** the independent set of 17 long-arc discoveries.
+
+For comparison, a run on the 161 survey catalogs with refreshed Horizons and SkyBoT data produced **223 unreviewed leads**, before selecting the 18 named tracks. Horizons classified 36 tracks of 31 distinct moons, and SkyBoT vetoed 6 more tracks. The unreviewed list matched 13 JMRD objects, including a pair on `SUPA0008207` and `SUPA0008215` near `JMRD218` that did not pass the original two-stamp check. These counts can change as external ephemerides are updated. The comparison checks all shared visits (within 2 seconds, 5″ maximum residual); only when there are none does it try short linear predictions (within 1.5 days, 10″). A positional match is not an orbit confirmation.
+
+
+### Recover targets in CFHT SODA cutouts & vet with SkyBoT
+
 To predict an object's sky position/rate from short-arc astrometry, fetch a calibrated CFHT MegaPrime cutout via **CADC SODA**, and check **IMCCE SkyBoT** for known asteroids:
 ```bash
 python pipelines/04_jmrd_t09_cfht_recovery.py \
@@ -105,7 +149,7 @@ Note on CFHT MegaPrime astrometry: Raw 2003 MegaCam headers carry a systematic `
 
 ---
 
-## 4. Full Survey Provenance (`legacy_scripts/`)
+## Full Survey Provenance (`legacy_scripts/`)
 
 While `jovian_moons/` and `pipelines/` provide clean, portable, path-independent entry points, the exact multi-stage survey scripts used during the live hunt (including the full 161-frame Subaru `L1–L5` high-recall blind search, multi-epoch curved shift-and-stack recovery, and PNG blink-stamp generator) are preserved verbatim in `legacy_scripts/`:
 - `legacy_scripts/cfht_survey/`: Original 2003 CFHT MegaPrime triplet extraction, Hill-sphere linking, and SODA stack recovery scripts.
@@ -116,7 +160,7 @@ While `jovian_moons/` and `pipelines/` provide clean, portable, path-independent
 
 ---
 
-## 5. Verification Checklist
+## Verification checklists
 
 Run these quick smoke tests after cloning to confirm your environment works end-to-end:
 

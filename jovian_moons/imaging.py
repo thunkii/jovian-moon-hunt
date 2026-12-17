@@ -50,25 +50,47 @@ def clean_subaru_wcs(hdr):
 
 def download_subaru_cadc(obs_id, out_dir):
     """Download a calibrated Subaru Suprime-Cam mosaic (SUPA*p.fits.fz) from public CADC SUBARUCADC."""
+    from tempfile import TemporaryDirectory
+
+    def complete(path):
+        # Previously a dropped transfer over 100 kB counted as a cache hit. Check
+        # the extension count and final FITS block without decompressing the CCDs.
+        try:
+            size = path.stat().st_size
+            if size <= 100_000 or size % 2880:
+                return False
+            with fits.open(path, disable_image_compression=True) as hdul:
+                if len(hdul) != 1 + int(hdul[0].header.get("NEXTEND", 10)):
+                    return False
+                last = hdul[-1].fileinfo()
+                return last["datLoc"] + last["datSpan"] == size
+        except (OSError, ValueError):
+            return False
+
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{obs_id}p.fits.fz"
-    if out_path.exists() and out_path.stat().st_size > 100_000:
+    if complete(out_path):
         return out_path
     url = f"https://cadc-west-01.canfar.net/raven/files/cadc:SUBARUCADC/{obs_id}p.fits.fz"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=180, context=SSL_CTX) as resp, open(out_path, "wb") as f:
-                while chunk := resp.read(1024 * 1024):
-                    f.write(chunk)
-            if out_path.stat().st_size > 100_000:
-                return out_path
+            with TemporaryDirectory(dir=out_dir) as tmp:
+                path = Path(tmp) / "mosaic.fits.fz"
+                with urllib.request.urlopen(req, timeout=180, context=SSL_CTX) as resp, path.open("wb") as f:
+                    expected = resp.headers.get("Content-Length")
+                    while chunk := resp.read(1024 * 1024):
+                        f.write(chunk)
+                    if expected and f.tell() != int(expected):
+                        raise OSError(f"Incomplete CADC transfer for {obs_id}")
+                if not complete(path):
+                    raise OSError(f"Invalid or truncated FITS mosaic for {obs_id}")
+                return path.replace(out_path)
         except Exception:
             if attempt == 2:
                 raise
             time.sleep(2.0 * (attempt + 1))
-    return out_path
 
 
 def download_cfht_soda_cutout(product_id, ra_deg, dec_deg, radius_arcsec, out_dir):
@@ -187,13 +209,19 @@ def query_skybot(mjd_utc, ra_deg, dec_deg, radius_arcsec=60.0, observer="568"):
     url = f"https://ssp.imcce.fr/webservices/skybot/api/conesearch.php?{params}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30, context=SSL_CTX) as resp:
+        if resp.status == 204:
+            return []
         txt = resp.read().decode("utf-8", errors="replace")
+    if "No solar system object" in txt:
+        return []
+    if "# Flag: -" in txt or "|" not in txt:
+        raise ValueError(f"Unexpected SkyBoT response: {txt[:200]}")
     hits = []
     for line in txt.splitlines():
         if not line.strip() or line.startswith("#") or line.startswith("Flag") or "No solar system object" in line:
             continue
         parts = [p.strip() for p in line.split("|")]
-        if len(parts) >= 8:
+        if len(parts) >= 8 and parts[0].lower() != "num":
             hits.append({
                 "num": parts[0],
                 "name": parts[1],
@@ -201,6 +229,6 @@ def query_skybot(mjd_utc, ra_deg, dec_deg, radius_arcsec=60.0, observer="568"):
                 "dec": parts[3],
                 "class": parts[4],
                 "mv": parts[5],
-                "sep_arcsec": parts[7],
+                "sep_arcsec": float(parts[7]),
             })
     return hits

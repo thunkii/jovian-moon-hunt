@@ -1,0 +1,11 @@
+# Inputs to the Subaru/CFHT replication
+
+These are small subsets of the original survey calibration and review products, not comparison astrometry. No JMRD or published MPC positions are used as search seeds.
+
+* `subaru_bright_stars.csv`: Gaia DR3 positions (degrees, epoch 2016.0), `phot_g_mean_mag < 10.5` within the 2003 Subaru frame bounds plus 0.01°. The original `run2_high_recall.py` masks a 22″ radius around these stars in the 2003 catalogs only.
+* `../ephemeris/jupiter_0203.json`: original JPL Horizons `599` observer tables at Maunakea (`568`), 6-hour cadence, 2002-01-06 to 01-15 and 2003-02-01 to 03-15. Quantities `1,3,20`: MJD UTC, astrometric RA and Dec in degrees, RA*cos(Dec) and Dec rates in arcsec/hour, distance in AU. The search and adjacent-night fits interpolate this same grid.
+* `subaru_review.csv`: catalog order and original track IDs (SUB = run 1, R2 = run 2, R2X = wave 2). Each review key is one exposure, FITS extension and zero-based SEP image location rounded to ten pixels. The 8-pixel matching radius covers the rounding error. Every named track is included. `review_note` records subsequent classifications in the JSON output without filtering the MPC80 file. `catalog_check` and `stamp_check` name additional exposures to inspect at the **fitted** sky position. The `cfht` flag selects the archived follow-up schedule. This file is read only after discovery, by `--replay-review`.
+* `cfht_gaia_dr3.csv`: 129 Gaia DR3 stars from the original calibration catalog (`G < 18.8`, projected boxes of ±0.065° around the six cutouts). Columns are degrees, mas/year and magnitudes; the calibration propagates the stars to 2003.15 and derives R from Gaia colors.
+* `../ephemeris/cfht_jupiter.csv`: original JPL Horizons `599` ICRF SSB positions (`500@0`, AU), two-day grid in JD TDB used for the short-arc recovery. This differs from the five-day grid for the long-arc fitter.
+
+The product IDs, exact historical SODA crops and retained peak ranks in `jovian_moons/cfht_followup.py` record the follow-up choices, not the measured positions or magnitudes. The pixel reduction uses the historical Maunakea approximation and the cuts in `legacy_scripts/subaru_blind/`. See [REPLICATION.md](../../REPLICATION.md) for commands.
