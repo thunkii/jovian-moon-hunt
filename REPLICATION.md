@@ -39,13 +39,13 @@ python pipelines/05_fit_orbits.py --target JMRD223
 python pipelines/05_fit_orbits.py --target JMRD252
 ```
 
-### Fit all 16 `>= 14-day` JMRD moons (~6–10 minutes)
+### Fit all 17 `>= 14-day` JMRD moons (~6–10 minutes)
 ```bash
 python pipelines/05_fit_orbits.py \
   --input data/astrometry/jmrd_all_combined.txt \
   --min-arc 14 \
-  --out-json data/orbits/jmrd_16_orbits.json \
-  --out-csv data/orbits/jmrd_16_orbits.csv
+  --out-json data/orbits/jmrd_17_orbits.json \
+  --out-csv data/orbits/jmrd_17_orbits.csv
 ```
 
 ### Rebuild & open the interactive 3D orbital explorer (< 1 second)

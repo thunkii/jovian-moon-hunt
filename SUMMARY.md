@@ -28,8 +28,9 @@ jovian-moon-hunt/
 │   └── ephemeris/              # Pre-bundled 2001–2026 Horizons SSB state vectors (468 KB)
 ├── viz/
 │   ├── template_3d.html        # Pure-JS 3D perspective + 2D (a,i)/(a,e) viewer template
-│   └── jupiter_jmrd_3d_orbits.html # Ready-to-open standalone 3D orbital explorer (131 moons)
+│   └── jupiter_jmrd_3d_orbits.html # Ready-to-open standalone 3D orbital explorer (132 moons)
 ├── legacy_scripts/             # Verbatim archived scripts from the live survey runs for provenance
+├── acknowledgements.md         # Archival survey & telescope acknowledgements (Subaru, CFHT, DECam)
 ├── SUMMARY.md                  # This technical summary
 └── REPLICATION.md              # Step-by-step offline & online replication guide
 ```
@@ -44,8 +45,8 @@ jovian-moon-hunt/
 - Built a custom Jovicentric N-body orbit fitter (`DOP853`, Sun + Jupiter + Saturn + Uranus + Neptune) and CADC SODA shift-and-stack pipeline to link multi-night arcs across February–April 2003.
 
 ### Phase 2 — Auditing, Correcting & Extending Subaru (`T09`) `JMRD*` Candidates in CFHT (`T14`)
-- Audited collaborator-supplied Subaru (`T09`) + CFHT (`T14`) astrometry, separating spurious late-Feb CFHT linkages from genuine bound orbits (e.g., recovering a clean 19-day Carme-group extension for `JMRD258` and confirming `JMRD250`'s Carme-group solution).
-- Searched **26 Subaru-only (`T09`)** faint (`r = 23.7–24.7`) candidates in early-February CFHT commissioning data (`2003-02-06` unfiltered `150 s`, `2003-02-08`, and `2003-02-12`) via Gaia-locked CADC SODA shift-and-stack, yielding **8 confirmed Tier 1–2 linkages** (`JMRD237`, `JMRD239`, `JMRD231`, `JMRD251`, `JMRD243`, `JMRD230`, `JMRD222`, `JMRD241`), **4 tentative Tier 3 candidates**, and flagging `JMRD225` as unbound (`v_rel ≈ 2.3 km/s > v_esc`).
+- Audited collaborator-supplied Subaru (`T09`) + CFHT (`T14`) astrometry, separating spurious late-Feb CFHT linkages from genuine bound orbits (recovering a CFHT extension for `JMRD258` that was later extended to a **29.9-day Carme-group arc** with a `2003-03-07` `T09` detection, confirming `JMRD250`'s Carme-group solution, and promoting **`JMRD263`** to a **19.0-day, 13-obs Ananke-group** one-opposition orbit with Feb 12 & Feb 24 `T14` recoveries).
+- Searched **26 Subaru-only (`T09`)** faint (`r = 23.7–24.7`) candidates in early-February CFHT commissioning data (`2003-02-06` unfiltered `150 s`, `2003-02-08`, and `2003-02-12`) via Gaia-locked CADC SODA shift-and-stack, yielding **8 Tier 1–2 linkages** (`JMRD237`, `JMRD239`, `JMRD231`, `JMRD251`, `JMRD243`, `JMRD230`, `JMRD222`, `JMRD241`; with rejected Feb 6 `T14` positions on `JMRD237`/`JMRD239` pruned after human review), **4 tentative Tier 3 candidates**, and flagging `JMRD225` as unbound (`v_rel ≈ 2.3 km/s > v_esc`).
 - Targeted recovery of **`JMRD252`** in `2003-02-25` CFHT (`Sheppard 0225_8`) and extension to `2003-03-25`/`27` (`mar25ut502`, `mar27ut702`) expanded its 2003 arc from 2.9 days to **13 observations over 49.9 days** (`a = 23.164 Mkm, i = 163.55°`), which directly enabled a full **18.6-year multi-opposition recovery** across 2009 (`T14`), 2016 (`T09`), and 2021 (`568`) (**27 observations, 6,788.0 d, `0.255"` 2D / `0.180"` 1D RMS**).
 
 ### Phase 3 — Independent Blind Subaru Suprime-Cam (2002–2003) Search
@@ -57,14 +58,14 @@ jovian-moon-hunt/
 
 ### Phase 4 — Full 25-Year N-Body Orbits & 3D Visualization
 - Extended the N-body integrator across **2001–2026** (`data/ephemeris/vec0126_ssb.npz`) with exact leap-second UTC→TDB conversions and MPC geocentric parallax for all contributing observatory codes (`568`, `T09`, `T14`, `W84`).
-- Fitted all **16 `JMRD*` moons** in `data/astrometry/jmrd_all_combined.txt` with observational arcs **≥ 14 days** (**8 multi-year secured** spanning 2001–2024 and **8 single-opposition 2003** spanning 19–30 days), confirming zero matches against the 115 known moons of Jupiter.
-- Built the self-contained HTML5 `<canvas>` 3D orbital explorer (`viz/jupiter_jmrd_3d_orbits.html`) displaying all **16 `≥14-day` JMRD moons** alongside **115 known Jovian moons** (4 Galileans, 4 inner regular, 107 irregulars from JPL Horizons) with interactive orbit/pan/zoom, animated Keplerian motion, family toggles, and a synchronized 2D `(a, i)` & `(a, e)` view.
+- Fitted all **17 `JMRD*` moons** in `data/astrometry/jmrd_all_combined.txt` with observational arcs **≥ 14 days** (**8 multi-year secured** spanning 2001–2024 and **9 single-opposition 2003** spanning 19–30 days), confirming zero matches against the 115 known moons of Jupiter.
+- Built the self-contained HTML5 `<canvas>` 3D orbital explorer (`viz/jupiter_jmrd_3d_orbits.html`) displaying all **17 `≥14-day` JMRD moons** alongside **115 known Jovian moons** (4 Galileans, 4 inner regular, 107 irregulars from JPL Horizons) with interactive orbit/pan/zoom, animated Keplerian motion, family toggles, and a synchronized 2D `(a, i)` & `(a, e)` view.
 
 ---
 
-## 3. Fitted Orbits for All 16 `≥ 14-Day` JMRD Moons
+## 3. Fitted Orbits for All 17 `≥ 14-Day` JMRD Moons
 
-Osculating J2000 ecliptic Jovicentric elements at common epoch **`2025-01-01 00:00 TDB`** (`data/orbits/jmrd_16_orbits.csv`). Multi-year orbits (`8` moons, `14.1–22.9 yr`) are N-body propagated directly to `2025-01-01`; 2003 single-opposition orbits (`8` moons, `19–30 d`) retain their 2003 osculating `(a, e, i, Ω, ω)` with mean anomaly `M` advanced to `2025-01-01`.
+Osculating J2000 ecliptic Jovicentric elements at common epoch **`2025-01-01 00:00 TDB`** (`data/orbits/jmrd_17_orbits.csv`). Multi-year orbits (`8` moons, `14.1–22.9 yr`) are N-body propagated directly to `2025-01-01`; 2003 single-opposition orbits (`9` moons, `19–30 d`) retain their 2003 osculating `(a, e, i, Ω, ω)` with mean anomaly `M` advanced to `2025-01-01`.
 
 | Designation | Arc (d) | Obs | 2D RMS | 1D RMS | `a` (Mkm) | `e` | `i` (°) | `P` (d) | `H_V` | Family | Date Span |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -76,6 +77,7 @@ Osculating J2000 ecliptic Jovicentric elements at common epoch **`2025-01-01 00:
 | `JMRD236` | 5965.9 | 33 | 0.342" | 0.242" | 22.706 | 0.223 | 162.50 | 699.0 | 17.06 | Carme | 2002-01–2018-05 |
 | `JMRD227` | 5139.4 | 21 | 0.185" | 0.131" | 23.071 | 0.206 | 165.84 | 715.9 | 16.98 | Carme | 2002-01–2016-02 |
 | `JMRD226` | 5133.2 | 26 | 0.192" | 0.136" | 24.574 | 0.274 | 166.97 | 787.0 | 16.97 | Carme | 2003-02–2017-02 |
+| `JMRD258` | 29.9 | 11 | 0.160" | 0.113" | 22.594 | 0.257 | 166.76 | 693.8 | 16.66 | Carme | 2003-02–2003-03 |
 | `JMRD235` | 29.8 | 10 | 0.239" | 0.169" | 23.130 | 0.197 | 163.86 | 718.7 | 17.57 | Carme | 2003-02–2003-03 |
 | `JMRD223` | 29.8 | 14 | 0.205" | 0.145" | 11.941 | 0.275 | 29.64 | 266.6 | 16.97 | Himalia | 2003-02–2003-03 |
 | `JMRD242` | 29.0 | 14 | 0.192" | 0.136" | 23.703 | 0.184 | 163.33 | 745.5 | 17.27 | Carme | 2003-02–2003-03 |
@@ -83,6 +85,6 @@ Osculating J2000 ecliptic Jovicentric elements at common epoch **`2025-01-01 00:
 | `JMRD257` | 20.1 | 11 | 0.137" | 0.097" | 21.952 | 0.158 | 148.78 | 664.5 | 17.27 | Ananke | 2003-02–2003-02 |
 | `JMRD256` | 20.0 | 10 | 0.127" | 0.090" | 20.910 | 0.203 | 146.82 | 617.7 | 17.17 | Ananke | 2003-02–2003-02 |
 | `JMRD233` | 19.1 | 11 | 0.118" | 0.083" | 23.482 | 0.264 | 165.19 | 735.1 | 17.37 | Carme | 2003-02–2003-02 |
-| `JMRD258` | 19.0 | 10 | 0.148" | 0.105" | 23.705 | 0.264 | 167.08 | 745.6 | 16.66 | Carme | 2003-02–2003-02 |
+| `JMRD263` | 19.0 | 13 | 0.223" | 0.158" | 20.534 | 0.410 | 152.23 | 601.1 | 17.37 | Ananke | 2003-02–2003-02 |
 
-**Family breakdown (16 moons):** 13 Carme, 2 Ananke (`JMRD257`, `JMRD256`), 1 Himalia (`JMRD223`).
+**Family breakdown (17 moons):** 13 Carme, 3 Ananke (`JMRD257`, `JMRD256`, `JMRD263`), 1 Himalia (`JMRD223`).

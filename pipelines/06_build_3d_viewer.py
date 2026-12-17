@@ -45,7 +45,7 @@ def build_compact_payload(jmrd_path, known_path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--jmrd", default=str(ORBITS_DIR / "jmrd_16_orbits.json"))
+    ap.add_argument("--jmrd", default=str(ORBITS_DIR / "jmrd_17_orbits.json"))
     ap.add_argument("--known", default=str(ORBITS_DIR / "known_moons_elements.json"))
     ap.add_argument("--template", default=str(VIZ_DIR / "template_3d.html"))
     ap.add_argument("--output", default=str(VIZ_DIR / "jupiter_jmrd_3d_orbits.html"))

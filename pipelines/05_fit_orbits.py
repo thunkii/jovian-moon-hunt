@@ -80,8 +80,8 @@ def main():
     ap.add_argument("--input", default=str(ASTROMETRY_DIR / "jmrd_all_combined.txt"), help="Input MPC 80-col file")
     ap.add_argument("--min-arc", type=float, default=14.0, help="Minimum observational arc in days")
     ap.add_argument("--target", default=None, help="Fit only a single named designation (e.g. JMRD252)")
-    ap.add_argument("--out-json", default=str(ORBITS_DIR / "jmrd_16_orbits.json"), help="Output JSON path")
-    ap.add_argument("--out-csv", default=str(ORBITS_DIR / "jmrd_16_orbits.csv"), help="Output CSV path")
+    ap.add_argument("--out-json", default=str(ORBITS_DIR / "jmrd_17_orbits.json"), help="Output JSON path")
+    ap.add_argument("--out-csv", default=str(ORBITS_DIR / "jmrd_17_orbits.csv"), help="Output CSV path")
     args = ap.parse_args()
 
     dyn = JupDynamics()
