@@ -18,7 +18,7 @@ from jovian_moons.ephemeris import (
     fetch_planetary_npz,
 )
 
-DEFAULT_OBSCODES = ("568", "T09", "T14", "W84")
+DEFAULT_OBSCODES = ("269", "304", "568", "807", "T09", "T14", "W84")
 
 
 def main():
@@ -44,6 +44,9 @@ def main():
     if args.force or not obs_path.exists():
         print(f"Fetching MPC observatory codes {DEFAULT_OBSCODES}...")
         obs = fetch_mpc_obscodes(DEFAULT_OBSCODES)
+        missing = set(DEFAULT_OBSCODES) - obs.keys()
+        if missing:
+            raise RuntimeError(f"Incomplete MPC station table; missing {sorted(missing)}")
         obs_path.write_text(json.dumps(obs, indent=2, sort_keys=True))
         print(f"Saved {len(obs)} observatory codes to {obs_path}")
     else:

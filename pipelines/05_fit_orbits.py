@@ -1,17 +1,39 @@
 #!/usr/bin/env python3
-"""Stage 5: Fit full 25-year N-body Jovicentric orbits for all moons with arc >= min-arc days."""
+"""Fit bound Jovian orbits to proposed MPC80 linkages grouped by designation."""
 import argparse
 import csv
 import json
 import sys
 from pathlib import Path
+
 from astropy.time import Time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from jovian_moons.config import ASTROMETRY_DIR, ORBITS_DIR
+from jovian_moons.config import ASTROMETRY_DIR, ORBITS_DIR, WORK_DIR
 from jovian_moons.dynamics import EPOCH_COMMON_JD, JupDynamics, classify_group
-from jovian_moons.mpc import parse_mpc80_file
+from jovian_moons.mpc import parse_mpc80_file, split_oppositions
 from jovian_moons.photometry import estimate_H_V
+
+
+def load_observations(paths):
+    """Combine named arcs without giving repeated measurements extra weight."""
+    merged = {}
+    for path in paths:
+        catalog = parse_mpc80_file(path)
+        lines = path.read_text(encoding="utf-8").splitlines()
+        expected = sum(bool(line.strip()) and not line.lstrip().startswith("#") for line in lines)
+        if not catalog or sum(map(len, catalog.values())) != expected:
+            raise ValueError(f"Empty or malformed MPC80 input: {path}")
+        for name, observations in catalog.items():
+            visits = merged.setdefault(name, {})
+            for obs in observations:
+                key = obs["mjd"], obs["stn"]
+                prev = visits.get(key)
+                if prev is not None and (prev["ra"], prev["dec"]) != (obs["ra"], obs["dec"]):
+                    raise ValueError(f"Conflicting astrometry for {name} at {key} in {path}")
+                if prev is None or prev["mag"] is None:
+                    visits[key] = obs
+    return {name: [visits[key] for key in sorted(visits)] for name, visits in merged.items()}
 
 
 def fit_and_summarize(dyn, des, obs_list, merged_note=None):
@@ -21,13 +43,12 @@ def fit_and_summarize(dyn, des, obs_list, merged_note=None):
     arc = obs_list[-1]["mjd"] - obs_list[0]["mjd"]
     el_fit = fit["elements"]
     t0_jd = fit["t0_jd"]
-    is_multi = arc >= 100.0
+    n_opp = len(split_oppositions(obs_list))
+    is_multi = n_opp > 1
 
     if is_multi:
-        st_2025 = dyn.propagate_to_times(t0_jd, fit["y_fit"], [EPOCH_COMMON_JD])[EPOCH_COMMON_JD]
-        el_2025 = dyn.state_to_elements(st_2025[:3], st_2025[3:])
-        if not el_2025["bound"]:
-            el_2025 = dict(el_fit)
+        # The multi-opposition corrector fits directly at the shared epoch.
+        el_2025 = el_fit
     else:
         el_2025 = dict(el_fit)
         if el_fit["P_days"] > 0:
@@ -42,6 +63,7 @@ def fit_and_summarize(dyn, des, obs_list, merged_note=None):
         "multi_year": is_multi,
         "group": grp,
         "n_obs": len(obs_list),
+        "n_opp": n_opp,
         "arc_days": round(float(arc), 1),
         "date_start": Time(obs_list[0]["mjd"], format="mjd").iso[:10],
         "date_end": Time(obs_list[-1]["mjd"], format="mjd").iso[:10],
@@ -77,15 +99,20 @@ def fit_and_summarize(dyn, des, obs_list, merged_note=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--input", default=str(ASTROMETRY_DIR / "jmrd_all_combined.txt"), help="Input MPC 80-col file")
+    ap.add_argument("--input", action="append", type=Path, metavar="MPC80",
+                    help="Repeat to combine catalogs. Default: JMRD combined + JMRD252 extended.")
     ap.add_argument("--min-arc", type=float, default=14.0, help="Minimum observational arc in days")
     ap.add_argument("--target", default=None, help="Fit only a single named designation (e.g. JMRD252)")
-    ap.add_argument("--out-json", default=str(ORBITS_DIR / "jmrd_17_orbits.json"), help="Output JSON path")
-    ap.add_argument("--out-csv", default=str(ORBITS_DIR / "jmrd_17_orbits.csv"), help="Output CSV path")
+    ap.add_argument("--out-json", type=Path, help="Output JSON path")
+    ap.add_argument("--out-csv", type=Path, help="Output CSV path")
     args = ap.parse_args()
 
     dyn = JupDynamics()
-    all_obs = parse_mpc80_file(args.input)
+    paths = args.input or [ASTROMETRY_DIR / "jmrd_all_combined.txt", ASTROMETRY_DIR / "jmrd_252_extended.txt"]
+    try:
+        all_obs = load_observations(paths)
+    except (ValueError, OSError) as exc:
+        ap.error(str(exc))
 
     targets = []
     for des, arr in sorted(all_obs.items()):
@@ -96,41 +123,56 @@ def main():
             targets.append((des, arr, arc))
     targets.sort(key=lambda x: -x[2])
 
-    print(f"Fitting N-body orbits for {len(targets)} object(s) from {args.input}...")
+    if not targets:
+        ap.error(f"Target {args.target} not found" if args.target else "No objects pass --min-arc")
+    print(f"Fitting N-body orbits for {len(targets)} object(s) from {', '.join(map(str, paths))}...")
     records = []
     for des, arr, arc in targets:
         print(f"==> {des:10s} (n={len(arr):2d}, arc={arc:7.1f}d) ...", flush=True)
-        rec = fit_and_summarize(dyn, des, arr)
+        try:
+            rec = fit_and_summarize(dyn, des, arr)
+        except ValueError as exc:
+            ap.error(f"{des}: {exc}")
         if rec is None:
-            print(f"    FAILED: {des}")
+            print(f"    FAILED: {des}: no acceptable bound orbit for the full arc")
             continue
         records.append(rec)
         print(
-            f"    OK rms2d={rec['rms_2d_arcsec']:.3f}\" (1d={rec['rms_1d_arcsec']:.3f}\")  "
-            f"a={rec['a_mkm']:.3f} Mkm  e={rec['e']:.3f}  i={rec['i_deg']:.2f} deg  "
+            f"    OK opp={rec['n_opp']} rms2d={rec['rms_2d_arcsec']:.3f}\" (1d={rec['rms_1d_arcsec']:.3f}\")  "
+            f"max={rec['max_res_arcsec']:.3f}\"  a={rec['a_mkm']:.3f} Mkm  e={rec['e']:.3f}  i={rec['i_deg']:.2f} deg  "
             f"P={rec['P_days']:.1f}d  H={rec['H_V']}  [{rec['group']}]",
             flush=True,
         )
 
-    if args.target:
+    if len(records) != len(targets):
+        raise SystemExit(f"{len(targets) - len(records)} fit(s) failed; no outputs replaced")
+    if not args.out_json and not args.out_csv:
+        if args.target:
+            return
+        # Never overwrite the published catalog with an experimental input.
+        base = (WORK_DIR / "fit_orbits" if args.input or args.min_arc != 14
+                else ORBITS_DIR / "jmrd_17_orbits")
+        args.out_json, args.out_csv = base.with_suffix(".json"), base.with_suffix(".csv")
+    if args.out_json:
+        args.out_json.parent.mkdir(parents=True, exist_ok=True)
+        args.out_json.write_text(json.dumps(records, indent=2), encoding="utf-8")
+        print(f"Saved {len(records)} fitted orbits to {args.out_json}")
+    if not args.out_csv:
         return
 
-    out_json = Path(args.out_json)
-    out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(records, indent=2))
-
     cols = [
-        "name", "group", "multi_year", "n_obs", "arc_days", "date_start", "date_end",
+        "name", "group", "multi_year", "n_obs", "n_opp", "arc_days", "date_start", "date_end",
         "rms_2d_arcsec", "rms_1d_arcsec", "max_res_arcsec", "H_V",
         "a_mkm", "e", "i_deg", "om_deg", "w_deg", "M_deg", "q_mkm", "Q_mkm", "P_days",
         "epoch_common", "epoch_fit",
     ]
-    out_csv = Path(args.out_csv)
+    out_csv = args.out_csv
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
     with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(records)
-    print(f"\nSaved {len(records)} fitted orbits to {out_json} and {out_csv}")
+    print(f"Saved {len(records)} fitted orbits to {out_csv}")
 
 
 if __name__ == "__main__":

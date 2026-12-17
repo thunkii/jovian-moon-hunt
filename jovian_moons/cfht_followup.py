@@ -88,7 +88,7 @@ class _SurveyDynamics(JupDynamics):
 
 
 def _survey_dynamics():
-    dyn = _SurveyDynamics()
+    dyn = _SurveyDynamics(legacy_survey=True)
     # The short-arc search used the same Maunakea approximation for both
     # instruments, and two-day (not five-day) Horizons 599 ICRF SSB positions.
     dyn.obscodes["568"] = dict(lon_deg=204.5278, rcos=0.94101, rsin=0.33754)

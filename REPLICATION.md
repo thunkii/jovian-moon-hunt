@@ -6,7 +6,7 @@ This document explains how to reproduce the orbit fits, interactive 3D orbital v
 
 ## Environment Setup
 
-Python **3.10+** is required. All scientific dependencies are pure PyPI packages (`numpy`, `scipy`, `astropy`, `sep`, `certifi`).
+Python **3.10+** is required. All scientific dependencies are pure PyPI packages (`numpy`, `scipy`, `numba`, `astropy`, `sep`, `certifi`).
 
 ```bash
 # Option A: uv (recommended)
@@ -30,9 +30,11 @@ Optional environment variables (defaulting to the repository root and `./work`):
 
 ### N-body orbit fitting
 
-The repository bundles `data/ephemeris/vec0126_ssb.npz` (468 KB, JPL Horizons 2001–2026 SSB state vectors), `data/orbits/mpc_obscodes.json`, and `data/orbits/known_moons_elements.json`, so you can verify the N-body orbit fitter and rebuild the 3D visualization completely offline.
+The multi-opposition fitter searches distance and radial velocity on promising pairs, then refits **every** position at equal weight. It uses the Jupiter system barycenter, planetary tides, Jupiter J2 and an averaged Galilean quadrupole. Final elements are ecliptic J2000, epoch 2025-01-01 TDB. `rms_2d_arcsec` is the RMS sky separation, `max_res_arcsec` the worst observation. A multi-opposition fit must be bound, with RMS ≤1″ and peak ≤3″. Oppositions are separated by a gap of at least 120 days. Failure does not rule out all possible orbits.
 
-#### Fit a single moon (~2–60 seconds)
+The repository bundles `data/ephemeris/vec0126_ssb.npz` (JPL Horizons 2001–2026 SSB state vectors), `data/orbits/mpc_obscodes.json`, and `data/orbits/known_moons_elements.json`, so you can verify the N-body orbit fitter and rebuild the 3D visualization completely offline.
+
+#### Fit a single moon
 ```bash
 # 29.8-day single-opposition Himalia moon (JMRD223, ~2 seconds)
 python pipelines/05_fit_orbits.py --target JMRD223
@@ -41,14 +43,27 @@ python pipelines/05_fit_orbits.py --target JMRD223
 python pipelines/05_fit_orbits.py --target JMRD252
 ```
 
-#### Fit all 17 `>= 14-day` JMRD moons (~6–10 minutes)
+#### Fit the 17 published JMRD candidates with arcs of at least 14 days
+
+With no `--input`, Stage 5 uses both files below. The combined file alone has only the 13 observations from 2003 for JMRD252. The extension brings that to 27 unique observations over four oppositions. The command below **replaces** the orbit files used by the viewer. The updated force model can shift the elements and residuals from the historical fits.
 ```bash
 python pipelines/05_fit_orbits.py \
   --input data/astrometry/jmrd_all_combined.txt \
+  --input data/astrometry/jmrd_252_extended.txt \
   --min-arc 14 \
   --out-json data/orbits/jmrd_17_orbits.json \
   --out-csv data/orbits/jmrd_17_orbits.csv
 ```
+
+#### Check proposed linkages separately
+
+Supply an MPC80 file with one designation per proposed object. For example, if you have saved a candidate file locally:
+
+```bash
+python pipelines/05_fit_orbits.py --input work/additional_links/additional_moon_links.txt
+```
+
+Explicit inputs replace the default input list. Repeat `--input` to combine files; duplicate astrometry is counted once and conflicting lines generate an error. Custom batches default to `work/fit_orbits.json` and `work/fit_orbits.csv`. 
 
 ### Rebuild & open the interactive 3D orbital explorer (< 1 second)
 ```bash
@@ -64,8 +79,8 @@ The output HTML (`viz/jupiter_jmrd_3d_orbits.html`) is completely self-contained
 python pipelines/01_fetch_ephemerides.py --force
 ```
 This queries:
-1. **JPL Horizons (`VECTORS`, `500@0`, ICRF)** for Sun (`10`), Earth (`399`, 2-day step), Jupiter (`599`, 5-day step), Saturn (`699`, 10-day step), Uranus (`799`, 20-day step), and Neptune (`899`, 20-day step) from `2001-11-01` to `2026-03-01`.
-2. **Minor Planet Center (`ObsCodes.html`)** for topocentric geocentric parallax constants (`568`, `T09`, `T14`, `W84`).
+1. **JPL Horizons (`VECTORS`, `500@0`, ICRF)** for Sun (`10`), Earth (`399`, 2-day step), Jupiter center and system barycenter (`599`, `5`), Mercury, Venus and Mars barycenters (`1`, `2`, `4`; all five-day steps), Saturn (`699`, 10-day step), Uranus (`799`, 20-day step), and Neptune (`899`, 20-day step) from `2001-11-01` to `2026-03-01`.
+2. **Minor Planet Center (`ObsCodes.html`)** for topocentric geocentric parallax constants (`269`, `304`, `568`, `807`, `T09`, `T14`, `W84`).
 3. **JPL Horizons (`ELEMENTS`, `500@599`, Ecliptic)** at epoch `2025-01-01` for all **115 bound known moons of Jupiter** (`501–505`, `514–516`, and irregulars through `S/2021 J 8`). Rate-limited HTTP 503 responses are automatically retried sequentially.
 
 

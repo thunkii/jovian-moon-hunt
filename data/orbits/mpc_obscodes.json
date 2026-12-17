@@ -1,9 +1,27 @@
 {
+  "269": {
+    "lon_deg": 289.30914,
+    "name": "Magellan-Baade Telescope",
+    "rcos": 0.87551,
+    "rsin": -0.482349
+  },
+  "304": {
+    "lon_deg": 289.30858,
+    "name": "Las Campanas Observatory",
+    "rcos": 0.875513,
+    "rsin": -0.482346
+  },
   "568": {
     "lon_deg": 204.5278,
     "name": "Maunakea",
     "rcos": 0.94171,
     "rsin": 0.33725
+  },
+  "807": {
+    "lon_deg": 289.1941,
+    "name": "Cerro Tololo Observatory, La Serena",
+    "rcos": 0.8656,
+    "rsin": -0.4998
   },
   "T09": {
     "lon_deg": 204.52396,

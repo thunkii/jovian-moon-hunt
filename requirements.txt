@@ -1,4 +1,5 @@
 numpy>=1.26
+numba>=0.61
 scipy>=1.11
 astropy>=6.0
 sep>=1.2

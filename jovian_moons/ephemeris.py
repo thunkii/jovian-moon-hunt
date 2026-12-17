@@ -80,11 +80,15 @@ def fetch_ssb_vectors(body_id, step_str, start="2001-11-01", stop="2026-03-01"):
 
 
 def fetch_planetary_npz(out_path, start="2001-11-01", stop="2026-03-01"):
-    """Fetch Sun, Earth, Jupiter, Saturn, Uranus, and Neptune SSB vectors into a compressed .npz."""
+    """Fetch planetary SSB vectors, including both the Jupiter center and system barycenter."""
     bodies = [
         ("sun", "10", "5 d"),
         ("earth", "399", "2 d"),
         ("jup", "599", "5 d"),
+        ("bary", "5", "5 d"),
+        ("venus", "2", "5 d"),
+        ("mars", "4", "5 d"),
+        ("mercury", "1", "5 d"),
         ("sat", "699", "10 d"),
         ("ura", "799", "20 d"),
         ("nep", "899", "20 d"),
@@ -98,6 +102,11 @@ def fetch_planetary_npz(out_path, start="2001-11-01", stop="2026-03-01"):
             arrays[f"t_{key}"] = t
             arrays[f"r_{key}"] = r
             arrays[f"v_{key}"] = v
+    # Only positions on the shared five-day grid are needed for these bodies.
+    for key in ("bary", "venus", "mars", "mercury"):
+        if not np.array_equal(arrays.pop(f"t_{key}"), arrays["t_jup"]):
+            raise ValueError(f"Incomplete Horizons grid for {key}")
+        del arrays[f"v_{key}"]
     np.savez_compressed(out_path, **arrays)
     return out_path
 

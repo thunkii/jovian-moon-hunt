@@ -1,32 +1,28 @@
-"""Full N-body Jovicentric orbit propagator and multi-opposition differential corrector (2001–2026).
+"""Jovian irregular-satellite propagation and orbit determination (2001–2026).
 
-Integrates Jovicentric equations of motion with 8th-order Dormand–Prince (DOP853) under
-point-mass gravity from Jupiter, the Sun (+ inner planets), Saturn, Uranus, and Neptune,
-with light-time iteration, exact UTC -> TDB time conversion, and topocentric MPC observatory
-parallax. Supports single-opposition RK4 grid screening, multi-year Line-of-Variation (LOV)
-opposition bridging, and dense (z, vz) 2D tracklet-to-opposition linking.
+DOP853 ephemerides, short-arc grid fitting and multi-opposition range searches.
 """
 import json
 import math
 from pathlib import Path
+
+import erfa
 import numpy as np
 from astropy.time import Time
-from scipy.interpolate import CubicSpline
 from scipy.integrate import solve_ivp
+from scipy.interpolate import CubicSpline
 from scipy.optimize import least_squares
 
 from .config import EPHEMERIS_DIR, ORBITS_DIR
+from .integration import AU_KM, GM, GM_JUP, KM3S2_TO_AU3D2, acceleration, tide_table
 from .mpc import split_oppositions
 
-AU_KM = 149597870.7
 DAY_S = 86400.0
-KM3S2_TO_AU3D2 = (DAY_S**2) / (AU_KM**3)
 R_EARTH_AU = 6378.137 / AU_KM
 C_AU_DAY = 299792.458 * DAY_S / AU_KM
 
 GM_SUN = 1.32712440041279419e11 * KM3S2_TO_AU3D2
 GM_INNER = (22031.87 + 324858.59 + 403503.24 + 42828.38) * KM3S2_TO_AU3D2
-GM_JUP = 126712764.100000 * KM3S2_TO_AU3D2
 GM_SAT = 37940584.841800 * KM3S2_TO_AU3D2
 GM_URA = 5794556.400000 * KM3S2_TO_AU3D2
 GM_NEP = 6836527.100580 * KM3S2_TO_AU3D2
@@ -62,17 +58,24 @@ def classify_group(a_mkm, e, i_deg, name=""):
 class JupDynamics:
     """25-year (2001–2026) N-body Jovicentric propagator and orbit determination engine."""
 
-    def __init__(self, vec_npz=None, obscodes_json=None):
+    def __init__(self, vec_npz=None, obscodes_json=None, *, legacy_survey=False):
         vec_path = Path(vec_npz) if vec_npz else (EPHEMERIS_DIR / "vec0126_ssb.npz")
         obs_path = Path(obscodes_json) if obscodes_json else (ORBITS_DIR / "mpc_obscodes.json")
-        d = np.load(vec_path)
-        self.sp_sun = CubicSpline(d["t_sun"], d["r_sun"])
-        self.sp_jup = CubicSpline(d["t_jup"], d["r_jup"])
-        self.sp_vjup = CubicSpline(d["t_jup"], d["v_jup"])
-        self.sp_sat = CubicSpline(d["t_sat"], d["r_sat"])
-        self.sp_ura = CubicSpline(d["t_ura"], d["r_ura"])
-        self.sp_nep = CubicSpline(d["t_nep"], d["r_nep"])
-        self.sp_ear = CubicSpline(d["t_earth"], d["r_earth"])
+        with np.load(vec_path) as d:
+            self.sp_sun = CubicSpline(d["t_sun"], d["r_sun"])
+            # The irregulars orbit the Jupiter system barycenter (Horizons 5),
+            # not the moving planet center (599) used for the historical stacks.
+            self.legacy_survey = legacy_survey
+            if not legacy_survey and "r_bary" not in d:
+                raise ValueError("Missing Jupiter barycenter; run pipelines/01_fetch_ephemerides.py --force")
+            self.sp_jup = CubicSpline(d["t_jup"], d["r_jup" if legacy_survey else "r_bary"])
+            self.sp_vjup = self.sp_jup.derivative()
+            self.sp_sat = CubicSpline(d["t_sat"], d["r_sat"])
+            self.sp_ura = CubicSpline(d["t_ura"], d["r_ura"])
+            self.sp_nep = CubicSpline(d["t_nep"], d["r_nep"])
+            self.sp_ear = CubicSpline(d["t_earth"], d["r_earth"])
+            if not legacy_survey:
+                self.tides = tide_table(self, d)
         with open(obs_path, "r", encoding="utf-8") as f:
             self.obscodes = json.load(f)
 
@@ -81,9 +84,17 @@ class JupDynamics:
         t_ast = Time(mjd_utc, format="mjd", scale="utc")
         jd_utc = mjd_utc + 2400000.5
         jd_tdb = float(t_ast.tdb.jd)
-        sc = self.obscodes.get(stn, self.obscodes.get("568", {"lon_deg": 204.5278, "rcos": 0.94101, "rsin": 0.33754}))
+        if stn not in self.obscodes:
+            raise ValueError(f"Unknown MPC observatory {stn!r}; add it to mpc_obscodes.json")
+        sc = self.obscodes[stn]
         lon = np.deg2rad(sc["lon_deg"])
         rcos, rsin = sc["rcos"], sc["rsin"]
+        if not self.legacy_survey:
+            # ITRS -> GCRS, using UTC for UT1 and neglecting polar motion
+            # (sub-milliarcsecond effects at Jupiter, no live IERS downloads).
+            site = R_EARTH_AU * np.array([rcos*np.cos(lon), rcos*np.sin(lon), rsin])
+            rot = erfa.c2t06a(t_ast.tt.jd1, t_ast.tt.jd2, 2400000.5, mjd_utc, 0., 0.)
+            return self.sp_ear(jd_tdb) + rot.T @ site, jd_tdb
         d_ut = jd_utc - 2451545.0
         era = 2.0 * np.pi * (0.7790572732640 + 1.00273781191135448 * d_ut)
         T = d_ut / 36525.0
@@ -104,6 +115,8 @@ class JupDynamics:
 
     def accel(self, t, rho):
         """Jovicentric N-body acceleration (AU/day^2) at JD_TDB t."""
+        if not self.legacy_survey:
+            return acceleration(t, rho, *self.tides, len(GM))
         r2 = rho[0] * rho[0] + rho[1] * rho[1] + rho[2] * rho[2]
         r = math.sqrt(r2)
         if r < 1e-4:
@@ -405,96 +418,23 @@ class JupDynamics:
             return results
         return results[0] if results else None
 
-    def bridge_lov(self, seed_fit, target_obs, base_obs, n_lov=61, sigma_max=10.0):
-        """Sample along the covariance Line of Variation (LOV) to bridge a 1–6 year gap."""
-        t0, y0, cov = seed_fit["t0_jd"], seed_fit["y_fit"], seed_fit["cov"]
-        prep_target = self.prep_obs([target_obs[0]])
-        prep_comb = self.prep_obs(base_obs + target_obs)
-        if cov is not None:
-            eigvals, eigvecs = np.linalg.eigh(cov)
-            idx = np.argsort(eigvals)[::-1]
-            v1 = eigvecs[:, idx[0]]
-            s1 = math.sqrt(max(eigvals[idx[0]], 1e-12))
-        else:
-            v1 = np.array([0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
-            s1 = 0.02
-        step_unit = v1 * max(s1, 0.015 / max(float(np.linalg.norm(v1[:3])), 1e-6))
-
-        scored = []
-        for k in np.linspace(-sigma_max, sigma_max, n_lov):
-            y_try = y0 + k * step_unit
-            if not self.state_to_elements(y_try[:3], y_try[3:])["bound"]:
-                continue
-            try:
-                res = self.eval_residuals(prep_target, t0, y_try, rtol=1e-7, atol=1e-9)
-                scored.append((float(np.hypot(res[0], res[1])), y_try))
-            except Exception:
-                continue
-        scored.sort(key=lambda x: x[0])
-
-        best = None
-        for _, y_try in scored[:6]:
-            try:
-                fit = self.lm_fit(prep_comb, t0, y_try, max_nfev=60, rtol=1e-9, atol=1e-11)
-                if fit["elements"]["bound"] and (best is None or fit["rms_2d"] < best["rms_2d"]):
-                    best = fit
-                if best is not None and best["rms_2d"] < 1.0:
-                    break
-            except Exception:
-                continue
-        return best
-
     def fit_multi_opp(self, obs_list):
-        """Automatically fit either a single-opposition or multi-year (up to 25 yr) arc."""
-        opps = split_oppositions(obs_list)
-        if len(opps) == 1:
-            return self.fit_single_opp(obs_list, return_all=False)
+        """Fit a proposed linkage, or return None if no acceptable orbit is found."""
+        from .linkage import Linker
 
-        idx_seed = int(np.argmax([g[-1]["mjd"] - g[0]["mjd"] for g in opps]))
-        seed_fits = self.fit_single_opp(opps[idx_seed], return_all=True)
-        if not seed_fits:
+        if len(obs_list) < 3:
             return None
-
-        rem_init = [i for i in range(len(opps)) if i != idx_seed]
-
-        def next_closest(used, rem):
-            t_lo = min(opps[i][0]["mjd"] for i in used)
-            t_hi = max(opps[i][-1]["mjd"] for i in used)
-            def dist(i):
-                ti = 0.5 * (opps[i][0]["mjd"] + opps[i][-1]["mjd"])
-                return (t_lo - ti) if ti < t_lo else ((ti - t_hi) if ti > t_hi else 0.0)
-            return min(rem, key=dist)
-
-        best_full = None
-        for sfit in seed_fits:
-            cur_fit = sfit
-            cur_used, cur_rem = [idx_seed], list(rem_init)
-            ok = True
-            while cur_rem:
-                nxt = next_closest(cur_used, cur_rem)
-                base_obs = [o for i in cur_used for o in opps[i]]
-                target_obs = opps[nxt]
-                prep_comb = self.prep_obs(base_obs + target_obs)
-                try:
-                    direct = self.lm_fit(prep_comb, cur_fit["t0_jd"], cur_fit["y_fit"], max_nfev=55, rtol=1e-9, atol=1e-11)
-                except Exception:
-                    direct = None
-                if direct is not None and direct["elements"]["bound"] and direct["rms_2d"] < 1.5:
-                    cur_fit = direct
-                else:
-                    bridged = self.bridge_lov(cur_fit, target_obs, base_obs, n_lov=61, sigma_max=10.0)
-                    if bridged is None or bridged["rms_2d"] > 3.0:
-                        bridged = self.bridge_lov(cur_fit, target_obs, base_obs, n_lov=121, sigma_max=20.0)
-                    if bridged is None or bridged["rms_2d"] > 5.0:
-                        ok = False
-                        break
-                    cur_fit = bridged
-                cur_used.append(nxt)
-                cur_rem.remove(nxt)
-            if ok:
-                cur_fit = self.lm_fit(self.prep_obs(obs_list), cur_fit["t0_jd"], cur_fit["y_fit"], max_nfev=60)
-                if best_full is None or cur_fit["rms_2d"] < best_full["rms_2d"]:
-                    best_full = cur_fit
-                if best_full["rms_2d"] < 0.6:
-                    break
-        return best_full
+        if any(not (np.isfinite(o["mjd"]) and 0 <= o["ra"] < 360 and -90 <= o["dec"] <= 90)
+               for o in obs_list):
+            raise ValueError("Invalid sky coordinates or epoch")
+        opps = split_oppositions(obs_list)
+        lo, hi = self.sp_jup.x[[0, -1]]
+        start = opps[0][0]["mjd"] + 2400000.5
+        end = opps[-1][-1]["mjd"] + 2400000.5
+        if start < lo or end > hi or (len(opps) > 1 and not lo <= EPOCH_COMMON_JD <= hi):
+            raise ValueError("Arc or reference epoch outside the bundled Horizons ephemeris")
+        if len(opps) == 1:
+            if end <= start:
+                return None
+            return self.fit_single_opp(opps[0], return_all=False)
+        return Linker(self, opps).fit()
