@@ -172,7 +172,7 @@ def shift_and_stack(frames, ra0, dec0, vra_arcsec_hr, vdec_arcsec_hr, t_ref_mjd,
 
 
 def query_skybot(mjd_utc, ra_deg, dec_deg, radius_arcsec=60.0, observer="568"):
-    """Query IMCCE SkyBoT cone search to reject known solar system bodies (asteroids/comets)."""
+    """Query IMCCE SkyBoT cone search API (ssp.imcce.fr) for known solar system bodies."""
     jd = mjd_utc + 2400000.5
     params = urllib.parse.urlencode({
         "-ep": f"{jd:.6f}",
@@ -181,17 +181,26 @@ def query_skybot(mjd_utc, ra_deg, dec_deg, radius_arcsec=60.0, observer="568"):
         "-rd": f"{radius_arcsec / 3600.0:.5f}",
         "-loc": observer,
         "-mime": "text",
-        "-out": "basic",
+        "-output": "basic",
+        "-tscale": "UTC",
     })
-    url = f"https://vo.imcce.fr/webservices/skybot/skybotconesearch_query.php?{params}"
+    url = f"https://ssp.imcce.fr/webservices/skybot/api/conesearch.php?{params}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30, context=SSL_CTX) as resp:
         txt = resp.read().decode("utf-8", errors="replace")
     hits = []
     for line in txt.splitlines():
-        if not line.strip() or line.startswith("#") or "No solar system object" in line:
+        if not line.strip() or line.startswith("#") or line.startswith("Flag") or "No solar system object" in line:
             continue
         parts = [p.strip() for p in line.split("|")]
-        if len(parts) >= 7:
-            hits.append({"num": parts[0], "name": parts[1], "ra": parts[2], "dec": parts[3], "class": parts[4], "mv": parts[5]})
+        if len(parts) >= 8:
+            hits.append({
+                "num": parts[0],
+                "name": parts[1],
+                "ra": parts[2],
+                "dec": parts[3],
+                "class": parts[4],
+                "mv": parts[5],
+                "sep_arcsec": parts[7],
+            })
     return hits
