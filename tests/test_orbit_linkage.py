@@ -1,10 +1,12 @@
 """Stage 5 regression tests. No network, fitted-state cache or private astrometry required."""
 
+import csv
 import importlib.util
 import io
 import json
 import sys
 import unittest
+from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,9 +14,10 @@ from unittest.mock import patch
 
 import numpy as np
 
-from jovian_moons.config import ASTROMETRY_DIR
+from jovian_moons.config import ASTROMETRY_DIR, ORBITS_DIR, REPO_ROOT, VIZ_DIR
 from jovian_moons.dynamics import EPOCH_COMMON_JD, JupDynamics
-from jovian_moons.mpc import format_mpc80_line, parse_mpc80_file
+from jovian_moons.linkage import Linker
+from jovian_moons.mpc import format_mpc80_line, parse_mpc80_file, split_oppositions
 
 SCRIPT = Path(__file__).resolve().parents[1] / "pipelines/05_fit_orbits.py"
 spec = importlib.util.spec_from_file_location("fit_orbits", SCRIPT)
@@ -51,6 +54,60 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertAlmostEqual(rec["a_mkm"], 23.97, delta=0.01)
         self.assertLess(rec["rms_2d_arcsec"], 0.30)
         self.assertLess(rec["max_res_arcsec"], 1.0)
+
+    def test_publication_catalog(self):
+        info = cli.load_dispositions()
+        self.assertEqual(set(info), {f"JMRD{i}" for i in range(201, 266)})
+        self.assertEqual(info["JMRD205"]["alias_of"], "JMRD227")
+        self.assertEqual(info["JMRD213"]["status"], "known")
+        obs = cli.load_observations(cli.DEFAULT_INPUTS)
+        self.assertEqual(obs["JMRD205"], obs["JMRD227"][:3])
+        self.assertEqual(len(parse_mpc80_file(ASTROMETRY_DIR / "additional_moon_links.txt")), 11)
+        catalog = json.loads((ORBITS_DIR / "jmrd_orbits.json").read_text())
+        rows = {r["name"]: r for r in catalog}
+        self.assertEqual(len(rows), 23)
+        self.assertEqual(set(rows), {k for k, v in info.items() if v["group"]})
+        self.assertEqual(sum(r["multi_year"] for r in catalog), 19)
+        self.assertEqual(sum(r["n_obs"] for r in catalog), 474)
+        self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 18, "Ananke": 3, "Himalia": 2})
+        self.assertEqual(rows["JMRD241"]["n_opp"], 5)
+        self.assertEqual(rows["JMRD263"]["n_opp"], 3)
+        with (ORBITS_DIR / "jmrd_orbits.csv").open() as f:
+            table = list(csv.DictReader(f))
+        html = (VIZ_DIR / "jupiter_jmrd_3d_orbits.html").read_text()
+        payload = json.loads(html.split("const RAW = ")[1].split(";\n", 1)[0])
+        self.assertEqual(len(payload["known"]), 115)
+        for r, line, moon in zip(catalog, table, payload["jmrd"], strict=True):
+            name = r["name"]
+            self.assertEqual(r["n_obs"], len(obs[name]))
+            self.assertEqual(r["n_opp"], len(split_oppositions(obs[name])))
+            self.assertEqual(line["name"], name)
+            self.assertEqual(line["fixed_e"], info[name]["fixed_e"])
+            self.assertEqual((moon["n"], moon["opp"], moon["g"]), (name, r["n_opp"], r["group"]))
+            self.assertEqual(moon.get("fixed_e"), r.get("fixed_e"))
+            self.assertEqual(moon.get("alias"), r.get("merged_from"))
+        for filename in ("README.md", "SUMMARY.md"):
+            doc = (REPO_ROOT / filename).read_text()
+            for r in catalog:
+                self.assertIn(f"| `{r['name']}` | {r['n_opp']} | {r['arc_days']:.1f} | {r['n_obs']} |", doc)
+
+    def test_fixed_e_only_for_selected_single_arcs(self):
+        obs = cli.load_observations(cli.DEFAULT_INPUTS)
+        info = cli.load_dispositions()
+        targets = {name for name, row in info.items() if row["fixed_e"]}
+        self.assertEqual(targets, {"JMRD237", "JMRD239"})
+        for name in targets:
+            arc = obs[name]
+            e = float(info[name]["fixed_e"])
+            fit = Linker(self.dyn, [arc]).fit_fixed_e(e)
+            self.assertAlmostEqual(fit["elements"]["e"], e, places=10)
+            self.assertTrue(21 < fit["elements"]["a_mkm"] < 25)
+            self.assertTrue(160 < fit["elements"]["i_deg"] < 170)
+            self.assertLess(fit["rms_2d"], 0.21)
+            check = self.dyn.eval_residuals(self.dyn.prep_obs(arc), fit["t0_jd"], fit["y_fit"])
+            np.testing.assert_allclose(check, fit["res_arcsec"], atol=0.001)
+        with self.assertRaises(ValueError):
+            Linker(self.dyn, split_oppositions(obs["JMRD263"])).fit_fixed_e(0.26)
 
     def test_three_short_oppositions_against_dop853(self):
         # No well-determined single-opposition seed: three one-day arcs with

@@ -1,39 +1,57 @@
-# 17 New Moons of Jupiter
+# 23 Irregular Jupiter Moon Candidates
 
 
 [Orbit Visualization](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html)
 
 [Sam's writeup](https://groups.io/g/mpml/topic/122798337)
 
-Throughout 2026, Sam Deen, with assistance from K Ly and other members of the Asteroid Hunters Discord, found 17 new irregular moons of Jupiter in archival imagery from 2002 and 2003, primarily pointings from the Subaru Telescope (`T09`) Suprime-Cam and the Canada-France-Hawaii Telescope (`T14`) MegaCam, the latter during its commissioning. These images were taken by Scott Sheppard and Brett J. Gladman as part of their successful irregular moon search, but they missed many of the fainter satellites that have been identified more recently or not at all.
+Throughout 2026, Sam Deen, with assistance from K Ly and other members of the Asteroid Hunters Discord, found several new irregular moons of Jupiter in archival imagery from 2002 and 2003, primarily pointings from the Subaru Telescope (`T09`) Suprime-Cam and the Canada-France-Hawaii Telescope (`T14`) MegaCam, the latter during its commissioning. These images were taken by Scott Sheppard and Brett J. Gladman as part of their successful irregular moon search, but they missed many of the fainter satellites that have been identified more recently or not at all.
 
-The vast majority of the search was conducted by hand, with Sam looking over the Subaru and CFHT pointings to identify moving targets, eliminate artifacts, asteroids, and other junk, and where possible, extending short-arc moons through later telescope imagery and ITF tracklets. This enabled the identification of over 60 new `JMRD*` moon candidates, of which 9 have one-opposition orbits from 2002 and 2003, and 8 were recovered to multi-year arcs that match none of the existing 115 published Jovian moons. The combined astrometry was submitted to the MPC by Sam on 15 December 2026, and is provided as-is in `data/astrometry/JMRD2 moons [CFHT|DECam|Subaru]_ades.psv`. 
+The vast majority of the search was conducted by hand, with Sam looking over the Subaru and CFHT pointings to identify moving targets, eliminate artifacts, asteroids, and other junk, and where possible, extending short-arc moons through later telescope imagery and ITF tracklets. This enabled the identification of over 60 new `JMRD*` moon candidates, of which currently **19** have been recovered to multi-year arcs that match none of the existing 115 published Jovian moons, and **4** have one-opposition orbits from 2003. The combined astrometry from the first phase was submitted to the MPC by Sam on 15 December 2026, and is provided as-is in `data/astrometry/JMRD2 moons [CFHT|DECam|Subaru]_ades.psv`. 
 
 In the final phase of the project, I (Maia K) used AI tools (Gemini 4 Neon, GPT-6.3 Astra, high thinking) to cross-check the Jovian moon discoveries via an automated archival search and N-body orbit fitter, contained in this repository. Doing so allowed the independent confirmation of 12 of the moon candidates, extended the orbital arcs of several moons, and allowed multi-year followup of `JMRD252` as well as an additional 2002 precovery of Jupiter LXIII. Whenever candidates were identified by AI, the astrometry and photometry was manually vetted and confirmed by Sam; some automated leads proved to be imaging artifacts.
 
-All of these moons are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 13 of the moons are in the Carme group, with 3 in the Ananke group (`JMRD257`, `JMRD256`, `JMRD263`), and one in the Himalia group (`JMRD223`).
+After publication, on 17 December 2026, [Aditya Singh](https://github.com/adonis-singh) was able to recover 11 of the single-opposition and unlinked moon candidates from later archival astrometry and the ITF using AI assistance (an unspecified Gemini model; see [repo](https://github.com/adonis-singh/jovian-candidate) and [Skydex entry](https://skydex.org/jmrd258) for `JMRD258`). Sam has since reviewed and confirmed the linkages, bringing the total count of recovered moons from 19 to 23 (of which 8->19 are multi-opposition). The additional linkage astrometry is found in `data/astrometry/additional_moon_links.txt`. It has not yet been submitted to the MPC, pending further assessment and verification, and potentially more AI recoveries of candidate moons.
 
-All code and other files in this repo, excluding the submitted astrometry, are AI-generated. They are provided for the purposes of replication, documentation, and completeness. Instructions for recreating the moon searches are given in `REPLICATION.md`.
+All of these moons are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 18 of the moons are in the Carme group, with 3 in the Ananke group (`JMRD256`, `JMRD263`, and likely `JMRD257`), and 2 in the Himalia group (`JMRD223`,`JMRD218`).
 
-The orbital elements of the 8 long-arc moons are given in the table below as of **`2025-01-01 00:00 TDB`** (and in `data/orbits/jmrd_17_orbits.csv`). The 9 single-opposition moons observed in 2003 (arc length `19–30 d`) have their osculating `(a, e, i)` given at the 2003 epoch.
+All code and other files in this repo, excluding the supplied astrometry and family classifications, are AI-generated. They are provided for the purposes of replication, documentation, and completeness. Instructions for recreating the moon searches are given in `REPLICATION.md`.
 
-| Designation | Arc (d) | Obs | 2D RMS | 1D RMS | `a` (Mkm) | `e` | `i` (°) | `P` (d) | `H_v` | Family | Date Span |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| `JMRD253` | 8363.3 | 23 | 0.271" | 0.192" | 24.324 | 0.197 | 165.08 | 775.0 | 18.09 | Carme | 2002-01–2024-12 |
-| `JMRD261` | 7537.0 | 19 | 0.228" | 0.161" | 23.803 | 0.309 | 164.18 | 750.2 | 17.27 | Carme | 2002-01–2022-08 |
-| `JMRD238` | 7210.0 | 21 | 0.270" | 0.191" | 24.567 | 0.191 | 166.80 | 786.6 | 17.14 | Carme | 2001-12–2021-09 |
-| `JMRD234` | 7179.2 | 18 | 0.109" | 0.077" | 23.700 | 0.209 | 164.22 | 745.4 | 17.32 | Carme | 2002-01–2021-09 |
-| `JMRD252` | 6788.0 | 27 | 0.255" | 0.180" | 23.970 | 0.161 | 164.50 | 758.1 | 17.16 | Carme | 2003-02–2021-09 |
-| `JMRD236` | 5965.9 | 33 | 0.342" | 0.242" | 22.706 | 0.223 | 162.50 | 699.0 | 17.06 | Carme | 2002-01–2018-05 |
-| `JMRD227` | 5139.4 | 21 | 0.185" | 0.131" | 23.071 | 0.206 | 165.84 | 715.9 | 16.98 | Carme | 2002-01–2016-02 |
-| `JMRD226` | 5133.2 | 26 | 0.192" | 0.136" | 24.574 | 0.274 | 166.97 | 787.0 | 16.97 | Carme | 2003-02–2017-02 |
-| `JMRD258` | 29.9 | 11 | 0.160" | 0.113" | 22.594 | 0.257 | 166.76 | 693.8 | 16.66 | Carme | 2003-02–2003-03 |
-| `JMRD235` | 29.8 | 10 | 0.239" | 0.169" | 23.130 | 0.197 | 163.86 | 718.7 | 17.57 | Carme | 2003-02–2003-03 |
-| `JMRD223` | 29.8 | 14 | 0.205" | 0.145" | 11.941 | 0.275 | 29.64 | 266.6 | 16.97 | Himalia | 2003-02–2003-03 |
-| `JMRD242` | 29.0 | 14 | 0.192" | 0.136" | 23.703 | 0.184 | 163.33 | 745.5 | 17.27 | Carme | 2003-02–2003-03 |
-| `JMRD250` | 20.1 | 12 | 0.253" | 0.179" | 25.581 | 0.369 | 163.77 | 835.8 | 17.47 | Carme | 2003-02–2003-02 |
-| `JMRD257` | 20.1 | 11 | 0.137" | 0.097" | 21.952 | 0.158 | 148.78 | 664.5 | 17.27 | Ananke | 2003-02–2003-02 |
-| `JMRD256` | 20.0 | 10 | 0.127" | 0.090" | 20.910 | 0.203 | 146.82 | 617.7 | 17.17 | Ananke | 2003-02–2003-02 |
-| `JMRD233` | 19.1 | 11 | 0.118" | 0.083" | 23.482 | 0.264 | 165.19 | 735.1 | 17.37 | Carme | 2003-02–2003-02 |
-| `JMRD263` | 19.0 | 13 | 0.223" | 0.158" | 20.534 | 0.410 | 152.23 | 601.1 | 17.37 | Ananke | 2003-02–2003-02 |
+## Orbit catalogue
 
+### Multi-opposition moons (19)
+The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`** (and in `data/orbits/jmrd_orbits.csv`).
+
+| Designation | Opp. | Arc (d) | Obs | 2D RMS | 1D RMS | `a` (Mkm) | `e` | `i` (°) | `P` (d) | `H_V` | Family | Date span |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
+| `JMRD208` | 4 | 8776.9 | 19 | 0.310″ | 0.219″ | 23.772 | 0.3029 | 166.13 | 748.8 | 17.63 | Carme | 2002-01–2026-01 |
+| `JMRD212` | 5 | 8776.9 | 19 | 0.297″ | 0.210″ | 22.173 | 0.3415 | 162.51 | 674.5 | 17.32 | Carme | 2002-01–2026-01 |
+| `JMRD218` | 6 | 8776.9 | 20 | 0.245″ | 0.173″ | 11.779 | 0.1890 | 29.50 | 261.2 | 17.24 | Himalia | 2002-01–2026-01 |
+| `JMRD242` | 4 | 8414.8 | 35 | 0.387″ | 0.274″ | 22.397 | 0.2806 | 164.56 | 684.8 | 16.98 | Carme | 2003-02–2026-02 |
+| `JMRD223` | 4 | 8384.8 | 27 | 0.243″ | 0.172″ | 12.155 | 0.2195 | 31.22 | 273.8 | 17.34 | Himalia | 2003-02–2026-01 |
+| `JMRD258` | 4 | 8384.7 | 23 | 0.213″ | 0.151″ | 23.887 | 0.2700 | 164.05 | 754.2 | 17.72 | Carme | 2003-02–2026-01 |
+| `JMRD253` | 4 | 8363.3 | 23 | 0.274″ | 0.194″ | 24.324 | 0.1967 | 165.08 | 775.0 | 18.09 | Carme | 2002-01–2024-12 |
+| `JMRD241` | 5 | 7972.2 | 22 | 0.251″ | 0.178″ | 24.110 | 0.3171 | 163.67 | 764.8 | 18.16 | Carme | 2003-02–2024-12 |
+| `JMRD250` | 4 | 7972.2 | 24 | 0.229″ | 0.162″ | 23.041 | 0.2258 | 166.41 | 714.5 | 17.85 | Carme | 2003-02–2024-12 |
+| `JMRD256` | 4 | 7972.1 | 21 | 0.153″ | 0.108″ | 20.861 | 0.3334 | 145.17 | 615.6 | 17.82 | Ananke | 2003-02–2024-12 |
+| `JMRD263` | 3 | 7972.1 | 19 | 0.217″ | 0.154″ | 21.059 | 0.1964 | 147.79 | 624.3 | 18.34 | Ananke | 2003-02–2024-12 |
+| `JMRD233` | 5 | 7971.2 | 21 | 0.173″ | 0.122″ | 22.569 | 0.2307 | 165.29 | 692.7 | 18.00 | Carme | 2003-02–2024-12 |
+| `JMRD261` | 4 | 7537.0 | 19 | 0.235″ | 0.166″ | 23.803 | 0.3089 | 164.18 | 750.2 | 17.27 | Carme | 2002-01–2022-08 |
+| `JMRD238` | 4 | 7210.0 | 21 | 0.269″ | 0.190″ | 24.567 | 0.1907 | 166.80 | 786.6 | 17.14 | Carme | 2001-12–2021-09 |
+| `JMRD234` | 4 | 7179.2 | 18 | 0.111″ | 0.079″ | 23.700 | 0.2091 | 164.22 | 745.4 | 17.32 | Carme | 2002-01–2021-09 |
+| `JMRD252` | 4 | 6788.0 | 27 | 0.262″ | 0.185″ | 23.970 | 0.1613 | 164.50 | 758.1 | 17.16 | Carme | 2003-02–2021-09 |
+| `JMRD236` | 5 | 5965.9 | 33 | 0.323″ | 0.228″ | 22.706 | 0.2232 | 162.50 | 699.0 | 17.06 | Carme | 2002-01–2018-05 |
+| `JMRD227` | 5 | 5139.4 | 21 | 0.190″ | 0.134″ | 23.071 | 0.2061 | 165.84 | 715.9 | 16.98 | Carme | 2002-01–2016-02 |
+| `JMRD226` | 4 | 5133.2 | 26 | 0.195″ | 0.138″ | 24.574 | 0.2744 | 166.97 | 787.0 | 16.97 | Carme | 2003-02–2017-02 |
+
+### Single-opposition candidates (4)
+The orbital elements are given for the **2003 observation epoch**, and with an assumed Carme-like eccentricity of 0.26 for the short-arc moons `JMRD237` and `JMRD239`. There is not enough data to fit an unconstrained orbit, and other solutions are possible.
+
+| Designation | Opp. | Arc (d) | Obs | 2D RMS | 1D RMS | `a` (Mkm) | `e` | `i` (°) | `P` (d) | `H_V` | Family | Date span |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
+| `JMRD235` | 1 | 29.8 | 10 | 0.235″ | 0.166″ | 23.017 | 0.1961 | 163.86 | 713.4 | 17.57 | Carme | 2003-02–2003-03 |
+| `JMRD257` | 1 | 20.1 | 11 | 0.137″ | 0.097″ | 21.774 | 0.1648 | 148.72 | 656.4 | 17.27 | Ananke‡ | 2003-02–2003-02 |
+| `JMRD237` | 1 | 7.1 | 8 | 0.193″ | 0.137″ | 22.829 | 0.26 (fixed) | 164.50 | 704.7 | 17.28 | Carme | 2003-02–2003-02 |
+| `JMRD239` | 1 | 7.1 | 7 | 0.181″ | 0.128″ | 21.604 | 0.26 (fixed) | 163.38 | 648.7 | 16.73 | Carme | 2003-02–2003-02 |
+
+‡ `JMRD257` is most likely Ananke, with a small chance of being in the Pasiphae family.

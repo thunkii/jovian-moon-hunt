@@ -24,8 +24,14 @@ def build_compact_payload(jmrd_path, known_path):
             "rms": x["rms_2d_arcsec"], "H": x.get("H_V"),
             "span": f"{x['date_start']} to {x['date_end']}", "ep": x["epoch_fit"],
         }
+        if "n_opp" in x:
+            row["opp"] = x["n_opp"]
         if x.get("merged_from"):
-            row["note"] = f"Combined {x['merged_from']} astrometry ({x['date_start'][:4]}–{x['date_end'][:4]})"
+            row["alias"] = x["merged_from"]
+        if x.get("fixed_e") is not None:
+            row["fixed_e"] = x["fixed_e"]
+        if x.get("note"):
+            row["note"] = x["note"]
         jm_compact.append(row)
 
     km_compact = []
@@ -45,7 +51,7 @@ def build_compact_payload(jmrd_path, known_path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--jmrd", default=str(ORBITS_DIR / "jmrd_17_orbits.json"))
+    ap.add_argument("--jmrd", default=str(ORBITS_DIR / "jmrd_orbits.json"))
     ap.add_argument("--known", default=str(ORBITS_DIR / "known_moons_elements.json"))
     ap.add_argument("--template", default=str(VIZ_DIR / "template_3d.html"))
     ap.add_argument("--output", default=str(VIZ_DIR / "jupiter_jmrd_3d_orbits.html"))
@@ -55,9 +61,12 @@ def main():
     tpl = Path(args.template).read_text(encoding="utf-8")
     n_j = len(payload["jmrd"])
     n_k = len(payload["known"])
+    n_multi = sum(row["my"] for row in payload["jmrd"])
     html = (
         tpl.replace("__MOONS_DATA__", json.dumps(payload, separators=(",", ":")))
         .replace("__N_JMRD__", str(n_j))
+        .replace("__N_MULTI__", str(n_multi))
+        .replace("__N_SINGLE__", str(n_j - n_multi))
         .replace("__N_KNOWN__", str(n_k))
         .replace("__N_TOTAL__", str(n_j + n_k))
     )

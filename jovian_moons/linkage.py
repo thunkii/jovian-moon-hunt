@@ -5,10 +5,11 @@ and radial speed. Search those two dimensions before differential correction:
 a local covariance at one nominal orbit misses whole revolution-count aliases.
 """
 
-from itertools import combinations
+from itertools import combinations, islice
 
 import numpy as np
 from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation
 
 from .dynamics import C_AU_DAY, EPOCH_COMMON_JD, GM_JUP
 from .integration import GM, integrate
@@ -123,6 +124,62 @@ class Linker:
         state = sol.x * SCALE
         rms = np.sqrt(2 * np.mean(sol.fun**2))
         return state, float(rms), sol
+
+    def fit_fixed_e(self, eccentricity):
+        """Representative compact solution for a single short arc, with only e fixed.
+
+        Fit log radius, true anomaly and a rotation of the radial/transverse
+        frame at the arc midpoint. The polar velocity components impose the
+        specified osculating e exactly, without adding a fictitious observation.
+        """
+        if len(self.groups) != 1 or not 0 < eccentricity < 1:
+            raise ValueError("A fixed eccentricity requires a single opposition and 0 < e < 1")
+        ix = self.groups[0]
+        if len(ix) < 3 or np.ptp(self.te) == 0:
+            return None
+
+        def state(p):
+            radius = np.exp(p[0])
+            radial, transverse = Rotation.from_rotvec(p[2:]).as_matrix().T[:2]
+            w = 1 + eccentricity * np.cos(p[1])
+            velocity = np.sqrt(GM_JUP / (radius * w)) * (
+                eccentricity * np.sin(p[1]) * radial + w * transverse
+            )
+            return np.concatenate((radius * radial, velocity))
+
+        solutions = []
+        # Rank the range/rate grid by the observed arc itself (no second season).
+        for epoch, seed in islice(self.seeds(ix, ix), 8):
+            r, v = seed[:3], seed[3:]
+            radius = np.linalg.norm(r)
+            radial = r / radius
+            normal = np.cross(r, v)
+            normal /= np.linalg.norm(normal)
+            transverse = np.cross(normal, radial)
+            frame = Rotation.from_matrix([radial, transverse, normal]).inv()
+            h = radius * (v @ transverse)
+            anomaly = np.arctan2(h * (v @ radial), h * (v @ transverse) - GM_JUP)
+            start = np.r_[np.log(radius), anomaly, frame.as_rotvec()]
+            sol = least_squares(
+                lambda p: self.residual(epoch, state(p), ix, 0.25, len(GM)).ravel(),
+                start, method="lm", max_nfev=300, jac="3-point",
+            )
+            if not sol.success or np.linalg.matrix_rank(sol.jac) < 5:
+                continue
+            y = state(sol.x)
+            el = self.dyn.state_to_elements(y[:3], y[3:])
+            rms = float(np.linalg.norm(sol.fun) / np.sqrt(len(ix)))
+            peak = float(np.max(np.linalg.norm(sol.fun.reshape(-1, 2), axis=1)))
+            if el["bound"] and rms <= 1 and peak <= 3:
+                solutions.append(dict(t0_jd=epoch, y_fit=y, elements=el, res_arcsec=sol.fun,
+                                      rms_2d=rms, rms_1d=rms / np.sqrt(2), max_res=peak))
+        if not solutions:
+            return None
+        # Distinct distance branches can fit essentially equally well. Show the
+        # more compact one, not a claim that the data exclude the wider branch.
+        best = min(s["rms_2d"] for s in solutions)
+        return min((s for s in solutions if s["rms_2d"] <= best + 0.02),
+                   key=lambda s: s["elements"]["a_mkm"])
 
     def fit(self):
         # Reject backwards lines of sight and points beyond Jupiter's Hill

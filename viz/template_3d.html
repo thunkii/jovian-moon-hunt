@@ -72,11 +72,12 @@
             Jupiter Moon System &mdash; 3D Orbital Explorer
           </h1>
           <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium">
-            J2000 Ecliptic &middot; Epoch 2025-01-01
+            J2000 ecliptic &middot; Reference date 2025-01-01
           </span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          __N_JMRD__ JMRD moons (&ge;14d arc, N-body fitted) alongside __N_KNOWN__ known Jovian moons (JPL Horizons) &middot; Hill sphere R<sub>H</sub> &approx; 53.1 Mkm
+          __N_JMRD__ JMRD candidates (__N_MULTI__ long-arc, __N_SINGLE__ single-opposition) &middot; __N_KNOWN__ known moons (JPL Horizons)<br>
+          Single-opposition shapes use 2003 elements. Their positions are illustrative, not recovery predictions.
         </p>
       </div>
       <div class="flex items-center gap-2">
@@ -248,7 +249,7 @@
 
 <script>
 (() => {
-  // === EMBEDDED DATASET (20 JMRD >=14d + 115 Known Moons, J2000 Ecliptic, Epoch 2025-01-01) ===
+  // === EMBEDDED DATASET (__N_JMRD__ JMRD + __N_KNOWN__ known moons, J2000 Ecliptic, Epoch 2025-01-01) ===
   const RAW = __MOONS_DATA__;
 
   const MOONS = [...RAW.jmrd, ...RAW.known];
@@ -262,8 +263,8 @@
 
   // Layer definitions & theme-aware palette
   const LAYERS = [
-    { key: "jmrd_my",       label: "JMRD Multi-Yr",   kind: "jmrd",  shape: "diamond" },
-    { key: "jmrd_2003",     label: "JMRD 2003",       kind: "jmrd",  shape: "diamond" },
+    { key: "jmrd_my",       label: "JMRD long-arc",   kind: "jmrd",  shape: "diamond" },
+    { key: "jmrd_2003",     label: "JMRD single-opp",       kind: "jmrd",  shape: "diamond" },
     { key: "Carme",         label: "Carme",           kind: "known", shape: "dot" },
     { key: "Ananke",        label: "Ananke",          kind: "known", shape: "dot" },
     { key: "Pasiphae",      label: "Pasiphae",        kind: "known", shape: "dot" },
@@ -272,6 +273,12 @@
     { key: "Galilean",      label: "Galilean",        kind: "known", shape: "dot" },
     { key: "Inner",         label: "Inner",           kind: "known", shape: "dot" }
   ];
+
+  function orbitLabel(m) {
+    if (!m.j) return "Known moon";
+    if (m.my) return "JMRD long-arc";
+    return m.fixed_e != null ? "Single-opp · fixed e" : "Single-opp";
+  }
 
   function layerKeyFor(m) {
     if (m.j) return m.my ? "jmrd_my" : "jmrd_2003";
@@ -396,7 +403,7 @@
     dist: 68.0,
     target: [0, 0, 0],
     targetAnim: null,
-    selected: MOONS.find(m => m.n === "JMRD253") || MOONS[0],
+    selected: MOONS.find(m => m.n === "JMRD263") || MOONS[0],
     hovered: null,
     showJmrdLabels: true,
     showKnownLabels: false,
@@ -763,8 +770,8 @@
     ctx.fillRect(0, 0, W, H);
     hitMarkers = [];
 
-    const padL = 56, padR = 24, padT = 36, padB = 42, gap = 46;
     const isStack = W < 680;
+    const padL = 56, padR = 24, padT = 84, padB = 46, gap = isStack ? 72 : 46;
     const panels = isStack
       ? [
           { x: padL, y: padT, w: W - padL - padR, h: (H - padT - padB - gap) * 0.5, yKey: "i", yMin: 0, yMax: 180, yLabel: "Inclination i (\u00b0)", title: "Semi-Major Axis vs. Inclination (a, i)" },
@@ -856,7 +863,9 @@
           if (isSel || isHov) {
             ctx.fillStyle = pal.selectGlow;
             ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
-            ctx.fillText(m.n, px + 9, py + 4);
+            const labelWidth = ctx.measureText(m.n).width;
+            const labelX = px + labelWidth + 12 > pn.x + pn.w ? px - labelWidth - 12 : px + 12;
+            ctx.fillText(m.n, labelX, py + 4);
           }
         } else {
           const rad = isSel ? 5.2 : (isHov ? 4.5 : 3.2);
@@ -998,7 +1007,7 @@
       render();
     }
     if (hit) {
-      tipTitle.textContent = hit.n + (hit.j ? (hit.my ? " \u2022 JMRD Multi-Yr" : " \u2022 JMRD 2003") : " \u2022 Known");
+      tipTitle.textContent = hit.n + " · " + orbitLabel(hit);
       tipSub.textContent = hit.g + " group" + (hit.j ? ` \u00b7 ${hit.arc}d arc \u00b7 ${hit.rms}" RMS` : ` \u00b7 P = ${hit.P} d`);
       tipElem.textContent = `a=${hit.a.toFixed(2)} Mkm  e=${hit.e.toFixed(3)}  i=${hit.i.toFixed(1)}\u00b0`;
       const tx = Math.min(canvasW - 268, Math.max(10, mx + 14));
@@ -1073,27 +1082,27 @@
     sw.style.background = col;
     sw.style.transform = m.j ? "rotate(45deg)" : "none";
     nm.textContent = m.n;
-    bg.textContent = m.j ? (m.my ? "JMRD Multi-Yr" : "JMRD 2003") : "Known Moon";
+    bg.textContent = orbitLabel(m);
     const sense = m.i >= 90 ? "Retrograde" : "Prograde";
     gp.textContent = `${m.g} group \u00b7 ${sense}` + (m.r ? ` \u00b7 R \u2248 ${m.r} km` : "");
 
-    if (m.note) {
-      lk.classList.remove("hidden");
-      lk.innerHTML = `<strong>Merged Arc:</strong> ${m.note}`;
-    } else {
-      lk.classList.add("hidden");
-    }
+    const notes = [];
+    if (m.alias) notes.push(`Also designated ${m.alias}. Shared observations counted once.`);
+    if (m.fixed_e != null) notes.push(`Eccentricity fixed at ${m.fixed_e.toFixed(2)}, not measured.`);
+    if (m.note) notes.push(m.note);
+    lk.textContent = notes.join(" ");
+    lk.classList.toggle("hidden", !notes.length);
 
     const cells = [
       ["a (Mkm)", m.a.toFixed(3)],
-      ["e", m.e.toFixed(4)],
+      [m.fixed_e != null ? "e (fixed)" : "e", m.e.toFixed(4)],
       ["i (\u00b0)", m.i.toFixed(2) + "\u00b0"],
       ["\u03a9 (\u00b0)", m.om.toFixed(1) + "\u00b0"],
       ["\u03c9 (\u00b0)", m.w.toFixed(1) + "\u00b0"],
       ["Period", m.P >= 10 ? (m.P.toFixed(1) + " d") : (m.P.toFixed(2) + " d")],
       ["Periapsis q", m.q.toFixed(2) + " Mkm"],
       ["Apoapsis Q", m.Q.toFixed(2) + " Mkm"],
-      ["M (2025)", m.M.toFixed(1) + "\u00b0"]
+      [m.j && !m.my ? "M (illustrative)" : "M (2025)", m.M.toFixed(1) + "\u00b0"]
     ];
     gr.innerHTML = cells.map(([k, v]) => `
       <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
@@ -1106,6 +1115,7 @@
       mt.classList.remove("hidden");
       const arcStr = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
       mt.innerHTML = `
+        <div class="flex justify-between"><span>Fit epoch / oppositions</span><span class="font-mono text-[var(--foreground)]">${m.ep} / ${m.opp ?? "—"}</span></div>
         <div class="flex justify-between"><span>Observational arc</span><span class="font-mono text-[var(--foreground)]">${arcStr}</span></div>
         <div class="flex justify-between"><span>Date span</span><span class="font-mono text-[var(--foreground)]">${m.span}</span></div>
         <div class="flex justify-between"><span>Obs / 2D RMS</span><span class="font-mono text-[var(--foreground)]">${m.nobs} obs &middot; ${m.rms.toFixed(3)}"</span></div>
@@ -1144,7 +1154,7 @@
     const filtered = MOONS.filter(m => {
       if (state.catFilter === "jmrd" && !m.j) return false;
       if (state.catFilter === "known" && m.j) return false;
-      if (q && !m.n.toLowerCase().includes(q) && !m.g.toLowerCase().includes(q)) return false;
+      if (q && ![m.n, m.g, m.alias].some(s => s && s.toLowerCase().includes(q))) return false;
       return true;
     });
 
@@ -1168,7 +1178,7 @@
       row.innerHTML = `
         <span class="flex items-center gap-2 min-w-0">
           ${shape}
-          <span class="text-xs font-medium text-[var(--foreground)] truncate">${m.n}</span>
+          <span class="text-xs font-medium text-[var(--foreground)] truncate">${m.n}${m.fixed_e != null ? " · fixed e" : ""}</span>
           <span class="text-xs text-[var(--muted-foreground)] truncate">${m.g}</span>
         </span>
         <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${rightTxt}</span>
@@ -1191,7 +1201,7 @@
     document.getElementById("btnView2D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive";
     document.getElementById("camPresets").classList.remove("hidden");
     document.getElementById("zoomControls").classList.remove("hidden");
-    document.getElementById("controlsHint").classList.remove("hidden");
+    document.getElementById("controlsHint").classList.add("sm:block");
     render();
   };
   document.getElementById("btnView2D").onclick = () => {
@@ -1200,7 +1210,7 @@
     document.getElementById("btnView3D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive";
     document.getElementById("camPresets").classList.add("hidden");
     document.getElementById("zoomControls").classList.add("hidden");
-    document.getElementById("controlsHint").classList.add("hidden");
+    document.getElementById("controlsHint").classList.remove("sm:block");
     render();
   };
 
