@@ -57,4 +57,4 @@ The orbital elements are given for the **2003 observation epoch**, and with an a
 ‡ `JMRD257` is most likely Ananke, with a small chance of being in the Pasiphae family.
 
 ---
-<img src="https://raw.githubusercontent.com/thunkii/jovian-moon-hunt/refs/heads/main/oopsallcarmes.png" width="200">
+<img src="https://raw.githubusercontent.com/thunkii/jovian-moon-hunt/refs/heads/main/classification_table.png" width="300">
