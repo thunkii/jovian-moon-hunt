@@ -421,7 +421,7 @@
     "Q_mkm": 28.86358343447352,
     "P_days": 584.6964445009834,
     "radius_km": null,
-    "group": "Pasiphae",
+    "group": "Ananke",
     "is_jmrd": false
   },
   {
@@ -455,7 +455,7 @@
     "Q_mkm": 23.47257131979974,
     "P_days": 592.2024856751037,
     "radius_km": null,
-    "group": "Pasiphae",
+    "group": "Ananke",
     "is_jmrd": false
   },
   {
@@ -472,7 +472,7 @@
     "Q_mkm": 29.00271312120068,
     "P_days": 594.0643267352725,
     "radius_km": null,
-    "group": "Pasiphae",
+    "group": "Ananke",
     "is_jmrd": false
   },
   {
@@ -1441,7 +1441,7 @@
     "Q_mkm": 32.25314404796094,
     "P_days": 715.6508848765484,
     "radius_km": 14.0,
-    "group": "Carme",
+    "group": "Pasiphae",
     "is_jmrd": false
   },
   {
@@ -1492,7 +1492,7 @@
     "Q_mkm": 29.49772072134784,
     "P_days": 722.7556136224915,
     "radius_km": null,
-    "group": "Pasiphae",
+    "group": "Ananke",
     "is_jmrd": false
   },
   {
