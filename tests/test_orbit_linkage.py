@@ -60,7 +60,11 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertEqual(set(info), {f"JMRD{i}" for i in range(201, 266)} | {f"JMRD{i}" for i in range(301, 308)})
         self.assertEqual(info["JMRD205"]["alias_of"], "JMRD227")
         self.assertEqual(info["JMRD211"]["alias_of"], "JMRD261")
-        self.assertEqual(info["JMRD213"]["status"], "known")
+        self.assertEqual(
+            {k: row["alias_of"] for k, row in info.items() if row["status"] == "known"},
+            {"JMRD213": "S/2011 J 4", "JMRD221": "S/2021 J 7",
+             "JMRD224": "S/2021 J 7", "JMRD265": "S/2021 J 8"},
+        )
         obs = cli.load_observations(cli.DEFAULT_INPUTS)
         self.assertEqual(obs["JMRD205"], obs["JMRD227"][:3])
         self.assertEqual(len(parse_mpc80_file(ASTROMETRY_DIR / "additional_moon_links.txt")), 11)
@@ -69,7 +73,7 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertEqual(len(rows), 25)
         self.assertEqual(set(rows), {k for k, v in info.items() if v["group"]})
         self.assertEqual(sum(r["multi_year"] for r in catalog), 22)
-        self.assertEqual(sum(r["n_obs"] for r in catalog), 570)
+        self.assertEqual(sum(r["n_obs"] for r in catalog), 578)
         self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 19, "Ananke": 3, "Himalia": 2, "Carpo": 1})
         self.assertEqual(rows["JMRD204"]["n_opp"], 5)
         self.assertEqual(rows["JMRD210"]["n_opp"], 7)
@@ -79,7 +83,9 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertEqual(rows["JMRD238"]["n_opp"], 5)
         self.assertEqual(rows["JMRD257"]["n_opp"], 4)
         self.assertEqual(rows["JMRD257"]["group"], "Ananke")
-        self.assertEqual(rows["JMRD241"]["n_opp"], 5)
+        for name, count in (("JMRD226", 30), ("JMRD241", 26)):
+            self.assertEqual((rows[name]["n_obs"], rows[name]["n_opp"]), (count, 5))
+            self.assertLess(rows[name]["max_res_arcsec"], 1.0)
         self.assertEqual(rows["JMRD263"]["n_opp"], 3)
         with (ORBITS_DIR / "jmrd_orbits.csv").open() as f:
             table = list(csv.DictReader(f))
@@ -99,6 +105,17 @@ class OrbitLinkageTest(unittest.TestCase):
             doc = (REPO_ROOT / filename).read_text()
             for r in catalog:
                 self.assertIn(f"| `{r['name']}` | {r['n_opp']} | {r['arc_days']:.1f} | {r['n_obs']} |", doc)
+
+    def test_merged_extensions(self):
+        base = parse_mpc80_file(BASE)
+        links = parse_mpc80_file(ASTROMETRY_DIR / "additional_moon_links.txt")
+        historical = parse_mpc80_file(ASTROMETRY_DIR / "jmrd_t09_linked_confirmed.txt")
+        self.assertEqual(links["JMRD241"], base["JMRD241"])
+        cfht = [o for o in base["JMRD241"] if o["stn"] == "T14"]
+        self.assertEqual(len(cfht), 4)
+        self.assertEqual(cfht, [o for o in historical["JMRD241"] if o["stn"] == "T14"])
+        subaru = [(int(o["mjd"]), o["stn"]) for o in base["JMRD226"][-4:]]
+        self.assertEqual(subaru, [(60646, "T09")] * 2 + [(60647, "T09")] * 2)
 
     def test_fixed_e_only_for_selected_single_arcs(self):
         obs = cli.load_observations(cli.DEFAULT_INPUTS)

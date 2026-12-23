@@ -128,7 +128,8 @@ def main():
     except (ValueError, OSError) as exc:
         ap.error(str(exc))
 
-    aliases = {k: v["alias_of"] for k, v in dispositions.items() if v["alias_of"]}
+    # Known-moon IDs are metadata, not alternative JMRD targets in the input.
+    aliases = {k: v["alias_of"] for k, v in dispositions.items() if v["status"] == "alias"}
     if args.target:
         names = [aliases.get(args.target, args.target)]
     elif args.input:

@@ -62,9 +62,10 @@ jovian-moon-hunt/
 
 ### Phase 4 — Multi-opposition fitting and 3D visualization
 
-- Merged the `JMRD252` extension and [11 additional linkages](data/astrometry/additional_moon_links.txt) directly into the numerically ordered [combined MPC80 catalog](data/astrometry/jmrd_all_combined.txt) (71 designations, 742 unique lines; including `JMRD201`–`JMRD202`, the confirmed `JMRD204`, `JMRD210`, `JMRD227`, `JMRD234`, `JMRD238`, and `JMRD257` extensions, and the `JMRD301`–`JMRD307` 2005 tracklets). The standalone extension files remain alongside it for provenance and are deduplicated on load. The original submitted ADES and the historical survey tables are unchanged.
-- Fitted 545 positions of 22 long-arc candidates over 14.1–24.0 years, plus 25 positions of three single-opposition candidates (570 total). The N-body fit uses Jupiter's system barycenter, solar and planetary tides, Jupiter's J2, and explicit analytical circular equatorial Galilean satellites in final refinement and `DOP853` propagation (orbit-averaged quadrupole only during coarse range search), with topocentric geometry for `269`, `304`, `568`, `807`, `T09`, `T14`, `T15` and `W84`.
-- `JMRD204` is now a 5-opposition Carme-group recovery (23 positions, 2002–2026, 0.343″ RMS); `JMRD210` is a 7-opposition Carpo-group recovery (28 positions, 2002–2024, 0.226″ RMS, enabled by explicit Galilean perturbations); `JMRD257` is a 4-opposition Ananke-group recovery (31 positions, 2003–2026, 0.230″ RMS); and `JMRD211` is recorded as an alias of `JMRD261`. `JMRD263` links 13 positions from 2003, two DECam positions from 2018 and four Subaru positions from 2024 (0.217″ RMS). `JMRD241` includes three 2018 and two 2022 DECam measurements (22 positions at five oppositions, 0.251″ RMS).
+- Merged the `JMRD252` extension and [11 additional linkages](data/astrometry/additional_moon_links.txt) directly into the numerically ordered [combined MPC80 catalog](data/astrometry/jmrd_all_combined.txt) (71 designations, 750 distinct lines; including `JMRD201`–`JMRD202`, the confirmed `JMRD204`, `JMRD210`, `JMRD227`, `JMRD234`, `JMRD238`, and `JMRD257` extensions, and the `JMRD301`–`JMRD307` 2005 tracklets). The standalone extension files remain alongside it for provenance and are deduplicated on load. The original submitted ADES and the historical survey tables are unchanged.
+- Fitted 553 positions of 22 long-arc candidates over 16.3–24.0 years, plus 25 positions of three single-opposition candidates (578 total). The N-body fit uses Jupiter's system barycenter, solar and planetary tides, Jupiter's J2, and explicit analytical circular equatorial Galilean satellites in final refinement and `DOP853` propagation (orbit-averaged quadrupole only during coarse range search), with topocentric geometry for `269`, `304`, `568`, `807`, `T09`, `T14`, `T15` and `W84`.
+- `JMRD204` is now a 5-opposition Carme-group recovery (23 positions, 2002–2026, 0.343″ RMS); `JMRD210` is a 7-opposition Carpo-group recovery (28 positions, 2002–2024, 0.226″ RMS, enabled by explicit Galilean perturbations); `JMRD257` is a 4-opposition Ananke-group recovery (31 positions, 2003–2026, 0.230″ RMS); and `JMRD211` is recorded as an alias of `JMRD261`. `JMRD263` links 13 positions from 2003, two DECam positions from 2018 and four Subaru positions from 2024 (0.217″ RMS).
+- `JMRD226` includes four Subaru `j2c041a` positions from 2024 Dec 2–3 (30 positions, five oppositions, 0.327″ RMS). The two nights show a residual offset; all four positions are retained. `JMRD241` includes four CFHT positions from 2003 Feb 6, three 2018 and two 2022 DECam measurements (26 positions, five oppositions, 0.275″ RMS).
 - The [orbit viewer](viz/jupiter_jmrd_3d_orbits.html) shows the 25 fitted candidates alongside 115 known moons (140 total). Its 3D and 2D views use the same catalog. The animation depicts Keplerian motion, not the numerical integrator used for fitting.
 
 ## 3. Fitted JMRD orbits
@@ -77,7 +78,7 @@ jovian-moon-hunt/
 | Single-opposition | 3 | 0 | 0 | 0 | 3 |
 | **Total** | **19** | **3** | **2** | **1** | **25** |
 
-The fitted catalog excludes the 38 unresolved cases (`JMRD201`–`265` and `JMRD301`–`307`), the two aliases (`JMRD205` = `JMRD227`, `JMRD211` = `JMRD261`), the four known moons (`JMRD213`, `JMRD221`, `JMRD224`, `JMRD265`), and the three unbound objects (`JMRD219`, `JMRD220`, `JMRD225`). The [replication guide](REPLICATION.md) describes the fit and constraints.
+The fitted catalog excludes the 38 unresolved cases (`JMRD201`–`265` and `JMRD301`–`307`), the two aliases (`JMRD205` = `JMRD227`, `JMRD211` = `JMRD261`), four designations of three known moons (`JMRD213` = S/2011 J 4; `JMRD221` = `JMRD224` = S/2021 J 7; `JMRD265` = S/2021 J 8), and the three unbound objects (`JMRD219`, `JMRD220`, `JMRD225`). The [replication guide](REPLICATION.md) describes the fit and constraints.
 
 ### Long-arc candidates (22)
 
@@ -98,7 +99,8 @@ Jupiter-system barycentric osculating elements in the J2000 ecliptic at **2025-0
 | `JMRD253` | 4 | 8363.3 | 23 | 0.274″ | 0.194″ | 24.324 | 0.1967 | 165.08 | 775.0 | 18.09 | Carme | 2002-01–2024-12 |
 | `JMRD210` | 7 | 8363.3 | 28 | 0.226″ | 0.160″ | 17.900 | 0.3450 | 49.45 | 489.3 | 17.00 | Carpo | 2002-01–2024-12 |
 | `JMRD227` | 7 | 8362.4 | 32 | 0.211″ | 0.150″ | 23.071 | 0.2061 | 165.84 | 715.9 | 17.26 | Carme | 2002-01–2024-12 |
-| `JMRD241` | 5 | 7972.2 | 22 | 0.251″ | 0.178″ | 24.110 | 0.3171 | 163.67 | 764.8 | 18.16 | Carme | 2003-02–2024-12 |
+| `JMRD226` | 5 | 7972.2 | 30 | 0.327″ | 0.231″ | 24.574 | 0.2744 | 166.96 | 787.0 | 17.05 | Carme | 2003-02–2024-12 |
+| `JMRD241` | 5 | 7972.2 | 26 | 0.275″ | 0.195″ | 24.110 | 0.3171 | 163.67 | 764.8 | 18.14 | Carme | 2003-02–2024-12 |
 | `JMRD250` | 4 | 7972.2 | 24 | 0.229″ | 0.162″ | 23.041 | 0.2258 | 166.41 | 714.5 | 17.85 | Carme | 2003-02–2024-12 |
 | `JMRD256` | 4 | 7972.1 | 21 | 0.153″ | 0.108″ | 20.861 | 0.3334 | 145.17 | 615.6 | 17.82 | Ananke | 2003-02–2024-12 |
 | `JMRD263` | 3 | 7972.1 | 19 | 0.217″ | 0.154″ | 21.059 | 0.1964 | 147.79 | 624.3 | 18.34 | Ananke | 2003-02–2024-12 |
@@ -106,7 +108,6 @@ Jupiter-system barycentric osculating elements in the J2000 ecliptic at **2025-0
 | `JMRD261` | 4 | 7537.0 | 21 | 0.231″ | 0.163″ | 23.803 | 0.3089 | 164.18 | 750.2 | 17.22 | Carme | 2002-01–2022-08 |
 | `JMRD252` | 4 | 6788.0 | 27 | 0.262″ | 0.185″ | 23.970 | 0.1613 | 164.50 | 758.1 | 17.16 | Carme | 2003-02–2021-09 |
 | `JMRD236` | 5 | 5965.9 | 33 | 0.323″ | 0.228″ | 22.706 | 0.2232 | 162.50 | 699.0 | 17.06 | Carme | 2002-01–2018-05 |
-| `JMRD226` | 4 | 5133.2 | 26 | 0.195″ | 0.138″ | 24.574 | 0.2744 | 166.97 | 787.0 | 16.97 | Carme | 2003-02–2017-02 |
 
 ### Single-opposition candidates (3)
 
