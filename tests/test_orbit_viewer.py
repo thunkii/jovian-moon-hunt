@@ -44,8 +44,7 @@ class OrbitViewerTest(unittest.TestCase):
                                                   P=ref["P_mean_days"]))
 
     def test_marker_diameters(self):
-        single_h = self.atlas["single_opp_H_V"]
-        self.assertEqual(set(single_h), {"S/2010 J 5", "S/2010 J 6"})
+        single_h = {"S/2010 J 5": 17.86, "S/2010 J 6": 16.65}
         for m in self.payload["known"] + self.payload["jmrd"]:
             self.assertGreater(m["diameter"], 0, m["n"])
             if "r" in m:
@@ -56,6 +55,30 @@ class OrbitViewerTest(unittest.TestCase):
             else:
                 expected = self.atlas["means"][m["n"]]["diameter_km"]
             self.assertEqual(m["diameter"], expected, m["n"])
+
+    def test_known_metadata_does_not_imply_a_refit(self):
+        metadata = self.atlas["known_metadata"]
+        self.assertEqual(set(metadata), {m["name"] for m in self.known} - self.atlas["known_refits"].keys())
+        self.assertEqual(len(metadata), 90)
+        self.assertEqual(sum(r["n_obs"] or 0 for r in metadata.values()), 22858)
+        self.assertEqual({n for n, r in metadata.items() if r["n_opp"] == 1}, {"S/2010 J 5", "S/2010 J 6"})
+        for m in self.payload["known"]:
+            if m["n"] not in metadata:
+                continue
+            ref = metadata[m["n"]]
+            self.assertNotIn("fit", m)
+            self.assertIsNone(m["rms"])
+            self.assertEqual(m["ep"], "2025-01-01")
+            self.assertIsNotNone(m["H"])
+            self.assertEqual(m["H"], ref["H_V"])
+            if m["g"] in ("Galilean", "Inner"):
+                for field in ("arc", "nobs", "opp", "span"):
+                    self.assertIsNone(m[field])
+            else:
+                self.assertGreater(m["nobs"], 0)
+                self.assertEqual((m["nobs"], m["opp"], m["arc"]),
+                                 (ref["n_obs"], ref["n_opp"], ref["arc_days"]))
+                self.assertEqual(m["span"], f"{ref['date_start']} to {ref['date_end']}")
 
     def test_known_orbits_use_all_refits(self):
         fits = self.atlas["known_refits"]

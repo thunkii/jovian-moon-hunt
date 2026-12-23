@@ -298,7 +298,7 @@
         <!-- Orbital Elements Grid -->
         <div id="inspGrid" class="mt-3 grid grid-cols-3 gap-2"></div>
 
-        <!-- JMRD Fit Metadata -->
+        <!-- Observation coverage and fit metadata -->
         <div id="inspJmrdMeta" class="hidden mt-3 pt-2.5 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1"></div>
       </div>
 
@@ -975,7 +975,11 @@
     if (hit) {
       tipTitle.innerHTML = symbol(moonColor(hit), hit.j, hit.my) + " ";
       tipTitle.append(hit.n + " · " + orbitLabel(hit));
-      tipSub.textContent = hit.g + " group" + (hit.j || hit.fit ? ` \u00b7 ${hit.arc}d arc \u00b7 ${hit.rms}" RMS` : ` \u00b7 P = ${hit.P.toFixed(2)} d`);
+      const details = [hit.g + " group"];
+      if (hit.arc != null) details.push(`${hit.arc}d arc`);
+      if (hit.rms != null) details.push(`${hit.rms}" RMS`);
+      else details.push(`P = ${hit.P.toFixed(2)} d`);
+      tipSub.textContent = details.join(" · ");
       tipDiameter.textContent = diameterLabel(hit);
       tipElem.textContent = `a=${hit.a.toFixed(2)} Mkm  e=${hit.e.toFixed(3)}  i=${hit.i.toFixed(1)}\u00b0`;
       hoverTip.classList.remove("hidden");
@@ -1084,19 +1088,27 @@
       </div>
     `).join("");
 
-    if (m.j || m.fit) {
-      mt.classList.remove("hidden");
-      const arcStr = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
-      mt.innerHTML = `
-        <div class="flex justify-between"><span>Fit epoch / oppositions</span><span class="font-mono text-[var(--foreground)]">${m.ep} / ${m.opp ?? "—"}</span></div>
-        <div class="flex justify-between"><span>Observational arc</span><span class="font-mono text-[var(--foreground)]">${arcStr}</span></div>
-        <div class="flex justify-between"><span>Date span</span><span class="font-mono text-[var(--foreground)]">${m.span}</span></div>
-        <div class="flex justify-between"><span>Obs / 2D RMS</span><span class="font-mono text-[var(--foreground)]">${m.nobs} obs &middot; ${m.rms.toFixed(3)}"</span></div>
-        <div class="flex justify-between"><span>Est. abs. mag H<sub>V</sub></span><span class="font-mono text-[var(--foreground)]">${m.H != null ? m.H.toFixed(2) : "&mdash;"}</span></div>
-      `;
+    mt.classList.toggle("hidden", !m.ep);
+    if (!m.ep) return;
+
+    const rows = [];
+    if (m.nobs != null) {
+      const epoch = m.j || m.fit ? "Fit epoch" : "Orbit epoch";
+      const arc = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
+      const rms = m.rms != null ? `${m.rms.toFixed(3)}″` : "no local fit";
+      rows.push(
+        [`${epoch} / oppositions`, `${m.ep} / ${m.opp ?? "—"}`],
+        ["Observational arc", arc],
+        ["Date span", m.span],
+        ["Obs / 2D RMS", `${m.nobs} obs · ${rms}`],
+      );
     } else {
-      mt.classList.add("hidden");
+      rows.push(["Orbit epoch", m.ep], ["Local astrometry", "Not available"]);
     }
+    rows.push(["Est. abs. mag H<sub>V</sub>", m.H != null ? m.H.toFixed(2) : "—"]);
+    mt.innerHTML = rows.map(([label, value]) => `
+      <div class="flex flex-wrap justify-between gap-x-2"><span>${label}</span><span class="font-mono text-[var(--foreground)]">${value}</span></div>
+    `).join("");
   }
 
   function symbolClass(candidate, longArc) {

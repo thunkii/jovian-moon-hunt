@@ -29,10 +29,12 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
             "a": orbit["a_mkm"], "e": orbit["e"], "i": orbit["i_deg"],
             "om": orbit["om_deg"], "w": orbit["w_deg"], "M": orbit["M_deg"], "P": orbit["P_days"],
         }
-        if candidate or fit:
-            row.update(arc=orbit["arc_days"], nobs=orbit["n_obs"], opp=orbit.get("n_opp"),
-                       rms=orbit["rms_2d_arcsec"], H=orbit.get("H_V"),
-                       span=f"{orbit['date_start']} to {orbit['date_end']}",
+        # Observation coverage does not imply that we fitted the displayed orbit.
+        meta = orbit if candidate or fit else atlas.get("known_metadata", {}).get(name)
+        if meta:
+            span = f"{meta['date_start']} to {meta['date_end']}" if meta["date_start"] else None
+            row.update(arc=meta["arc_days"], nobs=meta["n_obs"], opp=meta.get("n_opp"),
+                       rms=meta.get("rms_2d_arcsec"), H=meta.get("H_V"), span=span,
                        ep=orbit.get("epoch_fit", "2025-01-01"))
         if fit:
             row["fit"] = fit["kind"]
@@ -53,7 +55,8 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
             row["diameter"] = round(2 * x["radius_km"], 1)
         else:
             # Single oppositions have photometry but no integrated mean elements.
-            hv = row.get("H") if candidate else atlas["single_opp_H_V"].get(name)
+            # Older supplements stored just the two known single-opposition magnitudes.
+            hv = row.get("H", atlas.get("single_opp_H_V", {}).get(name))
             if hv is not None:
                 row["diameter"] = round(1329 / 0.04**0.5 * 10**(-hv / 5), 2)
         return row
