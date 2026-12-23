@@ -51,11 +51,11 @@ python pipelines/05_fit_orbits.py
 
 This replaces `data/orbits/jmrd_orbits.json` and `data/orbits/jmrd_orbits.csv`. The default catalog merges three archived MPC80 inputs under `data/astrometry/`:
 
-- `jmrd_all_combined.txt` — numerically ordered combined catalog incorporating the `JMRD252` extension and the 11 linkages below (71 designations, 719 unique lines), also used for the Subaru cross-match.
+- `jmrd_all_combined.txt` — numerically ordered combined catalog incorporating the `JMRD252` extension and the 11 linkages below (71 designations, 742 unique lines), also used for the Subaru cross-match.
 - `jmrd_252_extended.txt` — standalone copy of the 27-observation `JMRD252` extension (kept for provenance; deduplicated on load).
 - `additional_moon_links.txt` — standalone copy of the 11 linkages, including the revised five-opposition JMRD241 and three-opposition JMRD263 (kept for provenance; deduplicated on load). No files under `work/` are required.
 
-The batch uses the long-arc and single-opposition rows of `data/orbits/jmrd_dispositions.csv`: **22 long-arc + 3 single-opposition, 547 unique measurements**. `JMRD205`'s observations already occur under `JMRD227` (`--target JMRD205` resolves to `JMRD227`), and `JMRD211` is aliased to `JMRD261` (`--target JMRD211` resolves to `JMRD261`). `JMRD213`, `JMRD221`, `JMRD224`, and `JMRD265` are known moons, and `JMRD219`, `JMRD220`, and `JMRD225` are unbound. None of those nor the unresolved designations receive separate catalog entries.
+The batch uses the long-arc and single-opposition rows of `data/orbits/jmrd_dispositions.csv`: **22 long-arc + 3 single-opposition, 570 unique measurements**. `JMRD205`'s observations already occur under `JMRD227` (`--target JMRD205` resolves to `JMRD227`), and `JMRD211` is aliased to `JMRD261` (`--target JMRD211` resolves to `JMRD261`). `JMRD213`, `JMRD221`, `JMRD224`, and `JMRD265` are known moons, and `JMRD219`, `JMRD220`, and `JMRD225` are unbound. None of those nor the unresolved designations receive separate catalog entries.
 
 Single-opposition fits retain 2003 elements (`epoch_fit`). Only `M_deg` is advanced by the Keplerian mean motion to `epoch_common` for illustration; the JSON `fit_elements` preserves the original anomaly. For JMRD237 and JMRD239 we fix `e = 0.26`, the median eccentricity of the 42 bundled known Carme members rounded to two decimals. We fit the other five parameters at the arc midpoint, without fixing semimajor axis or inclination. From converged solutions within 0.02″ RMS of the best we display the more compact orbit. Wider solutions (~32 Mkm) are comparably consistent with these seven-day arcs. Both exports flag `fixed_e`; these are **not** predictions for recovery.
 
