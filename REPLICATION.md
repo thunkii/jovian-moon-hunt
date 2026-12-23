@@ -30,7 +30,7 @@ Optional environment variables (defaulting to the repository root and `./work`):
 
 ### N-body orbit fitting
 
-The multi-opposition fitter searches distance and radial velocity on promising pairs, then refits **every** position at equal weight. It uses the Jupiter system barycenter, planetary tides, Jupiter J2 and an averaged Galilean quadrupole. Final elements are ecliptic J2000, epoch 2025-01-01 TDB. `rms_2d_arcsec` is the RMS sky separation, `max_res_arcsec` the worst observation. A multi-opposition fit must be bound, with RMS ≤1″ and peak ≤3″. Oppositions are separated by a gap of more than 120 days. Failure does not rule out all possible orbits.
+The multi-opposition fitter searches distance and radial velocity on promising pairs, then refits **every** position at equal weight. It uses the Jupiter system barycenter, planetary tides, Jupiter J2, and an averaged Galilean quadrupole during coarse range search (`step > 0.5 d`), switching to explicit analytical circular equatorial Galilean satellites in final refinement (`step <= 0.5 d`) and `DOP853` propagation. Final elements are ecliptic J2000, epoch 2025-01-01 TDB. `rms_2d_arcsec` is the RMS sky separation, `max_res_arcsec` the worst observation. A multi-opposition fit must be bound, with RMS ≤1″ and peak ≤3″. Oppositions are separated by a gap of more than 120 days. Failure does not rule out all possible orbits.
 
 The repository bundles `data/ephemeris/vec0126_ssb.npz` (JPL Horizons 2001–2026 SSB state vectors), `data/orbits/mpc_obscodes.json`, and `data/orbits/known_moons_elements.json`, so you can verify the N-body orbit fitter and rebuild the 3D visualization completely offline.
 
@@ -43,7 +43,7 @@ python pipelines/05_fit_orbits.py --target JMRD223
 python pipelines/05_fit_orbits.py --target JMRD252
 ```
 
-#### Rebuild the 23-candidate orbit tables
+#### Rebuild the 25-candidate orbit tables
 
 ```bash
 python pipelines/05_fit_orbits.py
@@ -51,11 +51,11 @@ python pipelines/05_fit_orbits.py
 
 This replaces `data/orbits/jmrd_orbits.json` and `data/orbits/jmrd_orbits.csv`. The default catalog merges three archived MPC80 inputs under `data/astrometry/`:
 
-- `jmrd_all_combined.txt` — original catalog, also used unchanged for the Subaru cross-match.
-- `jmrd_252_extended.txt` — extends JMRD252 from 13 to 27 observations.
-- `additional_moon_links.txt` — 11 linkages, including the revised five-opposition JMRD241 and three-opposition JMRD263. No files under `work/` are required.
+- `jmrd_all_combined.txt` — numerically ordered combined catalog incorporating the `JMRD252` extension and the 11 linkages below (71 designations, 719 unique lines), also used for the Subaru cross-match.
+- `jmrd_252_extended.txt` — standalone copy of the 27-observation `JMRD252` extension (kept for provenance; deduplicated on load).
+- `additional_moon_links.txt` — standalone copy of the 11 linkages, including the revised five-opposition JMRD241 and three-opposition JMRD263 (kept for provenance; deduplicated on load). No files under `work/` are required.
 
-The batch uses the long-arc and single-opposition rows of `data/orbits/jmrd_dispositions.csv`: **19 long-arc + 4 single-opposition, 474 unique measurements**. JMRD205's observations already occur under JMRD227; `--target JMRD205` resolves to JMRD227. JMRD213 is a known moon. Neither it nor the unresolved designations receive separate catalog entries.
+The batch uses the long-arc and single-opposition rows of `data/orbits/jmrd_dispositions.csv`: **22 long-arc + 3 single-opposition, 547 unique measurements**. `JMRD205`'s observations already occur under `JMRD227` (`--target JMRD205` resolves to `JMRD227`), and `JMRD211` is aliased to `JMRD261` (`--target JMRD211` resolves to `JMRD261`). `JMRD213`, `JMRD221`, `JMRD224`, and `JMRD265` are known moons, and `JMRD219`, `JMRD220`, and `JMRD225` are unbound. None of those nor the unresolved designations receive separate catalog entries.
 
 Single-opposition fits retain 2003 elements (`epoch_fit`). Only `M_deg` is advanced by the Keplerian mean motion to `epoch_common` for illustration; the JSON `fit_elements` preserves the original anomaly. For JMRD237 and JMRD239 we fix `e = 0.26`, the median eccentricity of the 42 bundled known Carme members rounded to two decimals. We fit the other five parameters at the arc midpoint, without fixing semimajor axis or inclination. From converged solutions within 0.02″ RMS of the best we display the more compact orbit. Wider solutions (~32 Mkm) are comparably consistent with these seven-day arcs. Both exports flag `fixed_e`; these are **not** predictions for recovery.
 
@@ -82,7 +82,7 @@ python pipelines/01_fetch_ephemerides.py --force
 ```
 This queries:
 1. **JPL Horizons (`VECTORS`, `500@0`, ICRF)** for Sun (`10`), Earth (`399`, 2-day step), Jupiter center and system barycenter (`599`, `5`), Mercury, Venus and Mars barycenters (`1`, `2`, `4`; all five-day steps), Saturn (`699`, 10-day step), Uranus (`799`, 20-day step), and Neptune (`899`, 20-day step) from `2001-11-01` to `2026-03-01`.
-2. **Minor Planet Center (`ObsCodes.html`)** for topocentric geocentric parallax constants (`269`, `304`, `568`, `807`, `T09`, `T14`, `W84`).
+2. **Minor Planet Center (`ObsCodes.html`)** for topocentric geocentric parallax constants (`269`, `304`, `568`, `807`, `T09`, `T14`, `T15`, `W84`).
 3. **JPL Horizons (`ELEMENTS`, `500@599`, Ecliptic)** at epoch `2025-01-01` for all **115 bound known moons of Jupiter** (`501–505`, `514–516`, and irregulars through `S/2021 J 8`). Rate-limited HTTP 503 responses are automatically retried sequentially.
 
 
@@ -144,7 +144,7 @@ python pipelines/03_subaru_blind_search.py \
   --crossmatch data/astrometry/jmrd_all_combined.txt
 ```
 
-Expect **12 of 18** matches against 62 JMRD objects (closest same-visit separations `0.01″–0.23″`). Of the six unmatched tracks, `S02B001`, `S03B003` and `S03B009` have associations with known Jovian moons. Human review identified `S03B006` and `S03B013` as imaging artifacts and `S03B015` as a likely asteroid. All remain in the blind catalog so the automated results can be audited. These 18 blind tracks are a **separate sample** from the 23 JMRD orbits in the viewer.
+Expect **12 of 18** matches against 71 JMRD objects (closest same-visit separations `0.01″–0.23″`). Of the six unmatched tracks, `S02B001`, `S03B003` and `S03B009` have associations with known Jovian moons. Human review identified `S03B006` and `S03B013` as imaging artifacts and `S03B015` as a likely asteroid. All remain in the blind catalog so the automated results can be audited. These 18 blind tracks are a **separate sample** from the 25 JMRD orbits in the viewer.
 
 For comparison, a run on the 161 survey catalogs with refreshed Horizons and SkyBoT data produced **223 unreviewed leads**, before selecting the 18 named tracks. Horizons classified 36 tracks of 31 distinct moons, and SkyBoT vetoed 6 more tracks. The unreviewed list matched 13 JMRD objects, including a pair on `SUPA0008207` and `SUPA0008215` near `JMRD218` that did not pass the original two-stamp check. These counts can change as external ephemerides are updated. The comparison checks all shared visits (within 2 seconds, 5″ maximum residual); only when there are none does it try short linear predictions (within 1.5 days, 10″). A positional match is not an orbit confirmation.
 

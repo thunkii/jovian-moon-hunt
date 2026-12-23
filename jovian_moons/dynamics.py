@@ -45,6 +45,8 @@ def classify_group(a_mkm, e, i_deg, name=""):
     if i_deg < 90.0:
         if 10.5 <= a_mkm <= 13.5 and 22.0 <= i_deg <= 34.0:
             return "Himalia"
+        if 14.5 <= a_mkm <= 19.0 and i_deg >= 42.0:
+            return "Carpo"
         return "Other Prograde"
     if i_deg >= 160.0 and 21.5 <= a_mkm <= 25.8 and e < 0.42:
         return "Carme"

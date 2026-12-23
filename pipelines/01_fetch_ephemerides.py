@@ -18,7 +18,7 @@ from jovian_moons.ephemeris import (
     fetch_planetary_npz,
 )
 
-DEFAULT_OBSCODES = ("269", "304", "568", "807", "T09", "T14", "W84")
+DEFAULT_OBSCODES = ("269", "304", "568", "807", "T09", "T14", "T15", "W84")
 
 
 def main():

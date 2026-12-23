@@ -35,6 +35,12 @@
     "rcos": 0.941717,
     "rsin": 0.33724
   },
+  "T15": {
+    "lon_deg": 204.53093,
+    "name": "Gemini North Observatory, Maunakea",
+    "rcos": 0.941728,
+    "rsin": 0.337214
+  },
   "W84": {
     "lon_deg": 289.19358,
     "name": "Cerro Tololo-DECam",

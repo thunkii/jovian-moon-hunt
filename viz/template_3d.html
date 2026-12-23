@@ -269,6 +269,7 @@
     { key: "Ananke",        label: "Ananke",          kind: "known", shape: "dot" },
     { key: "Pasiphae",      label: "Pasiphae",        kind: "known", shape: "dot" },
     { key: "Himalia",       label: "Himalia",         kind: "known", shape: "dot" },
+    { key: "Carpo",         label: "Carpo",           kind: "known", shape: "dot" },
     { key: "Other Prograde",label: "Other Prograde",  kind: "known", shape: "dot" },
     { key: "Galilean",      label: "Galilean",        kind: "known", shape: "dot" },
     { key: "Inner",         label: "Inner",           kind: "known", shape: "dot" }
@@ -282,7 +283,7 @@
 
   function layerKeyFor(m) {
     if (m.j) return m.my ? "jmrd_my" : "jmrd_2003";
-    return m.g;
+    return LAYERS.some(l => l.key === m.g) ? m.g : "Other Prograde";
   }
 
   if (!document.documentElement.classList.contains('light') && !document.documentElement.classList.contains('dark')) {
@@ -318,6 +319,7 @@
         Ananke: "#7c3aed",
         Pasiphae: "#475569",
         Himalia: "#2563eb",
+        Carpo: "#059669",
         "Other Prograde": "#0d9488",
         Galilean: "#b45309",
         Inner: "#64748b"
@@ -328,6 +330,7 @@
         Ananke: "#a78bfa",
         Pasiphae: "#94a3b8",
         Himalia: "#60a5fa",
+        Carpo: "#34d399",
         "Other Prograde": "#2dd4bf",
         Galilean: "#f59e0b",
         Inner: "#cbd5e1"

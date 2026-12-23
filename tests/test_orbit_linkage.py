@@ -41,7 +41,7 @@ class OrbitLinkageTest(unittest.TestCase):
             cli.main()
 
     def test_extended_252_and_duplicate_inputs(self):
-        self.assertEqual(len(cli.load_observations([BASE])["JMRD252"]), 13)
+        self.assertEqual(len(cli.load_observations([BASE])["JMRD252"]), 27)
         self.assertEqual(
             cli.load_observations([BASE, EXTENDED])["JMRD252"], parse_mpc80_file(EXTENDED)["JMRD252"]
         )
@@ -57,19 +57,25 @@ class OrbitLinkageTest(unittest.TestCase):
 
     def test_publication_catalog(self):
         info = cli.load_dispositions()
-        self.assertEqual(set(info), {f"JMRD{i}" for i in range(201, 266)})
+        self.assertEqual(set(info), {f"JMRD{i}" for i in range(201, 266)} | {f"JMRD{i}" for i in range(301, 308)})
         self.assertEqual(info["JMRD205"]["alias_of"], "JMRD227")
+        self.assertEqual(info["JMRD211"]["alias_of"], "JMRD261")
         self.assertEqual(info["JMRD213"]["status"], "known")
         obs = cli.load_observations(cli.DEFAULT_INPUTS)
         self.assertEqual(obs["JMRD205"], obs["JMRD227"][:3])
         self.assertEqual(len(parse_mpc80_file(ASTROMETRY_DIR / "additional_moon_links.txt")), 11)
         catalog = json.loads((ORBITS_DIR / "jmrd_orbits.json").read_text())
         rows = {r["name"]: r for r in catalog}
-        self.assertEqual(len(rows), 23)
+        self.assertEqual(len(rows), 25)
         self.assertEqual(set(rows), {k for k, v in info.items() if v["group"]})
-        self.assertEqual(sum(r["multi_year"] for r in catalog), 19)
-        self.assertEqual(sum(r["n_obs"] for r in catalog), 474)
-        self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 18, "Ananke": 3, "Himalia": 2})
+        self.assertEqual(sum(r["multi_year"] for r in catalog), 22)
+        self.assertEqual(sum(r["n_obs"] for r in catalog), 547)
+        self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 19, "Ananke": 3, "Himalia": 2, "Carpo": 1})
+        self.assertEqual(rows["JMRD204"]["n_opp"], 5)
+        self.assertEqual(rows["JMRD210"]["n_opp"], 7)
+        self.assertEqual(rows["JMRD210"]["group"], "Carpo")
+        self.assertEqual(rows["JMRD257"]["n_opp"], 4)
+        self.assertEqual(rows["JMRD257"]["group"], "Ananke")
         self.assertEqual(rows["JMRD241"]["n_opp"], 5)
         self.assertEqual(rows["JMRD263"]["n_opp"], 3)
         with (ORBITS_DIR / "jmrd_orbits.csv").open() as f:
@@ -109,6 +115,21 @@ class OrbitLinkageTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             Linker(self.dyn, split_oppositions(obs["JMRD263"])).fit_fixed_e(0.26)
 
+    def test_jmrd210_explicit_galileans_and_dop853(self):
+        obs = cli.load_observations(cli.DEFAULT_INPUTS)["JMRD210"]
+        fit = self.dyn.fit_multi_opp(obs)
+        self.assertIsNotNone(fit)
+        self.assertEqual(len(obs), 28)
+        self.assertEqual(len(split_oppositions(obs)), 7)
+        self.assertTrue(fit["elements"]["bound"])
+        self.assertLess(fit["rms_2d"], 0.30)
+        self.assertLess(fit["max_res"], 0.60)
+        from jovian_moons.dynamics import classify_group
+        el = fit["elements"]
+        self.assertEqual(classify_group(el["a_mkm"], el["e"], el["i_deg"], "JMRD210"), "Carpo")
+        check = self.dyn.eval_residuals(self.dyn.prep_obs(obs), fit["t0_jd"], fit["y_fit"], rtol=1e-12, atol=1e-14)
+        np.testing.assert_allclose(check, fit["res_arcsec"], atol=0.005)
+
     def test_three_short_oppositions_against_dop853(self):
         # No well-determined single-opposition seed: three one-day arcs with
         # an 18-year gap. Synthesize with the adaptive, not the grid, integrator.
@@ -131,6 +152,8 @@ class OrbitLinkageTest(unittest.TestCase):
         for site in ("269", "304", "807"):
             chile, _ = self.dyn.obs_ssb_pos(59462.0, site)
             self.assertGreater(np.linalg.norm(hawaii - chile), 5e-5)
+        gemini, _ = self.dyn.obs_ssb_pos(53474.48, "T15")
+        self.assertEqual(gemini.shape, (3,))
         with self.assertRaisesRegex(ValueError, "Unknown MPC observatory"):
             self.dyn.obs_ssb_pos(59462.0, "XXX")
         with self.assertRaisesRegex(ValueError, "outside"):
