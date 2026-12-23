@@ -31,7 +31,8 @@ jovian-moon-hunt/
 │   ├── survey/                 # Gaia calibration subsets and review decisions
 │   └── ephemeris/              # Horizons SSB state vectors and survey-specific Jupiter grids
 ├── viz/
-│   ├── template_3d.html        # Pure-JS 3D perspective + 2D (a,i)/(a,e) viewer template
+│   ├── template_3d.html        # Shared catalog, inspector, layers and 3D canvas
+│   ├── orbital_atlas.js        # Interactive 2D polar plot, inlined by stage 6
 │   └── jupiter_jmrd_3d_orbits.html # Ready-to-open standalone 3D orbital explorer (140 entries)
 ├── legacy_scripts/             # Verbatim archived scripts from the live survey runs for provenance
 ├── acknowledgements.md         # Archival survey & telescope acknowledgements (Subaru, CFHT, DECam)
@@ -66,7 +67,7 @@ jovian-moon-hunt/
 - Fitted 553 positions of 22 long-arc candidates over 16.3–24.0 years, plus 25 positions of three single-opposition candidates (578 total). The N-body fit uses Jupiter's system barycenter, solar and planetary tides, Jupiter's J2, and explicit analytical circular equatorial Galilean satellites in final refinement and `DOP853` propagation (orbit-averaged quadrupole only during coarse range search), with topocentric geometry for `269`, `304`, `568`, `807`, `T09`, `T14`, `T15` and `W84`.
 - `JMRD204` is now a 5-opposition Carme-group recovery (23 positions, 2002–2026, 0.343″ RMS); `JMRD210` is a 7-opposition Carpo-group recovery (28 positions, 2002–2024, 0.226″ RMS, enabled by explicit Galilean perturbations); `JMRD257` is a 4-opposition Ananke-group recovery (31 positions, 2003–2026, 0.230″ RMS); and `JMRD211` is recorded as an alias of `JMRD261`. `JMRD263` links 13 positions from 2003, two DECam positions from 2018 and four Subaru positions from 2024 (0.217″ RMS).
 - `JMRD226` includes four Subaru `j2c041a` positions from 2024 Dec 2–3 (30 positions, five oppositions, 0.327″ RMS). The two nights show a residual offset; all four positions are retained. `JMRD241` includes four CFHT positions from 2003 Feb 6, three 2018 and two 2022 DECam measurements (26 positions, five oppositions, 0.275″ RMS).
-- The [orbit viewer](viz/jupiter_jmrd_3d_orbits.html) shows the 25 fitted candidates alongside 115 known moons (140 total). Its 3D and 2D views use the same catalog. The animation depicts Keplerian motion, not the numerical integrator used for fitting.
+- The [orbit viewer](viz/jupiter_jmrd_3d_orbits.html) shows the 25 fitted candidates alongside 115 known moons (140 total). The 3D animation and 2025 polar atlas share the same elements, colors and selection. For known moons, 23 extended-arc solutions and two cleaned refits take precedence over Horizons. Animation is Keplerian, not a recovery ephemeris. The atlas also shows 1,000-year mean elements for 135 objects, excluding five single-opposition solutions. See [replication notes](REPLICATION.md) for the data sources.
 
 ## 3. Fitted JMRD orbits
 

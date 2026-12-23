@@ -1,7 +1,7 @@
 # 25 Irregular Jupiter Moon Candidates
 
 
-[Orbit Visualization](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html)
+[3D orbits](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html) · [Polar orbital atlas](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html#atlas)
 
 [Sam's writeup](https://groups.io/g/mpml/topic/122798337)
 

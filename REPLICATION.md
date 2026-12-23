@@ -32,7 +32,7 @@ Optional environment variables (defaulting to the repository root and `./work`):
 
 The multi-opposition fitter searches distance and radial velocity on promising pairs, then refits **every** position at equal weight. It uses the Jupiter system barycenter, planetary tides, Jupiter J2, and an averaged Galilean quadrupole during coarse range search (`step > 0.5 d`), switching to explicit analytical circular equatorial Galilean satellites in final refinement (`step <= 0.5 d`) and `DOP853` propagation. Final elements are ecliptic J2000, epoch 2025-01-01 TDB. `rms_2d_arcsec` is the RMS sky separation, `max_res_arcsec` the worst observation. A multi-opposition fit must be bound, with RMS ≤1″ and peak ≤3″. Oppositions are separated by a gap of more than 120 days. Failure does not rule out all possible orbits.
 
-The repository bundles `data/ephemeris/vec0126_ssb.npz` (JPL Horizons 2001–2026 SSB state vectors), `data/orbits/mpc_obscodes.json`, and `data/orbits/known_moons_elements.json`, so you can verify the N-body orbit fitter and rebuild the 3D visualization completely offline.
+The repository bundles `data/ephemeris/vec0126_ssb.npz` (JPL Horizons 2001–2026 SSB state vectors), `data/orbits/mpc_obscodes.json`, `data/orbits/known_moons_elements.json`, and `data/orbits/viewer_atlas.json`, so you can verify the N-body orbit fitter and rebuild the 3D visualization completely offline.
 
 #### Fit a single moon
 ```bash
@@ -67,12 +67,18 @@ python pipelines/05_fit_orbits.py --input data/astrometry/additional_moon_links.
 
 Explicit inputs replace the default list and bypass the disposition and eccentricity settings. Repeat `--input` to combine files. Duplicate measurements count once and conflicting positions generate an error. Custom inputs default to a 14-day minimum. `--min-arc` filters a batch; `--target` bypasses the minimum and prints results unless output paths are provided. Custom batches write to `work/fit_orbits.json` and `work/fit_orbits.csv` unless you specify `--out-json` or `--out-csv`.
 
-### Rebuild & open the interactive 3D orbital explorer (< 1 second)
+### Rebuild & open the 3D explorer and polar atlas (< 1 second)
 ```bash
 python pipelines/06_build_3d_viewer.py
 open viz/jupiter_jmrd_3d_orbits.html   # macOS (or open in any modern browser)
 ```
-The output HTML (`viz/jupiter_jmrd_3d_orbits.html`) embeds all orbit data and renders with HTML5 `<canvas>` (no WebGL or Three.js; styling loads from the Tailwind Play CDN) and can be published directly via **GitHub Pages**.
+The output HTML embeds the data and `viz/orbital_atlas.js`. The 3D panel uses Canvas; the atlas uses SVG. Styling loads from the Tailwind Play CDN. Publish the HTML directly via **GitHub Pages**; append `#atlas` to open the 2D panel. Select a moon in either view, switch tabs to compare, or use **Fit family** to zoom in. Both panels use family colors, with Other Prograde in orange, Carpo in green, and the Galilean and inner moons in gray. Known moons are circles; long-arc and single-opposition JMRDs are filled and hollow diamonds, respectively.
+
+- **Epoch view and 3D:** the roster comes only from `jmrd_orbits.json` (25) and `known_moons_elements.json` (115). The viewer-only supplement `data/orbits/viewer_atlas.json` supplies complete 2025-01-01 TDB ecliptic elements and fit statistics for 23 known moons with extended arcs (222 additional observations) and two cleaned refits (Hegemone and S/2017 J 6). These are local N-body fits, not official updates to Horizons or MPC identifications. Stage 6 uses the other 90 Horizons solutions unchanged. The animation advances mean anomaly at a fixed Keplerian rate; the three single-opposition JMRD shapes are from 2003.
+- **Mean views:** the supplement also contains 2025–3025 numerical means for 22 long-arc JMRDs and 113 known moons. Inclination is relative to the J2000 ecliptic or Jupiter’s orbital plane. No means are assigned to the three short JMRD arcs or S/2010 J 5 and J 6. The plotted radius is `a`, the angle is `i`, and the spans are `a(1 ± e)` using the selected elements, not integration extrema. The overview counts retrograde and prograde moons for the active layers and element set. The q–a–Q key below the plot is also included in SVG exports.
+- **Diameters:** only the atlas scales irregular-moon marker area with diameter, with a cap that relaxes as you zoom in. Markers are translucent, except for hollow single-opposition diamonds. The 3D view uses fixed sizes by marker type. Diamonds use the same outer area as circles of equal diameter, regardless of fill. Inner and Galilean moons use a separate compressed scale. Tooltips show twice the catalogued radius when available; `≈` marks estimates from `D = (1329 / √0.04) × 10^(−H_V / 5)` km. For objects without integrated means, stage 6 uses the three JMRD fits’ `H_V` and the supplement’s `single_opp_H_V` (median H–G estimates from the catalogued observations of S/2010 J 5 and S/2010 J 6).
+
+The supplement is a snapshot of derived quantities, not an astrometry archive. Rebuilding the HTML does not refit known moons or rerun the integrations. If replacing the input solutions, supply a corresponding supplement with `--atlas`; fetching Horizons alone does not refresh those fits or means.
 
 
 ### Obtain ephemerides of known moons

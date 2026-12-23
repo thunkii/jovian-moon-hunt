@@ -1,0 +1,76 @@
+"""Public, offline checks for stage 6 and the checked-in explorer."""
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from jovian_moons.config import ORBITS_DIR, REPO_ROOT, VIZ_DIR
+
+
+class OrbitViewerTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.known = json.loads((ORBITS_DIR / "known_moons_elements.json").read_text())
+        cls.jmrd = json.loads((ORBITS_DIR / "jmrd_orbits.json").read_text())
+        cls.atlas = json.loads((ORBITS_DIR / "viewer_atlas.json").read_text())
+        cls.html = (VIZ_DIR / "jupiter_jmrd_3d_orbits.html").read_text(encoding="utf-8")
+        cls.payload = json.loads(cls.html.split("const RAW = ")[1].split(";\n", 1)[0])
+
+    def test_rebuild(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / "orbits.html"
+            subprocess.run([sys.executable, str(REPO_ROOT / "pipelines/06_build_3d_viewer.py"),
+                            "--output", str(out)], cwd=tmp, check=True, capture_output=True)
+            self.assertEqual(out.read_text(encoding="utf-8"), self.html)
+        self.assertIn((VIZ_DIR / "orbital_atlas.js").read_text(encoding="utf-8"), self.html)
+        self.assertNotRegex(self.html, r"__[A-Z_]+__")
+
+    def test_public_roster_and_mean_coverage(self):
+        names = {r["name"] for r in self.known + self.jmrd}
+        self.assertEqual(len(names), 140)
+        singles = {r["name"] for r in self.jmrd if not r["multi_year"]} | {"S/2010 J 5", "S/2010 J 6"}
+        self.assertEqual(self.atlas["means"].keys(), names - singles)
+        for key, rows in (("known", self.known), ("jmrd", self.jmrd)):
+            for m, row in zip(self.payload[key], rows, strict=True):
+                self.assertEqual((m["n"], m["g"]), (row["name"], row["group"]))
+                if m["n"] in singles:
+                    self.assertNotIn("mean", m)
+                    continue
+                ref = self.atlas["means"][m["n"]]
+                self.assertEqual(m["mean"], dict(a=ref["a_mean_mkm"], e=ref["e_mean"],
+                                                  i=ref["i_ecl_mean_deg"], jorb=ref["i_jorb_mean_deg"],
+                                                  P=ref["P_mean_days"]))
+
+    def test_marker_diameters(self):
+        single_h = self.atlas["single_opp_H_V"]
+        self.assertEqual(set(single_h), {"S/2010 J 5", "S/2010 J 6"})
+        for m in self.payload["known"] + self.payload["jmrd"]:
+            self.assertGreater(m["diameter"], 0, m["n"])
+            if "r" in m:
+                expected = round(2 * m["r"], 1)
+            elif m["j"] or m["n"] in single_h:
+                hv = m["H"] if m["j"] else single_h[m["n"]]
+                expected = round(6645 * 10 ** (-0.2 * hv), 2)
+            else:
+                expected = self.atlas["means"][m["n"]]["diameter_km"]
+            self.assertEqual(m["diameter"], expected, m["n"])
+
+    def test_known_orbits_use_all_refits(self):
+        fits = self.atlas["known_refits"]
+        self.assertLessEqual(fits.keys(), {r["name"] for r in self.known})
+        self.assertEqual({n for n, f in fits.items() if f["kind"] == "cleaned"}, {"Hegemone", "S/2017 J 6"})
+        extended = [f for f in fits.values() if f["kind"] == "extended"]
+        self.assertEqual((len(extended), sum(f["n_obs"] for f in extended)), (23, 819))
+        self.assertEqual((fits["Dia"]["n_obs"], fits["Dia"]["n_opp"]), (44, 6))
+        for m, base in zip(self.payload["known"], self.known, strict=True):
+            source = fits.get(m["n"], base)
+            self.assertEqual(m.get("fit"), source.get("kind"))
+            for attr, field in (("a", "a_mkm"), ("e", "e"), ("i", "i_deg"), ("om", "om_deg"),
+                                ("w", "w_deg"), ("M", "M_deg"), ("P", "P_days")):
+                self.assertEqual(m[attr], source[field], (m["n"], field))
+            if m["n"] in fits:
+                self.assertNotEqual(m["M"], base["M_deg"])
+                self.assertEqual((m["nobs"], m["opp"], m["rms"]),
+                                 (source["n_obs"], source["n_opp"], source["rms_2d_arcsec"]))

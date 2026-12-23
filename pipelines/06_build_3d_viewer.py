@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 6: Build the self-contained interactive HTML5 3D orbital visualization
-combining fitted JMRD moons and known Jovian moons."""
+"""Stage 6: Build the Jupiter 3D explorer and polar orbital atlas."""
 import argparse
 import json
 import sys
@@ -10,60 +9,77 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from jovian_moons.config import ORBITS_DIR, VIZ_DIR
 
 
-def build_compact_payload(jmrd_path, known_path):
+def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer_atlas.json"):
     jm = json.loads(Path(jmrd_path).read_text())
     km = json.loads(Path(known_path).read_text())
+    atlas = json.loads(Path(atlas_path).read_text())
+    if atlas["epoch_jdtdb"] != 2460676.5 or atlas["span_years"] != 1000:
+        raise ValueError("Expected 2025-01-01 TDB elements and 1000-year means")
 
-    jm_compact = []
-    for x in jm:
+    def compact(x, candidate):
+        name = x["name"]
+        fit = None if candidate else atlas["known_refits"].get(name)
+        if not candidate and x["epoch_jdtdb"] != atlas["epoch_jdtdb"]:
+            raise ValueError(f"Inconsistent element epoch for {name}")
+        # Use the entire fitted ellipse, including phase and period. Keep the
+        # Horizons catalog untouched for other pipelines and family assignments.
+        orbit = fit or x
         row = {
-            "n": x["name"], "g": x["group"], "j": 1, "my": 1 if x.get("multi_year") else 0,
-            "a": round(x["a_mkm"], 3), "e": round(x["e"], 4), "i": round(x["i_deg"], 2),
-            "om": round(x["om_deg"], 2), "w": round(x["w_deg"], 2), "M": round(x["M_deg"], 2),
-            "P": round(x["P_days"], 1), "arc": x["arc_days"], "nobs": x["n_obs"],
-            "rms": x["rms_2d_arcsec"], "H": x.get("H_V"),
-            "span": f"{x['date_start']} to {x['date_end']}", "ep": x["epoch_fit"],
+            "n": name, "g": x["group"], "j": int(candidate), "my": int(x.get("multi_year", True)),
+            "a": orbit["a_mkm"], "e": orbit["e"], "i": orbit["i_deg"],
+            "om": orbit["om_deg"], "w": orbit["w_deg"], "M": orbit["M_deg"], "P": orbit["P_days"],
         }
-        if "n_opp" in x:
-            row["opp"] = x["n_opp"]
+        if candidate or fit:
+            row.update(arc=orbit["arc_days"], nobs=orbit["n_obs"], opp=orbit.get("n_opp"),
+                       rms=orbit["rms_2d_arcsec"], H=orbit.get("H_V"),
+                       span=f"{orbit['date_start']} to {orbit['date_end']}",
+                       ep=orbit.get("epoch_fit", "2025-01-01"))
+        if fit:
+            row["fit"] = fit["kind"]
+        if x.get("radius_km"):
+            row["r"] = x["radius_km"]
         if x.get("merged_from"):
             row["alias"] = x["merged_from"]
         if x.get("fixed_e") is not None:
             row["fixed_e"] = x["fixed_e"]
         if x.get("note"):
             row["note"] = x["note"]
-        jm_compact.append(row)
+        mean = atlas["means"].get(name)
+        if mean and row["my"]:
+            row["mean"] = dict(a=mean["a_mean_mkm"], e=mean["e_mean"], i=mean["i_ecl_mean_deg"],
+                               jorb=mean["i_jorb_mean_deg"], P=mean["P_mean_days"])
+            row["diameter"] = mean["diameter_km"]
+        elif x.get("radius_km"):
+            row["diameter"] = round(2 * x["radius_km"], 1)
+        else:
+            # Single oppositions have photometry but no integrated mean elements.
+            hv = row.get("H") if candidate else atlas["single_opp_H_V"].get(name)
+            if hv is not None:
+                row["diameter"] = round(1329 / 0.04**0.5 * 10**(-hv / 5), 2)
+        return row
 
-    km_compact = []
-    for x in km:
-        row = {
-            "n": x["name"], "g": x["group"], "j": 0, "my": 1,
-            "a": round(x["a_mkm"], 3), "e": round(x["e"], 4), "i": round(x["i_deg"], 2),
-            "om": round(x["om_deg"], 2), "w": round(x["w_deg"], 2), "M": round(x["M_deg"], 2),
-            "P": round(x["P_days"], 1),
-        }
-        if x.get("radius_km"):
-            row["r"] = round(x["radius_km"], 1)
-        km_compact.append(row)
-
-    return {"jmrd": jm_compact, "known": km_compact}
+    # The supplement supplies values, never additional objects.
+    return {"jmrd": [compact(x, True) for x in jm], "known": [compact(x, False) for x in km]}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--jmrd", default=str(ORBITS_DIR / "jmrd_orbits.json"))
     ap.add_argument("--known", default=str(ORBITS_DIR / "known_moons_elements.json"))
+    ap.add_argument("--atlas", default=str(ORBITS_DIR / "viewer_atlas.json"))
     ap.add_argument("--template", default=str(VIZ_DIR / "template_3d.html"))
     ap.add_argument("--output", default=str(VIZ_DIR / "jupiter_jmrd_3d_orbits.html"))
     args = ap.parse_args()
 
-    payload = build_compact_payload(args.jmrd, args.known)
+    payload = build_compact_payload(args.jmrd, args.known, args.atlas)
     tpl = Path(args.template).read_text(encoding="utf-8")
     n_j = len(payload["jmrd"])
     n_k = len(payload["known"])
     n_multi = sum(row["my"] for row in payload["jmrd"])
     html = (
         tpl.replace("__MOONS_DATA__", json.dumps(payload, separators=(",", ":")))
+        .replace("__ATLAS_JS__", (VIZ_DIR / "orbital_atlas.js").read_text(encoding="utf-8"))
+        .replace("__N_REFITS__", str(sum("fit" in m for m in payload["known"])))
         .replace("__N_JMRD__", str(n_j))
         .replace("__N_MULTI__", str(n_multi))
         .replace("__N_SINGLE__", str(n_j - n_multi))

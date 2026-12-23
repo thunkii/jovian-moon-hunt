@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Jupiter Irregular Moon System — 3D Orbital Explorer</title>
+<title>Jupiter Irregular Moon System — Orbital Explorer</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   :root {
@@ -36,7 +36,8 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  canvas { display: block; touch-action: none; }
+  #stageWrap { position:relative; min-height:480px; }
+  canvas { display: block; touch-action: none; position:absolute; inset:0; }
   .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
   .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   .scroll-thin::-webkit-scrollbar-track { background: transparent; }
@@ -59,6 +60,40 @@
     background: var(--secondary);
     color: var(--muted-foreground);
   }
+  [hidden] { display:none !important; }
+  #atlasPanel { background:var(--background); font-size:12px; color:var(--muted-foreground); }
+  .atlasBar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 14px; background:var(--card); }
+  #atlasPanel :is(button,select) { color:var(--foreground); background:var(--card); border:1px solid var(--border); border-radius:6px; height:30px; padding:0 9px; font-weight:500; }
+  #atlasPanel button:enabled:hover { background:var(--secondary); }
+  #atlasPanel button:disabled { opacity:.42; cursor:default; }
+  #atlasPanel :is(#atlasPlus,#atlasMinus) { width:30px; font-size:16px; }
+  #polarPlot { display:block; width:100%; height:auto; cursor:grab; touch-action:none; user-select:none; }
+  #polarPlot:active { cursor:grabbing !important; }
+  #atlasTip { position:absolute; z-index:5; pointer-events:none; background:var(--card); border:1px solid var(--border); padding:8px 12px; border-radius:8px; color:var(--foreground); line-height:1.6; }
+  #atlasNotes { padding:12px 14px; line-height:1.65; background:var(--card); border-top:1px solid var(--border); }
+  .moonSymbol { display:inline-block; flex-shrink:0; width:10px; height:10px; border-radius:50%;
+    background:var(--family); box-shadow:0 0 0 1px rgb(128 128 128 / 35%); }
+  .moonSymbol.candidate { border-radius:1px; transform:rotate(45deg); }
+  .moonSymbol.single { border:2px solid var(--family); background:transparent; }
+  .spanLegend { display:flex; align-items:center; gap:14px; }
+  #spanKey { flex-shrink:0; color:#60a5fa; }
+  #spanKey g { color:var(--muted-foreground); }
+  :root.light #spanKey { color:#3459cf; }
+  @media (max-width:520px) {
+    .spanLegend { gap:8px; }
+    #spanKey { width:86px; }
+  }
+  #atlasNotes strong { color:var(--foreground); font-weight:600; }
+  #atlasPanel .atlasButtons { display:flex; align-items:center; gap:6px; margin-left:auto; }
+  main.atlas-open > section { min-height:0; align-self:start; position:sticky; top:8px; }
+  @media (max-width:1023px), (max-height:750px) {
+    main.atlas-open > section { position:static; }
+  }
+  @media (max-width:630px) {
+    .atlasBar { padding:9px; gap:6px; }
+    #atlasPanel :is(button,select) { padding:0 5px; }
+    #atlasPanel .atlasButtons { margin-left:0; }
+  }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
@@ -69,21 +104,21 @@
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2.5">
           <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
-            Jupiter Moon System &mdash; 3D Orbital Explorer
+            Jupiter Moon System &mdash; Orbital Explorer
           </h1>
           <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium">
             J2000 ecliptic &middot; Reference date 2025-01-01
           </span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          25 JMRD candidates (22 long-arc, 3 single-opposition) &middot; 115 known moons (JPL Horizons)<br>
-          Single-opposition shapes use 2003 elements. Their positions are illustrative, not recovery predictions.
+          25 JMRD candidates (22 long-arc, 3 single-opposition) &middot; 115 known moons (Horizons + 25 catalog refits)<br>
+          JMRD single-opposition shapes use 2003 elements. Motion is illustrative, not a recovery prediction.
         </p>
       </div>
       <div class="flex items-center gap-2">
         <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
           <button id="btnView3D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-active">3D Orbits</button>
-          <button id="btnView2D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive">2D (a, i) &amp; (a, e)</button>
+          <button id="btnView2D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive">2D Polar Atlas</button>
         </div>
       </div>
     </div>
@@ -94,6 +129,53 @@
 
     <!-- Left Viewport Column -->
     <section class="flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-h-[560px]">
+      <!-- Polar atlas: the same selection, layers and catalog as the 3D stage. -->
+      <div id="atlasPanel" hidden>
+        <div class="atlasBar border-b border-[var(--border)]">
+          <select id="atlasMode" aria-label="Orbital elements and reference plane">
+            <option value="mean">1,000 yr mean · Ecliptic</option>
+            <option value="jorb">1,000 yr mean · Jupiter plane</option>
+            <option value="epoch">2025 epoch · Ecliptic</option>
+          </select>
+          <select id="atlasGroup" aria-label="Zoom to a family"><option value="">Fit family…</option></select>
+          <label class="flex items-center gap-1"><input id="atlasSpans" type="checkbox" checked> Spans</label>
+          <div class="atlasButtons">
+            <button id="atlasMinus" aria-label="Zoom atlas out">−</button>
+            <button id="atlasPlus" aria-label="Zoom atlas in">+</button>
+            <button id="atlasReset">Reset</button>
+            <button id="atlasSave">Save SVG</button>
+          </div>
+        </div>
+        <div class="relative">
+          <svg id="polarPlot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 628" role="img" aria-label="Polar plot of semi-major axis versus inclination" aria-describedby="atlasNotes"></svg>
+          <div id="atlasTip" hidden></div>
+        </div>
+        <div id="atlasNotes">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <strong id="atlasCount"></strong>
+            <span>Scroll or pinch to zoom · Drag to pan · Select to inspect</span>
+          </div>
+          <div class="spanLegend">
+            <svg id="spanKey" width="110" height="48" viewBox="0 0 110 48" role="img" aria-label="Periapsis q, semi-major axis a, apoapsis Q">
+              <path d="M5 23 H102" stroke="currentColor" stroke-width="2"/>
+              <circle cx="54" cy="23" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+              <g font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="currentColor" text-anchor="middle">
+                <text x="6" y="41">q</text><text x="54" y="9">a</text><text x="102" y="41">Q</text>
+              </g>
+            </svg>
+            <div>
+              <strong>q</strong>&nbsp;periapsis · <strong>a</strong>&nbsp;semi-major&nbsp;axis · <strong>Q</strong>&nbsp;apoapsis<br>
+              Radius shows <i>a</i> (1 Gm = 1 million km); angle shows inclination.
+              Spans show <i>a</i>(1 ± <i>e</i>), not long-term extrema.
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 mt-2">
+            <strong>● Known</strong><strong>◆ Long-arc JMRD</strong><strong>◇ Single-opp JMRD</strong>
+            <span>Color shows family. Marker area reflects diameter, capped for large moons.</span>
+          </div>
+          Means cover 2025–3025. Choose epoch to include single-opposition objects. Dashed arc: half the Hill radius at perihelion.
+        </div>
+      </div>
       <!-- Canvas Stage -->
       <div id="stageWrap" class="relative flex-1 min-h-[480px] overflow-hidden select-none">
         <canvas id="mainCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
@@ -133,12 +215,13 @@
         <div id="hoverTip" class="hidden absolute z-20 pointer-events-none rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 shadow-lg max-w-[260px]">
           <div id="tipTitle" class="text-xs font-semibold text-[var(--foreground)]"></div>
           <div id="tipSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></div>
+          <div id="tipDiameter" class="text-xs text-[var(--foreground)] mt-0.5"></div>
           <div id="tipElem" class="text-xs font-mono text-[var(--foreground)] mt-1"></div>
         </div>
       </div>
 
       <!-- Bottom Transport & Display Options -->
-      <div class="border-t border-[var(--border)] bg-[var(--card)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div id="timePanel" class="border-t border-[var(--border)] bg-[var(--card)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <!-- Time Controls -->
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnPlay" class="text-xs font-medium px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition min-w-[74px]">
@@ -197,7 +280,7 @@
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span id="inspSwatch" class="inline-block w-3 h-3 rounded-sm shrink-0"></span>
+              <span id="inspSwatch" class="moonSymbol"></span>
               <h2 id="inspName" class="text-sm font-semibold text-[var(--foreground)] truncate">Select a moon</h2>
               <span id="inspBadge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium"></span>
             </div>
@@ -228,6 +311,7 @@
             <button id="btnLayerJmrd" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]">JMRD Only</button>
           </div>
         </div>
+        <p class="text-xs text-[var(--muted-foreground)] mb-2">◆ JMRDs and ● known moons share family colors.</p>
         <div id="layerChips" class="flex flex-wrap gap-1.5"></div>
       </div>
 
@@ -250,7 +334,7 @@
 <script>
 (() => {
   // === EMBEDDED DATASET (25 JMRD + 115 known moons, J2000 Ecliptic, Epoch 2025-01-01) ===
-  const RAW = {"jmrd":[{"n":"JMRD208","g":"Carme","j":1,"my":1,"a":23.772,"e":0.3029,"i":166.13,"om":146.58,"w":317.13,"M":114.31,"P":748.8,"arc":8776.9,"nobs":19,"rms":0.192,"H":17.63,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","opp":4},{"n":"JMRD204","g":"Carme","j":1,"my":1,"a":22.344,"e":0.3288,"i":166.27,"om":100.21,"w":131.44,"M":178.79,"P":682.3,"arc":8776.9,"nobs":23,"rms":0.343,"H":17.35,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","opp":5},{"n":"JMRD212","g":"Carme","j":1,"my":1,"a":22.173,"e":0.3415,"i":162.51,"om":173.21,"w":189.57,"M":147.8,"P":674.5,"arc":8776.9,"nobs":19,"rms":0.297,"H":17.32,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","opp":5},{"n":"JMRD218","g":"Himalia","j":1,"my":1,"a":11.779,"e":0.189,"i":29.5,"om":111.67,"w":78.37,"M":211.53,"P":261.2,"arc":8776.9,"nobs":20,"rms":0.245,"H":17.24,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","opp":6},{"n":"JMRD242","g":"Carme","j":1,"my":1,"a":22.397,"e":0.2806,"i":164.56,"om":358.19,"w":228.79,"M":138.68,"P":684.8,"arc":8414.8,"nobs":35,"rms":0.388,"H":16.98,"span":"2003-02-05 to 2026-02-19","ep":"2025-01-01","opp":4},{"n":"JMRD238","g":"Carme","j":1,"my":1,"a":24.567,"e":0.1907,"i":166.8,"om":72.33,"w":295.62,"M":251.82,"P":786.6,"arc":8394.1,"nobs":29,"rms":0.248,"H":17.44,"span":"2001-12-10 to 2024-12-03","ep":"2025-01-01","opp":5},{"n":"JMRD257","g":"Ananke","j":1,"my":1,"a":21.566,"e":0.2548,"i":150.97,"om":253.12,"w":240.27,"M":302.82,"P":647.0,"arc":8385.7,"nobs":31,"rms":0.23,"H":17.34,"span":"2003-02-05 to 2026-01-21","ep":"2025-01-01","opp":4},{"n":"JMRD223","g":"Himalia","j":1,"my":1,"a":12.155,"e":0.2195,"i":31.22,"om":51.87,"w":358.16,"M":97.31,"P":273.8,"arc":8384.8,"nobs":27,"rms":0.243,"H":17.34,"span":"2003-02-05 to 2026-01-20","ep":"2025-01-01","opp":4},{"n":"JMRD258","g":"Carme","j":1,"my":1,"a":23.887,"e":0.27,"i":164.05,"om":196.01,"w":220.4,"M":312.35,"P":754.2,"arc":8384.7,"nobs":23,"rms":0.213,"H":17.72,"span":"2003-02-05 to 2026-01-20","ep":"2025-01-01","opp":4},{"n":"JMRD234","g":"Carme","j":1,"my":1,"a":23.7,"e":0.2091,"i":164.22,"om":335.23,"w":302.41,"M":165.43,"P":745.4,"arc":8363.3,"nobs":22,"rms":0.121,"H":17.36,"span":"2002-01-10 to 2024-12-03","ep":"2025-01-01","opp":5},{"n":"JMRD253","g":"Carme","j":1,"my":1,"a":24.324,"e":0.1967,"i":165.08,"om":172.14,"w":146.88,"M":137.2,"P":775.0,"arc":8363.3,"nobs":23,"rms":0.274,"H":18.09,"span":"2002-01-10 to 2024-12-03","ep":"2025-01-01","opp":4},{"n":"JMRD210","g":"Carpo","j":1,"my":1,"a":17.9,"e":0.345,"i":49.45,"om":229.01,"w":151.36,"M":249.33,"P":489.3,"arc":8363.3,"nobs":28,"rms":0.226,"H":17.0,"span":"2002-01-10 to 2024-12-03","ep":"2025-01-01","opp":7},{"n":"JMRD227","g":"Carme","j":1,"my":1,"a":23.071,"e":0.2061,"i":165.84,"om":42.39,"w":133.43,"M":334.76,"P":715.9,"arc":8362.4,"nobs":32,"rms":0.211,"H":17.26,"span":"2002-01-10 to 2024-12-02","ep":"2025-01-01","opp":7,"alias":"JMRD205"},{"n":"JMRD226","g":"Carme","j":1,"my":1,"a":24.574,"e":0.2744,"i":166.96,"om":53.73,"w":90.17,"M":238.21,"P":787.0,"arc":7972.2,"nobs":30,"rms":0.327,"H":17.05,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","opp":5},{"n":"JMRD241","g":"Carme","j":1,"my":1,"a":24.11,"e":0.3171,"i":163.67,"om":298.31,"w":130.73,"M":282.35,"P":764.8,"arc":7972.2,"nobs":26,"rms":0.275,"H":18.14,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","opp":5},{"n":"JMRD250","g":"Carme","j":1,"my":1,"a":23.041,"e":0.2258,"i":166.41,"om":126.25,"w":271.03,"M":79.77,"P":714.5,"arc":7972.2,"nobs":24,"rms":0.229,"H":17.85,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","opp":4},{"n":"JMRD256","g":"Ananke","j":1,"my":1,"a":20.861,"e":0.3334,"i":145.17,"om":193.16,"w":63.18,"M":87.77,"P":615.6,"arc":7972.1,"nobs":21,"rms":0.153,"H":17.82,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","opp":4},{"n":"JMRD263","g":"Ananke","j":1,"my":1,"a":21.059,"e":0.1964,"i":147.79,"om":199.2,"w":119.77,"M":320.64,"P":624.3,"arc":7972.1,"nobs":19,"rms":0.217,"H":18.34,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","opp":3},{"n":"JMRD233","g":"Carme","j":1,"my":1,"a":22.569,"e":0.2307,"i":165.29,"om":123.74,"w":7.31,"M":93.28,"P":692.7,"arc":7971.2,"nobs":21,"rms":0.173,"H":18.0,"span":"2003-02-05 to 2024-12-02","ep":"2025-01-01","opp":5},{"n":"JMRD261","g":"Carme","j":1,"my":1,"a":23.803,"e":0.3089,"i":164.18,"om":203.66,"w":239.83,"M":56.51,"P":750.2,"arc":7537.0,"nobs":21,"rms":0.231,"H":17.22,"span":"2002-01-10 to 2022-08-30","ep":"2025-01-01","opp":4,"alias":"JMRD211"},{"n":"JMRD252","g":"Carme","j":1,"my":1,"a":23.97,"e":0.1613,"i":164.5,"om":291.96,"w":251.56,"M":145.23,"P":758.1,"arc":6788.0,"nobs":27,"rms":0.262,"H":17.16,"span":"2003-02-05 to 2021-09-06","ep":"2025-01-01","opp":4},{"n":"JMRD236","g":"Carme","j":1,"my":1,"a":22.706,"e":0.2232,"i":162.5,"om":314.93,"w":7.16,"M":180.5,"P":699.0,"arc":5965.9,"nobs":33,"rms":0.323,"H":17.06,"span":"2002-01-10 to 2018-05-12","ep":"2025-01-01","opp":5},{"n":"JMRD235","g":"Carme","j":1,"my":0,"a":23.016,"e":0.1961,"i":163.86,"om":287.11,"w":162.26,"M":22.95,"P":713.3,"arc":29.8,"nobs":10,"rms":0.235,"H":17.57,"span":"2003-02-05 to 2003-03-07","ep":"2003-02-15","opp":1},{"n":"JMRD237","g":"Carme","j":1,"my":0,"a":22.829,"e":0.26,"i":164.5,"om":300.3,"w":255.73,"M":238.29,"P":704.7,"arc":7.1,"nobs":8,"rms":0.193,"H":17.28,"span":"2003-02-05 to 2003-02-12","ep":"2003-02-08","opp":1,"fixed_e":0.26,"note":"Illustrative compact solution; a wider orbit fits similarly."},{"n":"JMRD239","g":"Carme","j":1,"my":0,"a":21.604,"e":0.26,"i":163.38,"om":268.45,"w":214.08,"M":246.73,"P":648.7,"arc":7.1,"nobs":7,"rms":0.181,"H":16.73,"span":"2003-02-05 to 2003-02-12","ep":"2003-02-08","opp":1,"fixed_e":0.26,"note":"Illustrative compact solution; a wider orbit fits similarly."}],"known":[{"n":"Metis","g":"Inner","j":0,"my":1,"a":0.129,"e":0.007,"i":2.22,"om":337.89,"w":0.71,"M":352.83,"P":0.3,"r":21.5},{"n":"Adrastea","g":"Inner","j":0,"my":1,"a":0.13,"e":0.0065,"i":2.22,"om":337.65,"w":189.39,"M":355.91,"P":0.3,"r":8.2},{"n":"Amalthea","g":"Inner","j":0,"my":1,"a":0.182,"e":0.0061,"i":2.11,"om":347.42,"w":0.02,"M":335.94,"P":0.5,"r":83.5},{"n":"Thebe","g":"Inner","j":0,"my":1,"a":0.222,"e":0.0154,"i":1.76,"om":309.49,"w":202.98,"M":198.87,"P":0.7,"r":49.3},{"n":"Io","g":"Galilean","j":0,"my":1,"a":0.422,"e":0.0042,"i":2.18,"om":338.07,"w":164.65,"M":74.89,"P":1.8,"r":1821.5},{"n":"Europa","g":"Galilean","j":0,"my":1,"a":0.671,"e":0.0097,"i":2.25,"om":326.03,"w":349.2,"M":40.73,"P":3.6,"r":1560.8},{"n":"Ganymede","g":"Galilean","j":0,"my":1,"a":1.071,"e":0.0017,"i":2.33,"om":339.49,"w":0.03,"M":355.72,"P":7.2,"r":2631.2},{"n":"Callisto","g":"Galilean","j":0,"my":1,"a":1.882,"e":0.0072,"i":1.95,"om":336.76,"w":32.65,"M":126.02,"P":16.7,"r":2410.3},{"n":"Themisto","g":"Other Prograde","j":0,"my":1,"a":7.397,"e":0.2821,"i":44.48,"om":188.05,"w":245.47,"M":17.98,"P":130.0},{"n":"S/2011 J 4","g":"Himalia","j":0,"my":1,"a":11.072,"e":0.1482,"i":27.01,"om":309.73,"w":100.62,"M":297.67,"P":238.0},{"n":"Leda","g":"Himalia","j":0,"my":1,"a":11.104,"e":0.1434,"i":27.95,"om":186.26,"w":326.53,"M":170.69,"P":239.1,"r":5.0},{"n":"Ersa","g":"Himalia","j":0,"my":1,"a":11.384,"e":0.1011,"i":31.29,"om":86.44,"w":5.32,"M":104.25,"P":248.2},{"n":"S/2018 J 2","g":"Himalia","j":0,"my":1,"a":11.397,"e":0.136,"i":30.47,"om":64.18,"w":3.0,"M":259.53,"P":248.6},{"n":"Pandia","g":"Himalia","j":0,"my":1,"a":11.441,"e":0.2082,"i":27.68,"om":219.85,"w":255.58,"M":210.15,"P":250.0},{"n":"Himalia","g":"Himalia","j":0,"my":1,"a":11.525,"e":0.1605,"i":29.31,"om":38.25,"w":41.31,"M":182.73,"P":252.8,"r":85.0},{"n":"Lysithea","g":"Himalia","j":0,"my":1,"a":11.703,"e":0.1443,"i":26.23,"om":335.04,"w":107.67,"M":25.54,"P":258.7,"r":12.0},{"n":"S/2011 J 3","g":"Himalia","j":0,"my":1,"a":11.712,"e":0.1733,"i":29.78,"om":93.57,"w":217.35,"M":358.29,"P":259.0},{"n":"Elara","g":"Himalia","j":0,"my":1,"a":11.727,"e":0.2036,"i":30.23,"om":83.85,"w":209.62,"M":357.31,"P":259.5,"r":40.0},{"n":"S/2017 J 17","g":"Himalia","j":0,"my":1,"a":11.74,"e":0.1471,"i":28.31,"om":287.39,"w":161.86,"M":96.01,"P":259.9},{"n":"Dia","g":"Himalia","j":0,"my":1,"a":12.15,"e":0.2474,"i":27.58,"om":257.69,"w":252.38,"M":204.52,"P":273.6},{"n":"S/2018 J 4","g":"Carpo","j":0,"my":1,"a":16.482,"e":0.068,"i":50.61,"om":19.51,"w":253.54,"M":335.09,"P":432.3},{"n":"Carpo","g":"Carpo","j":0,"my":1,"a":16.767,"e":0.6561,"i":47.04,"om":340.64,"w":82.4,"M":63.97,"P":443.6},{"n":"Valetudo","g":"Other Prograde","j":0,"my":1,"a":18.807,"e":0.2203,"i":35.18,"om":224.7,"w":187.87,"M":26.49,"P":527.0},{"n":"Euporie","g":"Ananke","j":0,"my":1,"a":19.4,"e":0.1095,"i":146.13,"om":129.1,"w":91.45,"M":347.73,"P":552.1},{"n":"Mneme","g":"Ananke","j":0,"my":1,"a":20.157,"e":0.432,"i":152.24,"om":101.83,"w":106.33,"M":179.29,"P":584.7},{"n":"S/2021 J 3","g":"Ananke","j":0,"my":1,"a":20.197,"e":0.3979,"i":150.22,"om":232.43,"w":266.47,"M":124.27,"P":586.5},{"n":"S/2016 J 1","g":"Ananke","j":0,"my":1,"a":20.329,"e":0.1546,"i":140.31,"om":315.6,"w":338.42,"M":155.76,"P":592.2},{"n":"S/2010 J 2","g":"Ananke","j":0,"my":1,"a":20.371,"e":0.4237,"i":152.91,"om":84.61,"w":87.35,"M":236.25,"P":594.1},{"n":"S/2017 J 3","g":"Ananke","j":0,"my":1,"a":20.425,"e":0.1305,"i":149.12,"om":102.35,"w":204.48,"M":63.01,"P":596.4},{"n":"S/2003 J 16","g":"Ananke","j":0,"my":1,"a":20.484,"e":0.3783,"i":150.47,"om":109.41,"w":116.59,"M":222.24,"P":599.0},{"n":"Harpalyke","g":"Ananke","j":0,"my":1,"a":20.486,"e":0.1254,"i":148.02,"om":110.2,"w":187.35,"M":121.64,"P":599.1},{"n":"S/2003 J 2","g":"Ananke","j":0,"my":1,"a":20.513,"e":0.362,"i":153.72,"om":67.67,"w":253.28,"M":230.55,"P":600.3},{"n":"Ananke","g":"Ananke","j":0,"my":1,"a":20.528,"e":0.2336,"i":148.57,"om":106.19,"w":135.07,"M":123.38,"P":600.9,"r":10.0},{"n":"S/2017 J 7","g":"Ananke","j":0,"my":1,"a":20.635,"e":0.201,"i":142.61,"om":341.94,"w":335.16,"M":230.69,"P":605.6},{"n":"Iocaste","g":"Ananke","j":0,"my":1,"a":20.672,"e":0.2018,"i":146.96,"om":353.99,"w":112.46,"M":54.39,"P":607.3},{"n":"S/2003 J 18","g":"Ananke","j":0,"my":1,"a":20.744,"e":0.0673,"i":145.7,"om":232.85,"w":127.39,"M":15.68,"P":610.4},{"n":"S/2017 J 10","g":"Ananke","j":0,"my":1,"a":20.753,"e":0.2251,"i":145.99,"om":37.42,"w":235.24,"M":355.5,"P":610.8},{"n":"S/2003 J 12","g":"Ananke","j":0,"my":1,"a":20.822,"e":0.2514,"i":151.24,"om":147.13,"w":110.97,"M":56.75,"P":613.9},{"n":"Praxidike","g":"Ananke","j":0,"my":1,"a":20.897,"e":0.2774,"i":147.76,"om":355.01,"w":248.18,"M":351.09,"P":617.2},{"n":"Hermippe","g":"Ananke","j":0,"my":1,"a":20.906,"e":0.1778,"i":150.73,"om":47.13,"w":26.03,"M":269.23,"P":617.6},{"n":"S/2021 J 2","g":"Ananke","j":0,"my":1,"a":20.944,"e":0.28,"i":148.27,"om":351.18,"w":87.34,"M":345.19,"P":619.3},{"n":"Thyone","g":"Ananke","j":0,"my":1,"a":21.038,"e":0.2143,"i":144.03,"om":321.5,"w":152.9,"M":110.36,"P":623.5},{"n":"Eupheme","g":"Ananke","j":0,"my":1,"a":21.059,"e":0.3107,"i":146.78,"om":319.95,"w":118.98,"M":309.75,"P":624.4},{"n":"S/2021 J 1","g":"Ananke","j":0,"my":1,"a":21.184,"e":0.2737,"i":150.33,"om":322.8,"w":95.01,"M":333.07,"P":630.0},{"n":"S/2022 J 3","g":"Ananke","j":0,"my":1,"a":21.206,"e":0.1978,"i":146.94,"om":303.44,"w":67.34,"M":97.61,"P":631.0},{"n":"S/2017 J 9","g":"Ananke","j":0,"my":1,"a":21.258,"e":0.2409,"i":152.16,"om":331.68,"w":335.78,"M":159.95,"P":633.3},{"n":"Euanthe","g":"Ananke","j":0,"my":1,"a":21.276,"e":0.1445,"i":144.83,"om":330.32,"w":16.2,"M":252.76,"P":634.0},{"n":"S/2021 J 8","g":"Ananke","j":0,"my":1,"a":21.335,"e":0.3697,"i":149.98,"om":216.47,"w":73.61,"M":239.68,"P":636.7},{"n":"Helike","g":"Ananke","j":0,"my":1,"a":21.377,"e":0.1379,"i":153.28,"om":170.8,"w":1.95,"M":272.59,"P":638.6},{"n":"S/2010 J 6","g":"Ananke","j":0,"my":1,"a":21.445,"e":0.2504,"i":148.88,"om":15.42,"w":135.78,"M":324.97,"P":641.7},{"n":"Thelxinoe","g":"Ananke","j":0,"my":1,"a":21.452,"e":0.139,"i":150.25,"om":248.71,"w":49.08,"M":86.67,"P":642.0},{"n":"Orthosie","g":"Ananke","j":0,"my":1,"a":21.527,"e":0.4133,"i":146.56,"om":314.98,"w":295.87,"M":94.44,"P":645.3},{"n":"S/2017 J 13","g":"Carme","j":0,"my":1,"a":21.933,"e":0.3716,"i":164.87,"om":207.92,"w":62.88,"M":153.87,"P":663.7},{"n":"Pasithee","g":"Carme","j":0,"my":1,"a":22.032,"e":0.2189,"i":166.38,"om":69.18,"w":318.36,"M":124.31,"P":668.2},{"n":"S/2022 J 1","g":"Carme","j":0,"my":1,"a":22.236,"e":0.2237,"i":165.68,"om":50.7,"w":12.04,"M":281.18,"P":677.5},{"n":"Erinome","g":"Carme","j":0,"my":1,"a":22.237,"e":0.3343,"i":166.81,"om":55.48,"w":95.76,"M":109.07,"P":677.5},{"n":"S/2022 J 2","g":"Carme","j":0,"my":1,"a":22.253,"e":0.3332,"i":163.64,"om":163.78,"w":154.57,"M":230.36,"P":678.2},{"n":"Aitne","g":"Carme","j":0,"my":1,"a":22.279,"e":0.2058,"i":166.28,"om":112.22,"w":233.95,"M":251.7,"P":679.4},{"n":"S/2021 J 6","g":"Carme","j":0,"my":1,"a":22.288,"e":0.2737,"i":164.82,"om":182.53,"w":243.93,"M":79.24,"P":679.8},{"n":"S/2011 J 6","g":"Carme","j":0,"my":1,"a":22.327,"e":0.203,"i":166.53,"om":54.45,"w":309.35,"M":91.52,"P":681.6},{"n":"Kallichore","g":"Carme","j":0,"my":1,"a":22.327,"e":0.3459,"i":164.96,"om":143.29,"w":140.59,"M":232.53,"P":681.6},{"n":"S/2010 J 1","g":"Carme","j":0,"my":1,"a":22.355,"e":0.1846,"i":164.88,"om":22.1,"w":307.74,"M":282.73,"P":682.9},{"n":"S/2016 J 3","g":"Carme","j":0,"my":1,"a":22.371,"e":0.2116,"i":164.24,"om":144.34,"w":198.58,"M":351.98,"P":683.6},{"n":"Taygete","g":"Carme","j":0,"my":1,"a":22.394,"e":0.2084,"i":165.25,"om":43.05,"w":3.33,"M":223.54,"P":684.7},{"n":"S/2003 J 4","g":"Pasiphae","j":0,"my":1,"a":22.407,"e":0.5398,"i":151.68,"om":288.58,"w":287.81,"M":144.01,"P":685.3},{"n":"Arche","g":"Carme","j":0,"my":1,"a":22.422,"e":0.3965,"i":167.55,"om":84.52,"w":280.69,"M":212.95,"P":686.0},{"n":"S/2017 J 18","g":"Carme","j":0,"my":1,"a":22.443,"e":0.2492,"i":164.22,"om":156.43,"w":338.04,"M":2.75,"P":687.0},{"n":"S/2017 J 11","g":"Carme","j":0,"my":1,"a":22.503,"e":0.2147,"i":164.43,"om":244.82,"w":141.82,"M":63.87,"P":689.7},{"n":"S/2011 J 1","g":"Carme","j":0,"my":1,"a":22.589,"e":0.221,"i":163.14,"om":350.54,"w":144.65,"M":38.17,"P":693.7},{"n":"S/2017 J 16","g":"Carme","j":0,"my":1,"a":22.592,"e":0.2847,"i":167.08,"om":119.14,"w":292.22,"M":359.06,"P":693.8},{"n":"S/2003 J 9","g":"Carme","j":0,"my":1,"a":22.61,"e":0.2517,"i":164.2,"om":149.23,"w":25.46,"M":153.19,"P":694.6},{"n":"Kale","g":"Carme","j":0,"my":1,"a":22.665,"e":0.2421,"i":163.22,"om":168.26,"w":167.52,"M":23.51,"P":697.2},{"n":"Megaclite","g":"Pasiphae","j":0,"my":1,"a":22.705,"e":0.5434,"i":146.17,"om":13.87,"w":31.87,"M":170.52,"P":699.0},{"n":"S/2017 J 14","g":"Pasiphae","j":0,"my":1,"a":22.731,"e":0.647,"i":145.54,"om":7.65,"w":228.99,"M":96.39,"P":700.2},{"n":"Philophrosyne","g":"Pasiphae","j":0,"my":1,"a":22.787,"e":0.2279,"i":145.84,"om":316.71,"w":79.75,"M":94.41,"P":702.8},{"n":"S/2017 J 15","g":"Pasiphae","j":0,"my":1,"a":22.798,"e":0.2368,"i":150.82,"om":45.47,"w":101.9,"M":81.22,"P":703.3},{"n":"Kalyke","g":"Carme","j":0,"my":1,"a":22.837,"e":0.2589,"i":163.89,"om":157.15,"w":340.76,"M":357.14,"P":705.1},{"n":"S/2003 J 19","g":"Carme","j":0,"my":1,"a":22.854,"e":0.2689,"i":166.0,"om":139.56,"w":302.98,"M":357.55,"P":705.9},{"n":"S/2003 J 24","g":"Carme","j":0,"my":1,"a":22.897,"e":0.2286,"i":162.55,"om":308.89,"w":184.7,"M":4.17,"P":707.9},{"n":"S/2003 J 10","g":"Carme","j":0,"my":1,"a":22.9,"e":0.2739,"i":165.0,"om":264.4,"w":288.3,"M":3.73,"P":708.0},{"n":"S/2018 J 3","g":"Carme","j":0,"my":1,"a":22.906,"e":0.262,"i":165.49,"om":242.63,"w":284.6,"M":356.1,"P":708.3},{"n":"Eukelade","g":"Carme","j":0,"my":1,"a":22.938,"e":0.2389,"i":164.45,"om":295.32,"w":68.04,"M":6.27,"P":709.8},{"n":"Sponde","g":"Pasiphae","j":0,"my":1,"a":22.973,"e":0.1904,"i":146.9,"om":227.07,"w":172.41,"M":239.36,"P":711.4},{"n":"S/2021 J 5","g":"Carme","j":0,"my":1,"a":23.018,"e":0.3016,"i":164.56,"om":252.41,"w":52.44,"M":276.43,"P":713.5},{"n":"Sinope","g":"Pasiphae","j":0,"my":1,"a":23.064,"e":0.3984,"i":160.58,"om":40.92,"w":68.27,"M":199.43,"P":715.7,"r":14.0},{"n":"S/2003 J 23","g":"Pasiphae","j":0,"my":1,"a":23.084,"e":0.2831,"i":139.22,"om":158.75,"w":333.12,"M":207.18,"P":716.6},{"n":"S/2017 J 6","g":"Pasiphae","j":0,"my":1,"a":23.132,"e":0.3988,"i":154.8,"om":69.66,"w":101.71,"M":333.15,"P":718.8},{"n":"S/2021 J 7","g":"Ananke","j":0,"my":1,"a":23.216,"e":0.2706,"i":151.51,"om":25.62,"w":83.54,"M":303.69,"P":722.8},{"n":"Carme","g":"Carme","j":0,"my":1,"a":23.233,"e":0.2125,"i":164.25,"om":222.61,"w":133.18,"M":31.02,"P":723.6,"r":15.0},{"n":"Chaldene","g":"Carme","j":0,"my":1,"a":23.459,"e":0.1517,"i":164.11,"om":236.69,"w":359.23,"M":118.79,"P":734.1},{"n":"S/2011 J 2","g":"Pasiphae","j":0,"my":1,"a":23.502,"e":0.2458,"i":150.03,"om":128.72,"w":2.89,"M":201.46,"P":736.1},{"n":"Callirrhoe","g":"Pasiphae","j":0,"my":1,"a":23.504,"e":0.4174,"i":150.1,"om":20.34,"w":74.33,"M":176.26,"P":736.2},{"n":"S/2010 J 3","g":"Pasiphae","j":0,"my":1,"a":23.512,"e":0.3004,"i":151.88,"om":75.96,"w":114.63,"M":325.89,"P":736.6},{"n":"S/2016 J 4","g":"Pasiphae","j":0,"my":1,"a":23.517,"e":0.3262,"i":144.26,"om":323.84,"w":323.67,"M":99.91,"P":736.8},{"n":"S/2018 J 5","g":"Carme","j":0,"my":1,"a":23.547,"e":0.2782,"i":165.09,"om":289.11,"w":92.38,"M":150.0,"P":738.3},{"n":"Hegemone","g":"Pasiphae","j":0,"my":1,"a":23.569,"e":0.3879,"i":156.34,"om":74.85,"w":297.69,"M":17.13,"P":739.3},{"n":"S/2010 J 4","g":"Carme","j":0,"my":1,"a":23.604,"e":0.3522,"i":165.53,"om":247.09,"w":259.23,"M":285.83,"P":740.9},{"n":"Isonoe","g":"Carme","j":0,"my":1,"a":23.636,"e":0.2901,"i":164.73,"om":229.93,"w":227.72,"M":317.7,"P":742.4},{"n":"S/2017 J 2","g":"Carme","j":0,"my":1,"a":23.782,"e":0.2907,"i":167.46,"om":107.68,"w":279.68,"M":112.53,"P":749.3},{"n":"S/2024 J 1","g":"Carme","j":0,"my":1,"a":23.795,"e":0.2972,"i":163.33,"om":0.62,"w":203.62,"M":29.68,"P":750.0},{"n":"Herse","g":"Carme","j":0,"my":1,"a":23.83,"e":0.2704,"i":165.89,"om":27.93,"w":55.88,"M":300.37,"P":751.6},{"n":"S/2021 J 4","g":"Carme","j":0,"my":1,"a":23.836,"e":0.2952,"i":164.35,"om":220.95,"w":234.65,"M":54.22,"P":751.9},{"n":"S/2011 J 5","g":"Carme","j":0,"my":1,"a":23.846,"e":0.2685,"i":163.67,"om":152.52,"w":182.51,"M":226.64,"P":752.3},{"n":"S/2017 J 1","g":"Pasiphae","j":0,"my":1,"a":23.852,"e":0.2993,"i":144.84,"om":9.2,"w":125.47,"M":340.46,"P":752.6},{"n":"S/2017 J 12","g":"Carme","j":0,"my":1,"a":23.884,"e":0.1685,"i":164.32,"om":326.88,"w":81.73,"M":126.85,"P":754.1},{"n":"Eirene","g":"Carme","j":0,"my":1,"a":23.902,"e":0.1382,"i":163.67,"om":280.61,"w":203.44,"M":149.49,"P":755.0},{"n":"S/2017 J 8","g":"Carme","j":0,"my":1,"a":23.928,"e":0.2123,"i":165.32,"om":192.36,"w":59.22,"M":252.12,"P":756.2},{"n":"Eurydome","g":"Pasiphae","j":0,"my":1,"a":24.067,"e":0.2492,"i":151.78,"om":45.08,"w":277.28,"M":241.29,"P":762.8},{"n":"Pasiphae","g":"Pasiphae","j":0,"my":1,"a":24.155,"e":0.5891,"i":156.0,"om":68.61,"w":276.07,"M":27.54,"P":767.0,"r":18.0},{"n":"S/2010 J 5","g":"Carme","j":0,"my":1,"a":24.367,"e":0.2853,"i":166.14,"om":50.16,"w":52.81,"M":105.11,"P":777.2},{"n":"S/2017 J 5","g":"Carme","j":0,"my":1,"a":24.429,"e":0.1538,"i":165.67,"om":147.2,"w":39.78,"M":210.2,"P":780.1},{"n":"Autonoe","g":"Pasiphae","j":0,"my":1,"a":24.868,"e":0.1791,"i":149.89,"om":21.25,"w":156.16,"M":146.86,"P":801.2},{"n":"Cyllene","g":"Pasiphae","j":0,"my":1,"a":24.9,"e":0.2974,"i":148.92,"om":19.83,"w":309.25,"M":180.04,"P":802.8},{"n":"Kore","g":"Pasiphae","j":0,"my":1,"a":24.924,"e":0.3884,"i":142.11,"om":41.47,"w":223.47,"M":306.2,"P":803.9},{"n":"Aoede","g":"Pasiphae","j":0,"my":1,"a":25.123,"e":0.2754,"i":152.72,"om":288.97,"w":174.5,"M":204.91,"P":813.6}]};
+  const RAW = {"jmrd":[{"n":"JMRD208","g":"Carme","j":1,"my":1,"a":23.772,"e":0.3029,"i":166.13,"om":146.58,"w":317.13,"M":114.31,"P":748.8,"arc":8776.9,"nobs":19,"opp":4,"rms":0.192,"H":17.63,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","mean":{"a":22.9952,"e":0.2829,"i":164.51,"jorb":164.55,"P":712.38},"diameter":1.98},{"n":"JMRD204","g":"Carme","j":1,"my":1,"a":22.344,"e":0.3288,"i":166.27,"om":100.21,"w":131.44,"M":178.79,"P":682.3,"arc":8776.9,"nobs":23,"opp":5,"rms":0.343,"H":17.35,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","mean":{"a":23.0618,"e":0.2602,"i":164.68,"jorb":164.69,"P":715.48},"diameter":2.25},{"n":"JMRD212","g":"Carme","j":1,"my":1,"a":22.1734,"e":0.3415,"i":162.51,"om":173.21,"w":189.57,"M":147.8,"P":674.5,"arc":8776.9,"nobs":19,"opp":5,"rms":0.297,"H":17.32,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","mean":{"a":22.9243,"e":0.2573,"i":164.75,"jorb":164.78,"P":709.09},"diameter":2.28},{"n":"JMRD218","g":"Himalia","j":1,"my":1,"a":11.7793,"e":0.189,"i":29.5,"om":111.67,"w":78.37,"M":211.53,"P":261.2,"arc":8776.9,"nobs":20,"opp":6,"rms":0.245,"H":17.24,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","mean":{"a":11.7823,"e":0.1809,"i":28.49,"jorb":28.51,"P":261.28},"diameter":2.37},{"n":"JMRD242","g":"Carme","j":1,"my":1,"a":22.3969,"e":0.2806,"i":164.56,"om":358.19,"w":228.79,"M":138.68,"P":684.8,"arc":8414.8,"nobs":35,"opp":4,"rms":0.388,"H":16.98,"span":"2003-02-05 to 2026-02-19","ep":"2025-01-01","mean":{"a":23.3078,"e":0.2533,"i":165.04,"jorb":165.03,"P":726.95},"diameter":2.67},{"n":"JMRD238","g":"Carme","j":1,"my":1,"a":24.5667,"e":0.1907,"i":166.8,"om":72.33,"w":295.62,"M":251.82,"P":786.6,"arc":8394.1,"nobs":29,"opp":5,"rms":0.248,"H":17.44,"span":"2001-12-10 to 2024-12-03","ep":"2025-01-01","mean":{"a":23.2683,"e":0.2551,"i":164.75,"jorb":164.76,"P":725.11},"diameter":2.16},{"n":"JMRD257","g":"Ananke","j":1,"my":1,"a":21.5663,"e":0.2548,"i":150.97,"om":253.12,"w":240.27,"M":302.82,"P":647.0,"arc":8385.7,"nobs":31,"opp":4,"rms":0.23,"H":17.34,"span":"2003-02-05 to 2026-01-21","ep":"2025-01-01","mean":{"a":21.136,"e":0.2172,"i":150.43,"jorb":150.45,"P":627.76},"diameter":2.26},{"n":"JMRD223","g":"Himalia","j":1,"my":1,"a":12.1555,"e":0.2195,"i":31.22,"om":51.87,"w":358.16,"M":97.31,"P":273.8,"arc":8384.8,"nobs":27,"opp":4,"rms":0.243,"H":17.34,"span":"2003-02-05 to 2026-01-20","ep":"2025-01-01","mean":{"a":12.2541,"e":0.2365,"i":28.96,"jorb":28.93,"P":277.12},"diameter":2.26},{"n":"JMRD258","g":"Carme","j":1,"my":1,"a":23.8872,"e":0.27,"i":164.05,"om":196.01,"w":220.4,"M":312.35,"P":754.2,"arc":8384.7,"nobs":23,"opp":4,"rms":0.213,"H":17.72,"span":"2003-02-05 to 2026-01-20","ep":"2025-01-01","mean":{"a":23.4805,"e":0.2659,"i":164.5,"jorb":164.56,"P":735.05},"diameter":1.9},{"n":"JMRD234","g":"Carme","j":1,"my":1,"a":23.6999,"e":0.2091,"i":164.22,"om":335.23,"w":302.41,"M":165.43,"P":745.4,"arc":8363.3,"nobs":22,"opp":5,"rms":0.121,"H":17.36,"span":"2002-01-10 to 2024-12-03","ep":"2025-01-01","mean":{"a":23.2393,"e":0.2578,"i":164.65,"jorb":164.66,"P":723.75},"diameter":2.24},{"n":"JMRD253","g":"Carme","j":1,"my":1,"a":24.3238,"e":0.1967,"i":165.08,"om":172.14,"w":146.88,"M":137.2,"P":775.0,"arc":8363.3,"nobs":23,"opp":4,"rms":0.274,"H":18.09,"span":"2002-01-10 to 2024-12-03","ep":"2025-01-01","mean":{"a":23.363,"e":0.2574,"i":164.56,"jorb":164.62,"P":729.54},"diameter":1.6},{"n":"JMRD210","g":"Carpo","j":1,"my":1,"a":17.9002,"e":0.345,"i":49.45,"om":229.01,"w":151.36,"M":249.33,"P":489.3,"arc":8363.3,"nobs":28,"opp":7,"rms":0.226,"H":17.0,"span":"2002-01-10 to 2024-12-03","ep":"2025-01-01","mean":{"a":17.3836,"e":0.4847,"i":46.39,"jorb":46.36,"P":468.24},"diameter":2.65},{"n":"JMRD227","g":"Carme","j":1,"my":1,"a":23.071,"e":0.2061,"i":165.84,"om":42.39,"w":133.43,"M":334.76,"P":715.9,"arc":8362.4,"nobs":32,"opp":7,"rms":0.211,"H":17.26,"span":"2002-01-10 to 2024-12-02","ep":"2025-01-01","alias":"JMRD205","mean":{"a":23.3491,"e":0.2616,"i":164.48,"jorb":164.47,"P":728.89},"diameter":2.35},{"n":"JMRD226","g":"Carme","j":1,"my":1,"a":24.574,"e":0.2744,"i":166.96,"om":53.73,"w":90.17,"M":238.21,"P":787.0,"arc":7972.2,"nobs":30,"opp":5,"rms":0.327,"H":17.05,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","mean":{"a":23.681,"e":0.2733,"i":164.37,"jorb":164.4,"P":744.49},"diameter":2.59},{"n":"JMRD241","g":"Carme","j":1,"my":1,"a":24.1104,"e":0.3171,"i":163.67,"om":298.31,"w":130.73,"M":282.35,"P":764.8,"arc":7972.2,"nobs":26,"opp":5,"rms":0.275,"H":18.14,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","mean":{"a":23.1941,"e":0.2651,"i":164.9,"jorb":164.93,"P":721.64},"diameter":1.56},{"n":"JMRD250","g":"Carme","j":1,"my":1,"a":23.0412,"e":0.2258,"i":166.41,"om":126.25,"w":271.03,"M":79.77,"P":714.5,"arc":7972.2,"nobs":24,"opp":4,"rms":0.229,"H":17.85,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","mean":{"a":22.7457,"e":0.282,"i":164.33,"jorb":164.35,"P":700.82},"diameter":1.79},{"n":"JMRD256","g":"Ananke","j":1,"my":1,"a":20.8612,"e":0.3334,"i":145.17,"om":193.16,"w":63.18,"M":87.77,"P":615.6,"arc":7972.1,"nobs":21,"opp":4,"rms":0.153,"H":17.82,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","mean":{"a":21.1274,"e":0.217,"i":145.16,"jorb":145.21,"P":627.37},"diameter":1.81},{"n":"JMRD263","g":"Ananke","j":1,"my":1,"a":21.059,"e":0.1964,"i":147.79,"om":199.2,"w":119.77,"M":320.64,"P":624.3,"arc":7972.1,"nobs":19,"opp":3,"rms":0.217,"H":18.34,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","mean":{"a":21.3168,"e":0.2142,"i":148.49,"jorb":148.5,"P":635.83},"diameter":1.43},{"n":"JMRD233","g":"Carme","j":1,"my":1,"a":22.5693,"e":0.2307,"i":165.29,"om":123.74,"w":7.31,"M":93.28,"P":692.7,"arc":7971.2,"nobs":21,"opp":5,"rms":0.173,"H":18.0,"span":"2003-02-05 to 2024-12-02","ep":"2025-01-01","mean":{"a":23.4276,"e":0.2655,"i":164.63,"jorb":164.67,"P":732.57},"diameter":1.67},{"n":"JMRD261","g":"Carme","j":1,"my":1,"a":23.803,"e":0.3089,"i":164.18,"om":203.66,"w":239.83,"M":56.51,"P":750.2,"arc":7537.0,"nobs":21,"opp":4,"rms":0.231,"H":17.22,"span":"2002-01-10 to 2022-08-30","ep":"2025-01-01","alias":"JMRD211","mean":{"a":23.2,"e":0.2548,"i":164.26,"jorb":164.31,"P":721.92},"diameter":2.39},{"n":"JMRD252","g":"Carme","j":1,"my":1,"a":23.9696,"e":0.1613,"i":164.5,"om":291.96,"w":251.56,"M":145.23,"P":758.1,"arc":6788.0,"nobs":27,"opp":4,"rms":0.262,"H":17.16,"span":"2003-02-05 to 2021-09-06","ep":"2025-01-01","mean":{"a":22.8152,"e":0.2576,"i":164.85,"jorb":164.89,"P":704.03},"diameter":2.46},{"n":"JMRD236","g":"Carme","j":1,"my":1,"a":22.7063,"e":0.2232,"i":162.5,"om":314.93,"w":7.16,"M":180.5,"P":699.0,"arc":5965.9,"nobs":33,"opp":5,"rms":0.323,"H":17.06,"span":"2002-01-10 to 2018-05-12","ep":"2025-01-01","mean":{"a":22.7301,"e":0.2491,"i":164.71,"jorb":164.74,"P":700.1},"diameter":2.57},{"n":"JMRD235","g":"Carme","j":1,"my":0,"a":23.016,"e":0.1961,"i":163.86,"om":287.11,"w":162.26,"M":22.95,"P":713.3,"arc":29.8,"nobs":10,"opp":1,"rms":0.235,"H":17.57,"span":"2003-02-05 to 2003-03-07","ep":"2003-02-15","diameter":2.03},{"n":"JMRD237","g":"Carme","j":1,"my":0,"a":22.8289,"e":0.26,"i":164.5,"om":300.3,"w":255.73,"M":238.29,"P":704.7,"arc":7.1,"nobs":8,"opp":1,"rms":0.193,"H":17.28,"span":"2003-02-05 to 2003-02-12","ep":"2003-02-08","fixed_e":0.26,"note":"Illustrative compact solution; a wider orbit fits similarly.","diameter":2.33},{"n":"JMRD239","g":"Carme","j":1,"my":0,"a":21.6044,"e":0.26,"i":163.38,"om":268.45,"w":214.08,"M":246.73,"P":648.7,"arc":7.1,"nobs":7,"opp":1,"rms":0.181,"H":16.73,"span":"2003-02-05 to 2003-02-12","ep":"2003-02-08","fixed_e":0.26,"note":"Illustrative compact solution; a wider orbit fits similarly.","diameter":3.0}],"known":[{"n":"Metis","g":"Inner","j":0,"my":1,"a":0.1288793411016234,"e":0.007031958102008909,"i":2.220939861377486,"om":337.8887742868255,"w":0.7113275359160987,"M":352.8270355156105,"P":0.29893437818410323,"r":21.5,"mean":{"a":0.128883,"e":0.008566,"i":2.216,"jorb":3.124,"P":0.2989},"diameter":43.0},{"n":"Adrastea","g":"Inner","j":0,"my":1,"a":0.1298723839870189,"e":0.006538709051553039,"i":2.216933653359516,"om":337.6473012461282,"w":189.3863751284531,"M":355.913397430857,"P":0.30239605507207384,"r":8.2,"mean":{"a":0.129875,"e":0.007852,"i":2.216,"jorb":3.124,"P":0.3024},"diameter":16.4},{"n":"Amalthea","g":"Inner","j":0,"my":1,"a":0.1819951860797313,"e":0.006133969798295007,"i":2.114385659077187,"om":347.4240880293694,"w":0.01589995289369045,"M":335.9369560321263,"P":0.5016383757597619,"r":83.5,"mean":{"a":0.181993,"e":0.004535,"i":2.232,"jorb":3.135,"P":0.5016},"diameter":167.0},{"n":"Thebe","g":"Inner","j":0,"my":1,"a":0.2223824163566616,"e":0.01542839111397559,"i":1.75741195817483,"om":309.4862963658142,"w":202.9828832679034,"M":198.8685523150557,"P":0.6775659443538687,"r":49.3,"mean":{"a":0.222395,"e":0.017219,"i":2.346,"jorb":3.215,"P":0.6776},"diameter":98.6},{"n":"Io","g":"Galilean","j":0,"my":1,"a":0.42202834968674463,"e":0.004228419931613188,"i":2.184262830697117,"om":338.066968919613,"w":164.6533514126175,"M":74.88524962049125,"P":1.7713448755968266,"r":1821.49,"mean":{"a":0.422082,"e":0.004182,"i":2.214,"jorb":3.122,"P":1.7717},"diameter":3643.0},{"n":"Europa","g":"Galilean","j":0,"my":1,"a":0.671228831475658,"e":0.009740025569562362,"i":2.245018421035425,"om":326.0277596344292,"w":349.2045643684611,"M":40.72575250295771,"P":3.5530499792534997,"r":1560.8,"mean":{"a":0.671363,"e":0.009306,"i":2.222,"jorb":3.122,"P":3.5541},"diameter":3121.6},{"n":"Ganymede","g":"Galilean","j":0,"my":1,"a":1.070608269527806,"e":0.001723569500229484,"i":2.332721144446764,"om":339.4869144536639,"w":0.02754303249978196,"M":355.7249344187845,"P":7.1569806832496905,"r":2631.2,"mean":{"a":1.070818,"e":0.001817,"i":2.129,"jorb":3.03,"P":7.1591},"diameter":5262.4},{"n":"Callisto","g":"Galilean","j":0,"my":1,"a":1.882480486336882,"e":0.007245216892383587,"i":1.94976938450231,"om":336.7558983297979,"w":32.65151937817475,"M":126.0198540648681,"P":16.687232674043646,"r":2410.3,"mean":{"a":1.883225,"e":0.007323,"i":1.787,"jorb":2.659,"P":16.6971},"diameter":4820.6},{"n":"Themisto","g":"Other Prograde","j":0,"my":1,"a":7.397164186484018,"e":0.282099476751778,"i":44.47601115540271,"om":188.0526485823938,"w":245.4699538459721,"M":17.97813762534314,"P":129.9866615056008,"mean":{"a":7.3969,"e":0.2519,"i":44.41,"jorb":44.4,"P":129.97},"diameter":16.09},{"n":"S/2011 J 4","g":"Himalia","j":0,"my":1,"a":11.0672739611896,"e":0.14817608965634008,"i":27.011493084761454,"om":309.7350207309731,"w":100.79696521570094,"M":297.50395064120846,"P":237.85754635498014,"arc":8776.9,"nobs":30,"opp":4,"rms":0.5617,"H":16.93,"span":"2002-01-10 to 2026-01-21","ep":"2025-01-01","fit":"extended","mean":{"a":11.1043,"e":0.1282,"i":28.43,"jorb":28.49,"P":239.05},"diameter":2.73},{"n":"Leda","g":"Himalia","j":0,"my":1,"a":11.10415195930977,"e":0.143376236038216,"i":27.95026621694189,"om":186.261366243749,"w":326.5341774763492,"M":170.68800581,"P":239.07215531670835,"r":5.0,"mean":{"a":11.1483,"e":0.1627,"i":28.17,"jorb":28.06,"P":240.48},"diameter":10.0},{"n":"Ersa","g":"Himalia","j":0,"my":1,"a":11.38406293546668,"e":0.1011274338883215,"i":31.28675834439285,"om":86.43680903034299,"w":5.315671487518633,"M":104.2480686524624,"P":248.16860203450278,"mean":{"a":11.401,"e":0.1177,"i":29.29,"jorb":29.23,"P":248.7},"diameter":4.12},{"n":"S/2018 J 2","g":"Himalia","j":0,"my":1,"a":11.39748313722754,"e":0.1360496426190245,"i":30.46881920261973,"om":64.17983668906095,"w":2.995872859166926,"M":259.5293060106506,"P":248.60756491734952,"mean":{"a":11.4241,"e":0.1526,"i":28.51,"jorb":28.53,"P":249.45},"diameter":3.3},{"n":"Pandia","g":"Himalia","j":0,"my":1,"a":11.438232864986901,"e":0.20855063688033637,"i":27.67904192585506,"om":219.84883026561147,"w":255.5520202739502,"M":209.8544122147457,"P":249.91616293729183,"arc":5610.9,"nobs":44,"opp":6,"rms":0.6313,"H":16.31,"span":"2010-09-11 to 2026-01-21","ep":"2025-01-01","fit":"extended","mean":{"a":11.4793,"e":0.1778,"i":28.74,"jorb":28.62,"P":251.26},"diameter":3.63},{"n":"Himalia","g":"Himalia","j":0,"my":1,"a":11.524816416678402,"e":0.1605443404304024,"i":29.30617334060914,"om":38.24898017970427,"w":41.30998353656645,"M":182.7257861701274,"P":252.78536453292188,"r":85.0,"mean":{"a":11.4428,"e":0.1595,"i":28.49,"jorb":28.57,"P":250.07},"diameter":170.0},{"n":"Lysithea","g":"Himalia","j":0,"my":1,"a":11.70263280169714,"e":0.1442818572389583,"i":26.2320993034296,"om":335.0448148292348,"w":107.6721107570196,"M":25.53727659176541,"P":258.6582110446353,"r":12.0,"mean":{"a":11.6972,"e":0.1165,"i":27.53,"jorb":27.62,"P":258.45},"diameter":24.0},{"n":"S/2011 J 3","g":"Himalia","j":0,"my":1,"a":11.71150521016557,"e":0.1733127586874846,"i":29.77584043418753,"om":93.5748235642196,"w":217.347415656057,"M":358.2853452035667,"P":258.95242127867107,"mean":{"a":11.7233,"e":0.1937,"i":27.8,"jorb":27.85,"P":259.32},"diameter":3.41},{"n":"Elara","g":"Himalia","j":0,"my":1,"a":11.72712858965726,"e":0.2035739457817763,"i":30.22554955737733,"om":83.84570728258112,"w":209.6227526086669,"M":357.3111103025818,"P":259.4707655273899,"r":40.0,"mean":{"a":11.7179,"e":0.2133,"i":27.98,"jorb":28.03,"P":259.14},"diameter":80.0},{"n":"S/2017 J 17","g":"Himalia","j":0,"my":1,"a":11.737449168418118,"e":0.1473613905969366,"i":28.308744070427526,"om":287.3829746053109,"w":161.79820756631992,"M":96.06067591109243,"P":259.7864709055275,"arc":7619.5,"nobs":23,"opp":6,"rms":0.2769,"H":17.3,"span":"2005-03-11 to 2026-01-20","ep":"2025-01-01","fit":"extended","mean":{"a":11.776,"e":0.1636,"i":28.93,"jorb":28.9,"P":261.07},"diameter":2.3},{"n":"Dia","g":"Himalia","j":0,"my":1,"a":12.147275497595368,"e":0.2477055695891825,"i":27.57251795351671,"om":257.7064287750221,"w":252.37201026406882,"M":204.52878494354673,"P":273.5106650351204,"arc":8764.3,"nobs":44,"opp":6,"rms":0.5769,"H":16.23,"span":"2000-12-05 to 2024-12-03","ep":"2025-01-01","fit":"extended","mean":{"a":12.2579,"e":0.2332,"i":28.8,"jorb":28.81,"P":277.26},"diameter":3.77},{"n":"S/2018 J 4","g":"Carpo","j":0,"my":1,"a":16.48173972461656,"e":0.06804341079885184,"i":50.60987639983539,"om":19.51399023584195,"w":253.5362627903358,"M":335.094281334731,"P":432.3201515806049,"mean":{"a":16.338,"e":0.1961,"i":49.97,"jorb":49.97,"P":426.63},"diameter":2.65},{"n":"Carpo","g":"Carpo","j":0,"my":1,"a":16.76665750135757,"e":0.6561138871074955,"i":47.03699767425643,"om":340.6371228790586,"w":82.39803997888563,"M":63.97257436267726,"P":443.5786569342629,"mean":{"a":17.0398,"e":0.425,"i":53.11,"jorb":53.1,"P":454.42},"diameter":3.65},{"n":"Valetudo","g":"Other Prograde","j":0,"my":1,"a":18.80685363845333,"e":0.2202604203195116,"i":35.17904951880155,"om":224.7039684632492,"w":187.8651946629101,"M":26.49105021978046,"P":526.9569288507678,"mean":{"a":18.6867,"e":0.2181,"i":34.58,"jorb":34.56,"P":521.86},"diameter":2.37},{"n":"Euporie","g":"Ananke","j":0,"my":1,"a":19.3995641575576,"e":0.1095305946442739,"i":146.1327388661497,"om":129.097792771671,"w":91.44959399940866,"M":347.7310042553731,"P":552.0632802688782,"mean":{"a":19.2724,"e":0.1482,"i":145.45,"jorb":145.44,"P":546.59},"diameter":3.63},{"n":"Mneme","g":"Ananke","j":0,"my":1,"a":20.15671245642578,"e":0.431958882028506,"i":152.2404742325916,"om":101.8273420666916,"w":106.3291606675739,"M":179.2871711614438,"P":584.6964445009834,"mean":{"a":20.8195,"e":0.2381,"i":147.71,"jorb":147.73,"P":613.71},"diameter":3.57},{"n":"S/2021 J 3","g":"Ananke","j":0,"my":1,"a":20.19721915720993,"e":0.3979199351108229,"i":150.223543288781,"om":232.4335405200479,"w":266.468694701077,"M":124.2736077644664,"P":586.4598286961449,"mean":{"a":20.7804,"e":0.237,"i":147.88,"jorb":147.89,"P":611.98},"diameter":2.26},{"n":"S/2016 J 1","g":"Ananke","j":0,"my":1,"a":20.32885332883153,"e":0.1546431537537638,"i":140.3086972272023,"om":315.5983757783061,"w":338.4228072884565,"M":155.7575436764136,"P":592.2024856751037,"mean":{"a":20.8015,"e":0.2421,"i":144.96,"jorb":144.94,"P":612.91},"diameter":2.48},{"n":"S/2010 J 2","g":"Ananke","j":0,"my":1,"a":20.37143931357921,"e":0.423694844274848,"i":152.9105588689804,"om":84.61397594504504,"w":87.35222861964198,"M":236.2480151461743,"P":594.0643267352725,"mean":{"a":20.7959,"e":0.24,"i":147.82,"jorb":147.84,"P":612.67},"diameter":2.07},{"n":"S/2017 J 3","g":"Ananke","j":0,"my":1,"a":20.42451288904658,"e":0.1304635835938996,"i":149.1169244532882,"om":102.3493201691167,"w":204.4761331816338,"M":63.00593638402517,"P":596.387405934582,"mean":{"a":20.9426,"e":0.238,"i":147.93,"jorb":147.95,"P":619.16},"diameter":3.12},{"n":"S/2003 J 16","g":"Ananke","j":0,"my":1,"a":20.483569106741772,"e":0.3782839469318722,"i":150.4680782817192,"om":109.4145207589117,"w":116.5870549069563,"M":222.241411233876,"P":598.9759008330585,"mean":{"a":20.885,"e":0.2376,"i":147.75,"jorb":147.76,"P":616.61},"diameter":3.49},{"n":"Harpalyke","g":"Ananke","j":0,"my":1,"a":20.485732410164122,"e":0.1254227593510498,"i":148.0215830398882,"om":110.1993555606829,"w":187.3478744244849,"M":121.6399515354901,"P":599.0707915833598,"mean":{"a":20.8963,"e":0.2403,"i":147.82,"jorb":147.85,"P":617.1},"diameter":3.86},{"n":"S/2003 J 2","g":"Ananke","j":0,"my":1,"a":20.51298769529765,"e":0.361963285708772,"i":153.7210706996761,"om":67.67070001353653,"w":253.2800987288322,"M":230.5516174950905,"P":600.266741615532,"mean":{"a":20.9894,"e":0.2244,"i":149.99,"jorb":150.0,"P":621.23},"diameter":2.69},{"n":"Ananke","g":"Ananke","j":0,"my":1,"a":20.527918516940762,"e":0.2335987104027575,"i":148.5731621624388,"om":106.1865711371555,"w":135.0731312544077,"M":123.3843427931216,"P":600.9222365494471,"r":10.0,"mean":{"a":21.0328,"e":0.2435,"i":147.72,"jorb":147.72,"P":623.16},"diameter":20.0},{"n":"S/2017 J 7","g":"Ananke","j":0,"my":1,"a":20.6348852262726,"e":0.2010078171638763,"i":142.6127580952755,"om":341.9363220317175,"w":335.1554314154602,"M":230.6930910388253,"P":605.625270902791,"mean":{"a":20.9699,"e":0.2386,"i":147.42,"jorb":147.44,"P":620.37},"diameter":2.65},{"n":"Iocaste","g":"Ananke","j":0,"my":1,"a":20.67201099114105,"e":0.2017894595006882,"i":146.956826942928,"om":353.9898903325894,"w":112.4615997481163,"M":54.38960972657164,"P":607.2604444033218,"mean":{"a":21.0704,"e":0.2251,"i":148.64,"jorb":148.65,"P":624.83},"diameter":5.02},{"n":"S/2003 J 18","g":"Ananke","j":0,"my":1,"a":20.7437361428457,"e":0.06730562740646694,"i":145.7021065931727,"om":232.8515444167942,"w":127.3853862797336,"M":15.67642661509659,"P":610.4236785114567,"mean":{"a":20.3459,"e":0.1039,"i":145.64,"jorb":145.67,"P":592.89},"diameter":3.36},{"n":"S/2017 J 10","g":"Ananke","j":0,"my":1,"a":20.75336981280373,"e":0.2250969985980132,"i":145.9877533676535,"om":37.41854078909295,"w":235.2360576827369,"M":355.5001817103886,"P":610.8489613235635,"mean":{"a":21.0891,"e":0.2186,"i":145.24,"jorb":145.25,"P":625.67},"diameter":2.6},{"n":"S/2003 J 12","g":"Ananke","j":0,"my":1,"a":20.82150180098568,"e":0.2513629582014699,"i":151.2392500084445,"om":147.1262114930637,"w":110.9658018142785,"M":56.74628905658933,"P":613.8594960118801,"mean":{"a":20.9576,"e":0.2346,"i":150.11,"jorb":150.12,"P":619.82},"diameter":2.55},{"n":"Praxidike","g":"Ananke","j":0,"my":1,"a":20.89697089131444,"e":0.2773909572280487,"i":147.7618289247073,"om":355.0134404802976,"w":248.1781582454208,"M":351.0898578422273,"P":617.1999878867672,"mean":{"a":20.9512,"e":0.2396,"i":148.03,"jorb":148.04,"P":619.54},"diameter":7.15},{"n":"Hermippe","g":"Ananke","j":0,"my":1,"a":20.9055841630297,"e":0.1778048099365147,"i":150.7304715518403,"om":47.1334869891531,"w":26.02772883998147,"M":269.2275549651208,"P":617.5816215922721,"mean":{"a":21.1173,"e":0.2213,"i":150.12,"jorb":150.13,"P":626.92},"diameter":5.18},{"n":"S/2021 J 2","g":"Ananke","j":0,"my":1,"a":20.94369331316447,"e":0.2799806601933034,"i":148.268923446524,"om":351.176837971487,"w":87.34007239359944,"M":345.1930356690127,"P":619.2710912420885,"mean":{"a":20.9211,"e":0.2379,"i":147.93,"jorb":147.94,"P":618.21},"diameter":2.1},{"n":"Thyone","g":"Ananke","j":0,"my":1,"a":21.03789129021176,"e":0.2143075947785288,"i":144.0275759923676,"om":321.4994224061761,"w":152.8981666740551,"M":110.3636304498562,"P":623.453707893315,"mean":{"a":20.9813,"e":0.2394,"i":147.6,"jorb":147.62,"P":620.88},"diameter":4.62},{"n":"Eupheme","g":"Ananke","j":0,"my":1,"a":21.062680423245045,"e":0.3108083106069649,"i":146.79112141200412,"om":319.9505022871276,"w":118.94760250694003,"M":309.7848400253611,"P":624.4913125077632,"arc":7972.2,"nobs":34,"opp":4,"rms":0.5244,"H":16.57,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","fit":"extended","mean":{"a":20.7638,"e":0.2351,"i":147.84,"jorb":147.83,"P":611.25},"diameter":3.22},{"n":"S/2021 J 1","g":"Ananke","j":0,"my":1,"a":21.18397100377639,"e":0.2736918465996159,"i":150.3273083718648,"om":322.8010404634178,"w":95.01230465958331,"M":333.0718631654553,"P":629.9585318562439,"mean":{"a":20.9507,"e":0.229,"i":150.51,"jorb":150.52,"P":619.52},"diameter":2.06},{"n":"S/2022 J 3","g":"Ananke","j":0,"my":1,"a":21.20623454594655,"e":0.197777920462849,"i":146.9413459132715,"om":303.4374620646101,"w":67.34312045153605,"M":97.60845120969024,"P":630.9518861703133,"mean":{"a":21.0252,"e":0.2426,"i":147.97,"jorb":147.99,"P":622.83},"diameter":2.08},{"n":"S/2017 J 9","g":"Ananke","j":0,"my":1,"a":21.25529046749245,"e":0.24104382516855957,"i":152.14746342198183,"om":331.6839976987041,"w":335.8110434723413,"M":159.88711418598174,"P":633.0769624773106,"arc":7173.7,"nobs":37,"opp":4,"rms":0.5219,"H":16.28,"span":"2003-02-24 to 2022-10-16","ep":"2025-01-01","fit":"extended","mean":{"a":21.7641,"e":0.1929,"i":155.47,"jorb":155.45,"P":655.95},"diameter":3.69},{"n":"Euanthe","g":"Ananke","j":0,"my":1,"a":21.27555052852475,"e":0.1445224067599371,"i":144.8251141449712,"om":330.3217537601392,"w":16.19677090857663,"M":252.7614773897264,"P":634.0479640596062,"mean":{"a":20.8338,"e":0.243,"i":148.05,"jorb":148.05,"P":614.34},"diameter":3.12},{"n":"S/2021 J 8","g":"Ananke","j":0,"my":1,"a":21.361674753437008,"e":0.37699800936178085,"i":150.08868538182486,"om":216.32657815067282,"w":72.9343606860482,"M":235.62325258336298,"P":637.8357995366389,"arc":7214.8,"nobs":20,"opp":2,"rms":0.199,"H":17.16,"span":"2002-01-10 to 2021-10-12","ep":"2025-01-01","fit":"extended","mean":{"a":21.082,"e":0.2465,"i":147.28,"jorb":147.31,"P":625.35},"diameter":2.46},{"n":"Helike","g":"Ananke","j":0,"my":1,"a":21.37739883316495,"e":0.1378605702823666,"i":153.2808969942135,"om":170.7994310976208,"w":1.951801279597353,"M":272.5917799047565,"P":638.6062902314959,"mean":{"a":20.9067,"e":0.1579,"i":154.5,"jorb":154.55,"P":617.57},"diameter":4.29},{"n":"S/2010 J 6","g":"Ananke","j":0,"my":1,"a":21.44527332057704,"e":0.2504096938340659,"i":148.8785829948387,"om":15.42273495985375,"w":135.7828474640664,"M":324.9743477086972,"P":641.6501214206194,"diameter":3.11},{"n":"Thelxinoe","g":"Ananke","j":0,"my":1,"a":21.45229937724343,"e":0.1389818910786132,"i":150.2530875894344,"om":248.70581183921,"w":49.08169431053524,"M":86.67354074981948,"P":641.9654803775986,"mean":{"a":20.9857,"e":0.2289,"i":150.69,"jorb":150.71,"P":621.07},"diameter":3.59},{"n":"Orthosie","g":"Ananke","j":0,"my":1,"a":21.52704991881036,"e":0.4132761681063178,"i":146.5638356745996,"om":314.9837462759557,"w":295.8684167391338,"M":94.44044196611436,"P":645.3237949209185,"mean":{"a":20.8939,"e":0.2915,"i":144.13,"jorb":144.15,"P":617.0},"diameter":3.0},{"n":"S/2017 J 13","g":"Carme","j":0,"my":1,"a":21.934759381959246,"e":0.37127681029472115,"i":164.865239004171,"om":207.91510639707718,"w":62.85621081758179,"M":153.8542916191158,"P":663.6746898847381,"arc":3225.9,"nobs":22,"opp":3,"rms":0.3898,"H":17.06,"span":"2017-03-23 to 2026-01-21","ep":"2025-01-01","fit":"extended","mean":{"a":22.8429,"e":0.2729,"i":164.54,"jorb":164.59,"P":705.31},"diameter":2.57},{"n":"Pasithee","g":"Carme","j":0,"my":1,"a":22.03180510827469,"e":0.2188500181153243,"i":166.3759409726429,"om":69.17728573687887,"w":318.3629435757894,"M":124.3067354418637,"P":668.1531558329009,"mean":{"a":22.8397,"e":0.2746,"i":164.62,"jorb":164.63,"P":705.17},"diameter":2.86},{"n":"S/2022 J 1","g":"Carme","j":0,"my":1,"a":22.2360135845014,"e":0.2236674690592437,"i":165.681122663208,"om":50.70358857982291,"w":12.04455227744632,"M":281.1751439250178,"P":677.4641189078071,"mean":{"a":22.7619,"e":0.2604,"i":164.59,"jorb":164.62,"P":701.57},"diameter":2.41},{"n":"Erinome","g":"Carme","j":0,"my":1,"a":22.23723265778181,"e":0.3343195933765934,"i":166.8087036915568,"om":55.4815786583633,"w":95.76222582377913,"M":109.0655250642936,"P":677.5198318881552,"mean":{"a":23.0296,"e":0.273,"i":164.4,"jorb":164.4,"P":713.98},"diameter":3.81},{"n":"S/2022 J 2","g":"Carme","j":0,"my":1,"a":22.252596511436778,"e":0.3332256057496944,"i":163.6390237946419,"om":163.7804918117317,"w":154.5735096968726,"M":230.3612663549937,"P":678.2221076703025,"mean":{"a":23.0836,"e":0.2677,"i":164.61,"jorb":164.65,"P":716.49},"diameter":2.02},{"n":"Aitne","g":"Carme","j":0,"my":1,"a":22.27866124350718,"e":0.2058241147244416,"i":166.2833668625156,"om":112.2191198938925,"w":233.953013024453,"M":251.6970558903184,"P":679.4140710229939,"mean":{"a":23.0599,"e":0.2715,"i":164.57,"jorb":164.59,"P":715.39},"diameter":4.14},{"n":"S/2021 J 6","g":"Carme","j":0,"my":1,"a":22.287510930562007,"e":0.2737213078256896,"i":164.8191505309027,"om":182.5345172926758,"w":243.9322949976479,"M":79.23603852978934,"P":679.8189337005126,"mean":{"a":22.8741,"e":0.2711,"i":164.75,"jorb":164.79,"P":706.76},"diameter":2.16},{"n":"S/2011 J 6","g":"Carme","j":0,"my":1,"a":22.324544421696285,"e":0.2028154931117159,"i":166.52679031627054,"om":54.43856052833355,"w":309.3127239555463,"M":91.5722014342877,"P":681.4434963396732,"arc":7170.7,"nobs":38,"opp":5,"rms":0.4204,"H":16.92,"span":"2003-02-27 to 2022-10-16","ep":"2025-01-01","fit":"extended","mean":{"a":23.2389,"e":0.2614,"i":164.94,"jorb":164.93,"P":723.74},"diameter":2.74},{"n":"Kallichore","g":"Carme","j":0,"my":1,"a":22.32723758071617,"e":0.345940651303486,"i":164.9619212683241,"om":143.2945713434057,"w":140.5928690760065,"M":232.5287080450732,"P":681.6373709522619,"mean":{"a":23.028,"e":0.2575,"i":164.64,"jorb":164.66,"P":713.9},"diameter":3.88},{"n":"S/2010 J 1","g":"Carme","j":0,"my":1,"a":22.3548258634182,"e":0.1846011401738138,"i":164.8790435717698,"om":22.10289624688223,"w":307.7414917681697,"M":282.7304711806776,"P":682.9011420957918,"mean":{"a":23.1979,"e":0.2571,"i":164.61,"jorb":164.61,"P":721.82},"diameter":3.59},{"n":"S/2016 J 3","g":"Carme","j":0,"my":1,"a":22.370600513459237,"e":0.2115767937283022,"i":164.2430983470333,"om":144.3402099896576,"w":198.5835685819727,"M":351.9807718030023,"P":683.6241018792375,"mean":{"a":22.7152,"e":0.2537,"i":164.53,"jorb":164.56,"P":699.41},"diameter":2.93},{"n":"Taygete","g":"Carme","j":0,"my":1,"a":22.39444737095179,"e":0.2083745197782906,"i":165.2477653992421,"om":43.05109057352694,"w":3.328605274670652,"M":223.5364747374962,"P":684.717498787183,"mean":{"a":23.1091,"e":0.2598,"i":164.79,"jorb":164.79,"P":717.68},"diameter":4.9},{"n":"S/2003 J 4","g":"Pasiphae","j":0,"my":1,"a":22.40648163109347,"e":0.5399924101115794,"i":151.6824421961754,"om":288.60509039929633,"w":287.84216103619053,"M":143.9669459634527,"P":685.1985637943417,"arc":8806.8,"nobs":51,"opp":6,"rms":0.3088,"H":16.8,"span":"2001-12-10 to 2026-01-20","ep":"2025-01-01","fit":"extended","mean":{"a":22.9221,"e":0.3244,"i":148.16,"jorb":148.18,"P":708.99},"diameter":2.9},{"n":"Arche","g":"Carme","j":0,"my":1,"a":22.422485228661387,"e":0.3964928982431114,"i":167.5531743971781,"om":84.51540259595171,"w":280.6910339355111,"M":212.952739912144,"P":686.0038010931052,"mean":{"a":23.0891,"e":0.2573,"i":164.56,"jorb":164.56,"P":716.75},"diameter":3.72},{"n":"S/2017 J 18","g":"Carme","j":0,"my":1,"a":22.431057322872277,"e":0.24879965557781855,"i":164.22838519074213,"om":156.42816710934383,"w":337.9873308985349,"M":2.7811852213215422,"P":686.3261735755583,"arc":7972.2,"nobs":31,"opp":5,"rms":0.3189,"H":17.02,"span":"2003-02-05 to 2024-12-03","ep":"2025-01-01","fit":"extended","mean":{"a":22.9243,"e":0.2474,"i":164.85,"jorb":164.87,"P":709.09},"diameter":2.62},{"n":"S/2017 J 11","g":"Carme","j":0,"my":1,"a":22.4961199170158,"e":0.21444054887003483,"i":164.42375942035227,"om":244.80990098142257,"w":141.76428892452572,"M":63.94258394472992,"P":689.3144316971081,"arc":8335.9,"nobs":58,"opp":8,"rms":0.3432,"H":17.13,"span":"2003-02-26 to 2025-12-23","ep":"2025-01-01","fit":"extended","mean":{"a":22.9916,"e":0.2681,"i":164.77,"jorb":164.82,"P":712.21},"diameter":2.49},{"n":"S/2011 J 1","g":"Carme","j":0,"my":1,"a":22.575891715048407,"e":0.22086376403338126,"i":163.1346692797522,"om":350.53159770280524,"w":144.514234107039,"M":38.29294862606231,"P":692.9841691981906,"arc":5196.4,"nobs":39,"opp":5,"rms":0.6736,"H":16.96,"span":"2010-09-11 to 2024-12-02","ep":"2025-01-01","fit":"extended","mean":{"a":23.1206,"e":0.2648,"i":164.78,"jorb":164.79,"P":718.22},"diameter":2.69},{"n":"S/2017 J 16","g":"Carme","j":0,"my":1,"a":22.5820306124064,"e":0.28433599176501556,"i":167.081349051211,"om":119.14831302198282,"w":292.1851205947671,"M":359.082567624555,"P":693.2668455987459,"arc":7942.3,"nobs":46,"opp":7,"rms":0.4208,"H":17.26,"span":"2003-03-07 to 2024-12-03","ep":"2025-01-01","fit":"extended","mean":{"a":23.009,"e":0.2626,"i":164.67,"jorb":164.69,"P":713.02},"diameter":2.35},{"n":"S/2003 J 9","g":"Carme","j":0,"my":1,"a":22.60972261319883,"e":0.2516610381963233,"i":164.2009857194537,"om":149.2331557924817,"w":25.4624335128742,"M":153.1913943431996,"P":694.6143539417985,"mean":{"a":23.1913,"e":0.2668,"i":164.58,"jorb":164.63,"P":721.51},"diameter":2.82},{"n":"Kale","g":"Carme","j":0,"my":1,"a":22.66490042202623,"e":0.2421189458662067,"i":163.2161993566946,"om":168.2615754657735,"w":167.5150396147242,"M":23.50616990534988,"P":697.1586579859153,"mean":{"a":23.0456,"e":0.2666,"i":164.45,"jorb":164.49,"P":714.72},"diameter":3.55},{"n":"Megaclite","g":"Pasiphae","j":0,"my":1,"a":22.704532469550028,"e":0.5434368868960894,"i":146.1692116378076,"om":13.86899861986872,"w":31.87078382519531,"M":170.5155468726988,"P":698.9880439178347,"mean":{"a":23.6462,"e":0.4258,"i":149.7,"jorb":149.7,"P":742.84},"diameter":6.29},{"n":"S/2017 J 14","g":"Pasiphae","j":0,"my":1,"a":22.728672916532073,"e":0.646468668608017,"i":145.55340596980724,"om":7.67115952840113,"w":228.9974362710454,"M":96.38405528953488,"P":700.0306601830782,"arc":6057.5,"nobs":39,"opp":6,"rms":0.6817,"H":17.03,"span":"2009-06-21 to 2026-01-21","ep":"2025-01-01","fit":"extended","mean":{"a":23.4146,"e":0.4407,"i":142.73,"jorb":142.71,"P":731.96},"diameter":2.61},{"n":"Philophrosyne","g":"Pasiphae","j":0,"my":1,"a":22.78695969998958,"e":0.2278578586298788,"i":145.8402103854473,"om":316.7077013919155,"w":79.75118166837771,"M":94.4074616064705,"P":702.797938007543,"mean":{"a":22.6118,"e":0.2252,"i":146.21,"jorb":146.18,"P":694.64},"diameter":3.15},{"n":"S/2017 J 15","g":"Pasiphae","j":0,"my":1,"a":22.797711078868637,"e":0.2368276168987314,"i":150.822068810906,"om":45.46787295571681,"w":101.9009976239777,"M":81.22269393159085,"P":703.2953895025751,"mean":{"a":23.1729,"e":0.2268,"i":149.11,"jorb":149.08,"P":720.65},"diameter":2.35},{"n":"Kalyke","g":"Carme","j":0,"my":1,"a":22.83657811213979,"e":0.2589209031546292,"i":163.8873721160166,"om":157.1469755045607,"w":340.7635324441471,"M":357.1388151400047,"P":705.0946920199077,"mean":{"a":23.3097,"e":0.2547,"i":164.67,"jorb":164.72,"P":727.04},"diameter":5.28},{"n":"S/2003 J 19","g":"Carme","j":0,"my":1,"a":22.85397561506958,"e":0.2689424345826265,"i":165.9962140919268,"om":139.5641528025124,"w":302.9802768402228,"M":357.5521582255377,"P":705.9005848460313,"mean":{"a":23.1592,"e":0.2587,"i":164.6,"jorb":164.62,"P":720.02},"diameter":2.98},{"n":"S/2003 J 24","g":"Carme","j":0,"my":1,"a":22.89721347878974,"e":0.2286381614307241,"i":162.5506352079348,"om":308.8939090864718,"w":184.6986847767024,"M":4.167541463934959,"P":707.9047918185029,"mean":{"a":22.9046,"e":0.2616,"i":164.61,"jorb":164.65,"P":708.17},"diameter":3.0},{"n":"S/2003 J 10","g":"Carme","j":0,"my":1,"a":22.899891482108263,"e":0.2738649225973954,"i":165.0044636371279,"om":264.4032058184271,"w":288.2979191514171,"M":3.734387808224633,"P":708.0289877264624,"mean":{"a":23.3826,"e":0.2626,"i":164.45,"jorb":164.49,"P":730.46},"diameter":2.78},{"n":"S/2018 J 3","g":"Carme","j":0,"my":1,"a":22.90559712346304,"e":0.2620406492888258,"i":165.4925484372692,"om":242.6278161896334,"w":284.5989641793914,"M":356.1029618683007,"P":708.2936185281758,"mean":{"a":23.3962,"e":0.271,"i":164.81,"jorb":164.85,"P":731.1},"diameter":2.15},{"n":"Eukelade","g":"Carme","j":0,"my":1,"a":22.93835292099746,"e":0.2389072551468874,"i":164.4475677341259,"om":295.3195121830616,"w":68.04389257269789,"M":6.273430160623041,"P":709.8134881950774,"mean":{"a":23.0646,"e":0.2714,"i":164.72,"jorb":164.76,"P":715.61},"diameter":3.99},{"n":"Sponde","g":"Pasiphae","j":0,"my":1,"a":22.97256738651818,"e":0.1904133262828375,"i":146.8984567546247,"om":227.0656697262166,"w":172.4055935719008,"M":239.3556185513168,"P":711.4021992323488,"mean":{"a":23.5458,"e":0.3195,"i":149.16,"jorb":149.2,"P":738.12},"diameter":2.87},{"n":"S/2021 J 5","g":"Carme","j":0,"my":1,"a":23.018217798780697,"e":0.301568952678711,"i":164.5624584252169,"om":252.4137765341205,"w":52.44255026093417,"M":276.4345203923373,"P":713.5237687244188,"mean":{"a":23.4081,"e":0.2673,"i":164.85,"jorb":164.89,"P":731.65},"diameter":2.73},{"n":"Sinope","g":"Pasiphae","j":0,"my":1,"a":23.06394215991784,"e":0.3984228638941334,"i":160.5790866495704,"om":40.92096763149394,"w":68.27130528336305,"M":199.4309877764313,"P":715.6508848765484,"r":14.0,"mean":{"a":23.6909,"e":0.276,"i":157.36,"jorb":157.35,"P":744.95},"diameter":28.0},{"n":"S/2003 J 23","g":"Pasiphae","j":0,"my":1,"a":23.08432845735884,"e":0.2830989283371749,"i":139.2153115521335,"om":158.7461640156633,"w":333.1171754643198,"M":207.1812874885219,"P":716.5999439195383,"mean":{"a":23.8251,"e":0.2999,"i":144.23,"jorb":144.24,"P":751.29},"diameter":2.91},{"n":"S/2017 J 6","g":"Pasiphae","j":0,"my":1,"a":23.125147663435943,"e":0.39874282918039705,"i":154.79823231633844,"om":69.65975382640636,"w":101.76698200785917,"M":333.0809628109443,"P":718.427115336766,"arc":2839.0,"nobs":24,"opp":4,"rms":0.7181,"H":16.72,"span":"2017-02-24 to 2024-12-03","ep":"2025-01-01","fit":"cleaned","mean":{"a":23.2517,"e":0.3359,"i":149.8,"jorb":149.78,"P":724.33},"diameter":3.01},{"n":"S/2021 J 7","g":"Ananke","j":0,"my":1,"a":20.83243932692177,"e":0.3565852152578137,"i":149.1612510924408,"om":19.142606034348695,"w":63.13218110383286,"M":73.54249402025147,"P":614.2796554605734,"arc":8363.3,"nobs":25,"opp":4,"rms":0.2462,"H":17.26,"span":"2002-01-10 to 2024-12-03","ep":"2025-01-01","fit":"extended","mean":{"a":20.8742,"e":0.2408,"i":147.78,"jorb":147.79,"P":616.13},"diameter":2.35},{"n":"Carme","g":"Carme","j":0,"my":1,"a":23.23346187538616,"e":0.2124573383162607,"i":164.2469425472229,"om":222.6109980011017,"w":133.1821073090916,"M":31.02455440632425,"P":723.5554040217959,"r":15.0,"mean":{"a":23.155,"e":0.2628,"i":164.48,"jorb":164.54,"P":719.82},"diameter":30.0},{"n":"Chaldene","g":"Carme","j":0,"my":1,"a":23.459483084327868,"e":0.1517161327527567,"i":164.1124984389825,"om":236.6870815209337,"w":359.2292167527826,"M":118.7910394991145,"P":734.1394463012032,"mean":{"a":22.9404,"e":0.2585,"i":164.68,"jorb":164.72,"P":709.83},"diameter":3.55},{"n":"S/2011 J 2","g":"Pasiphae","j":0,"my":1,"a":23.50196448189321,"e":0.2457828523865972,"i":150.0312738599975,"om":128.7205341611279,"w":2.890579746531922,"M":201.4556060515302,"P":736.1344636752567,"mean":{"a":22.8971,"e":0.3528,"i":151.85,"jorb":151.87,"P":707.83},"diameter":2.51},{"n":"Callirrhoe","g":"Pasiphae","j":0,"my":1,"a":23.504343205766308,"e":0.4174130185016265,"i":150.1036009128837,"om":20.3434077257604,"w":74.33372700432898,"M":176.2638249080995,"P":736.2462269874924,"mean":{"a":23.7975,"e":0.2918,"i":145.1,"jorb":145.08,"P":749.99},"diameter":10.68},{"n":"S/2010 J 3","g":"Pasiphae","j":0,"my":1,"a":23.50593051648436,"e":0.30034255648831176,"i":151.87587107390024,"om":75.94757574714434,"w":114.67905933696576,"M":325.84932203289156,"P":736.2445883711503,"arc":4417.9,"nobs":30,"opp":3,"rms":0.3575,"H":17.2,"span":"2010-09-11 to 2022-10-16","ep":"2025-01-01","fit":"extended","mean":{"a":23.863,"e":0.3124,"i":148.28,"jorb":148.28,"P":753.08},"diameter":2.41},{"n":"S/2016 J 4","g":"Pasiphae","j":0,"my":1,"a":23.51711476562294,"e":0.3261761348379316,"i":144.2570390871708,"om":323.8445390173064,"w":323.6734253675713,"M":99.91438176737078,"P":736.8463898949469,"mean":{"a":23.1093,"e":0.2917,"i":147.05,"jorb":147.05,"P":717.69},"diameter":2.15},{"n":"S/2018 J 5","g":"Carme","j":0,"my":1,"a":23.54748787768831,"e":0.2782361152300503,"i":165.0907824587854,"om":289.1118812155965,"w":92.37881791509216,"M":149.9985665294984,"P":738.274342018489,"mean":{"a":23.2768,"e":0.2579,"i":164.85,"jorb":164.88,"P":725.5},"diameter":2.22},{"n":"Hegemone","g":"Pasiphae","j":0,"my":1,"a":23.542638776376926,"e":0.38728481363107614,"i":156.3398952883773,"om":74.84964785982967,"w":297.63908599064683,"M":17.183026614015954,"P":737.9699065658832,"arc":8362.3,"nobs":45,"opp":6,"rms":0.4941,"H":16.01,"span":"2002-01-11 to 2024-12-03","ep":"2025-01-01","fit":"cleaned","mean":{"a":23.3417,"e":0.3482,"i":152.48,"jorb":152.5,"P":728.54},"diameter":4.17},{"n":"S/2010 J 4","g":"Carme","j":0,"my":1,"a":23.589115825758135,"e":0.35237330449181276,"i":165.52854739369843,"om":247.0983516195947,"w":259.3412188377738,"M":285.7325379172108,"P":740.1562961006488,"arc":5609.9,"nobs":33,"opp":7,"rms":0.6176,"H":17.27,"span":"2010-09-11 to 2026-01-20","ep":"2025-01-01","fit":"extended","mean":{"a":22.7933,"e":0.2822,"i":164.61,"jorb":164.66,"P":703.02},"diameter":2.34},{"n":"Isonoe","g":"Carme","j":0,"my":1,"a":23.63608313394265,"e":0.2900974201072661,"i":164.7330627553617,"om":229.9321883066315,"w":227.7176623698339,"M":317.6992193276739,"P":742.4447925261595,"mean":{"a":22.9925,"e":0.2546,"i":164.81,"jorb":164.85,"P":712.25},"diameter":3.91},{"n":"S/2017 J 2","g":"Carme","j":0,"my":1,"a":23.78219893146071,"e":0.2906882245180237,"i":167.4572703306948,"om":107.679239797003,"w":279.6783201114881,"M":112.5316667491845,"P":749.3399957748999,"mean":{"a":22.9588,"e":0.2659,"i":164.51,"jorb":164.52,"P":710.69},"diameter":3.09},{"n":"S/2024 J 1","g":"Carme","j":0,"my":1,"a":23.79527824579507,"e":0.2971707738527894,"i":163.3327542892491,"om":0.6231826498752038,"w":203.6233357209994,"M":29.6844661917996,"P":749.9582439514836,"mean":{"a":23.4833,"e":0.2667,"i":164.82,"jorb":164.81,"P":735.18},"diameter":2.49},{"n":"Herse","g":"Carme","j":0,"my":1,"a":23.83007924760531,"e":0.2703619889160591,"i":165.8853515989176,"om":27.92895555321968,"w":55.88397950078961,"M":300.3657424495488,"P":751.6040855095333,"mean":{"a":23.1592,"e":0.2614,"i":164.49,"jorb":164.49,"P":720.01},"diameter":3.49},{"n":"S/2021 J 4","g":"Carme","j":0,"my":1,"a":23.843192372974844,"e":0.2954058207549513,"i":164.35242907065057,"om":220.93584169346653,"w":234.67064412681134,"M":54.1705438551951,"P":752.1466884438719,"arc":8334.9,"nobs":18,"opp":5,"rms":0.2275,"H":17.48,"span":"2003-02-27 to 2025-12-23","ep":"2025-01-01","fit":"extended","mean":{"a":23.0227,"e":0.2698,"i":164.51,"jorb":164.57,"P":713.66},"diameter":2.12},{"n":"S/2011 J 5","g":"Carme","j":0,"my":1,"a":23.832745266234973,"e":0.2690782446459018,"i":163.665049164899,"om":152.5187977307836,"w":182.57942522529086,"M":226.55196695773807,"P":751.6524029587773,"arc":7586.7,"nobs":46,"opp":7,"rms":0.3985,"H":17.2,"span":"2005-04-14 to 2026-01-21","ep":"2025-01-01","fit":"extended","mean":{"a":23.53,"e":0.2572,"i":164.52,"jorb":164.57,"P":737.37},"diameter":2.41},{"n":"S/2017 J 1","g":"Pasiphae","j":0,"my":1,"a":23.85156159888852,"e":0.2993425451149475,"i":144.8380411481813,"om":9.204268436559731,"w":125.4671098940398,"M":340.4611229552432,"P":752.6206491444675,"mean":{"a":23.7321,"e":0.3173,"i":145.62,"jorb":145.59,"P":746.9},"diameter":2.71},{"n":"S/2017 J 12","g":"Carme","j":0,"my":1,"a":23.869773138041925,"e":0.16923461731839223,"i":164.31998441915175,"om":326.8741048281091,"w":81.65493088016935,"M":126.87818617358388,"P":753.4047963200828,"arc":7620.3,"nobs":36,"opp":6,"rms":0.3511,"H":17.16,"span":"2004-01-23 to 2024-12-03","ep":"2025-01-01","fit":"extended","mean":{"a":23.271,"e":0.2554,"i":164.83,"jorb":164.84,"P":725.23},"diameter":2.46},{"n":"Eirene","g":"Carme","j":0,"my":1,"a":23.90826754103014,"e":0.13798574859327406,"i":163.67479353350845,"om":280.60708597221134,"w":203.50082312983926,"M":149.42766111751874,"P":755.2280367786367,"arc":7971.2,"nobs":51,"opp":7,"rms":0.4996,"H":15.87,"span":"2003-02-06 to 2024-12-03","ep":"2025-01-01","fit":"extended","mean":{"a":23.0511,"e":0.2645,"i":164.7,"jorb":164.74,"P":714.98},"diameter":4.45},{"n":"S/2017 J 8","g":"Carme","j":0,"my":1,"a":23.927749708910408,"e":0.2122591583744627,"i":165.3228727062308,"om":192.3629684920128,"w":59.21680626218378,"M":252.1184606576836,"P":756.2296273591465,"mean":{"a":22.816,"e":0.2572,"i":164.71,"jorb":164.74,"P":704.07},"diameter":2.38},{"n":"Eurydome","g":"Pasiphae","j":0,"my":1,"a":24.06696828981654,"e":0.249226753578202,"i":151.7843298131835,"om":45.08105064844927,"w":277.2770278292424,"M":241.2851264430431,"P":762.839162803487,"mean":{"a":22.89,"e":0.2864,"i":148.94,"jorb":148.94,"P":707.5},"diameter":3.75},{"n":"Pasiphae","g":"Pasiphae","j":0,"my":1,"a":24.15501709486723,"e":0.5891478801941488,"i":155.9989780135135,"om":68.605947788643,"w":276.0747948033078,"M":27.53671906032855,"P":767.0292505035536,"r":18.0,"mean":{"a":23.4866,"e":0.4084,"i":148.25,"jorb":148.23,"P":735.34},"diameter":36.0},{"n":"S/2010 J 5","g":"Carme","j":0,"my":1,"a":24.36729172516362,"e":0.285252543014453,"i":166.138844155869,"om":50.16485010160489,"w":52.81427009143402,"M":105.1137837249283,"P":777.1624277457014,"diameter":1.78},{"n":"S/2017 J 5","g":"Carme","j":0,"my":1,"a":24.42465894837697,"e":0.1530188333022372,"i":165.6679418943234,"om":147.18223814672416,"w":40.02134030131749,"M":210.7991586262016,"P":779.8277866994389,"arc":7953.2,"nobs":24,"opp":4,"rms":0.3717,"H":16.62,"span":"2003-02-24 to 2024-12-03","ep":"2025-01-01","fit":"extended","mean":{"a":23.1907,"e":0.2613,"i":164.61,"jorb":164.65,"P":721.48},"diameter":3.15},{"n":"Autonoe","g":"Pasiphae","j":0,"my":1,"a":24.86807338865904,"e":0.1791331565023759,"i":149.8921128875163,"om":21.25221538651907,"w":156.1643331359346,"M":146.8598184328194,"P":801.2427498173317,"mean":{"a":23.7969,"e":0.3258,"i":150.73,"jorb":150.73,"P":749.96},"diameter":5.33},{"n":"Cyllene","g":"Pasiphae","j":0,"my":1,"a":24.899590742387453,"e":0.2974081505750638,"i":148.9193083849333,"om":19.83091477399515,"w":309.2541910433534,"M":180.0394846665037,"P":802.766453547882,"mean":{"a":23.6419,"e":0.4131,"i":146.84,"jorb":146.82,"P":742.64},"diameter":3.63},{"n":"Kore","g":"Pasiphae","j":0,"my":1,"a":24.92394380113802,"e":0.3884414274188467,"i":142.1125868084663,"om":41.46928034385402,"w":223.4691756230522,"M":306.2011795864297,"P":803.9444607412973,"mean":{"a":24.1984,"e":0.3403,"i":141.85,"jorb":141.87,"P":769.02},"diameter":2.98},{"n":"Aoede","g":"Pasiphae","j":0,"my":1,"a":25.12264934794993,"e":0.2753657115081133,"i":152.7245902071031,"om":288.9746142969566,"w":174.4967472999234,"M":204.9064860907465,"P":813.5777395095333,"mean":{"a":23.7679,"e":0.4371,"i":155.82,"jorb":155.84,"P":748.59},"diameter":4.99}]};
 
   const MOONS = [...RAW.jmrd, ...RAW.known];
   const DEG = Math.PI / 180;
@@ -261,21 +345,25 @@
     "Himalia", "Elara", "Pasiphae", "Sinope", "Carme", "Ananke", "Themisto", "Carpo", "Valetudo"
   ]);
 
-  // Layer definitions & theme-aware palette
+  // Light and dark family colors, shared by known moons and long-arc JMRDs.
+  const FAMILY_COLORS = {
+    "Carme": ["#e11d48", "#fb7185"],
+    "Ananke": ["#7c3aed", "#a78bfa"],
+    "Pasiphae": ["#475569", "#94a3b8"],
+    "Himalia": ["#2563eb", "#60a5fa"],
+    "Carpo": ["#059669", "#34d399"],
+    "Other Prograde": ["#ea580c", "#fb923c"],
+    "Galilean": ["#737373", "#a3a3a3"],
+    "Inner": ["#929292", "#858585"]
+  };
   const LAYERS = [
-    { key: "jmrd_my",       label: "JMRD long-arc",   kind: "jmrd",  shape: "diamond" },
-    { key: "jmrd_2003",     label: "JMRD single-opp",       kind: "jmrd",  shape: "diamond" },
-    { key: "Carme",         label: "Carme",           kind: "known", shape: "dot" },
-    { key: "Ananke",        label: "Ananke",          kind: "known", shape: "dot" },
-    { key: "Pasiphae",      label: "Pasiphae",        kind: "known", shape: "dot" },
-    { key: "Himalia",       label: "Himalia",         kind: "known", shape: "dot" },
-    { key: "Carpo",         label: "Carpo",           kind: "known", shape: "dot" },
-    { key: "Other Prograde",label: "Other Prograde",  kind: "known", shape: "dot" },
-    { key: "Galilean",      label: "Galilean",        kind: "known", shape: "dot" },
-    { key: "Inner",         label: "Inner",           kind: "known", shape: "dot" }
+    { key: "jmrd_my", label: "JMRD long-arc", kind: "jmrd" },
+    { key: "jmrd_2003", label: "JMRD single-opp", kind: "jmrd" },
+    ...Object.keys(FAMILY_COLORS).map(key => ({ key, label: key, kind: "known" }))
   ];
 
   function orbitLabel(m) {
+    if (m.fit) return m.fit === "extended" ? "Known · extended" : "Known · refit";
     if (!m.j) return "Known moon";
     if (m.my) return "JMRD long-arc";
     return m.fixed_e != null ? "Single-opp · fixed e" : "Single-opp";
@@ -283,7 +371,7 @@
 
   function layerKeyFor(m) {
     if (m.j) return m.my ? "jmrd_my" : "jmrd_2003";
-    return LAYERS.some(l => l.key === m.g) ? m.g : "Other Prograde";
+    return m.g;
   }
 
   if (!document.documentElement.classList.contains('light') && !document.documentElement.classList.contains('dark')) {
@@ -301,9 +389,9 @@
     const fg = cs.getPropertyValue("--foreground").trim() || (light ? "#0f172a" : "#f1f5f9");
     const muted = cs.getPropertyValue("--muted-foreground").trim() || (light ? "#64748b" : "#94a3b8");
     const border = cs.getPropertyValue("--border").trim() || (light ? "#cbd5e1" : "#334155");
-    const bg = cs.getPropertyValue("--card").trim() || (light ? "#ffffff" : "#0b1120");
     return {
       light, fg, muted, border,
+      families: Object.fromEntries(Object.entries(FAMILY_COLORS).map(([key, pair]) => [key, pair[light ? 0 : 1]])),
       canvasBg: light ? "#f8fafc" : "#070b14",
       gridLine: light ? "rgba(100,116,139,0.22)" : "rgba(148,163,184,0.16)",
       gridText: light ? "rgba(71,85,105,0.72)" : "rgba(148,163,184,0.62)",
@@ -312,30 +400,12 @@
       axisY: light ? "rgba(22,163,74,0.55)" : "rgba(74,222,128,0.55)",
       axisZ: light ? "rgba(37,99,235,0.60)" : "rgba(96,165,250,0.65)",
       selectGlow: light ? "#111827" : "#ffffff",
-      colors: light ? {
-        jmrd_my: "#0891b2",
-        jmrd_2003: "#d97706",
-        Carme: "#e11d48",
-        Ananke: "#7c3aed",
-        Pasiphae: "#475569",
-        Himalia: "#2563eb",
-        Carpo: "#059669",
-        "Other Prograde": "#0d9488",
-        Galilean: "#b45309",
-        Inner: "#64748b"
-      } : {
-        jmrd_my: "#22d3ee",
-        jmrd_2003: "#fbbf24",
-        Carme: "#fb7185",
-        Ananke: "#a78bfa",
-        Pasiphae: "#94a3b8",
-        Himalia: "#60a5fa",
-        Carpo: "#34d399",
-        "Other Prograde": "#2dd4bf",
-        Galilean: "#f59e0b",
-        Inner: "#cbd5e1"
-      }
     };
+  }
+
+  function diameterLabel(m) {
+    if (m.diameter == null) return "Diameter unavailable";
+    return `Diameter ${m.r ? "" : "≈ "}${m.diameter} km`;
   }
 
   // === PRECOMPUTE 3D ORBITAL BASIS & SAMPLED ELLIPSES ===
@@ -419,6 +489,9 @@
   };
 
   let pal = getPalette();
+  function moonColor(m) {
+    return pal.families[m.g];
+  }
 
   // === DOM REFS ===
   const canvas = document.getElementById("mainCanvas");
@@ -429,6 +502,7 @@
   const hoverTip = document.getElementById("hoverTip");
   const tipTitle = document.getElementById("tipTitle");
   const tipSub = document.getElementById("tipSub");
+  const tipDiameter = document.getElementById("tipDiameter");
   const tipElem = document.getElementById("tipElem");
 
   // === 3D CAMERA & PROJECTION ===
@@ -610,14 +684,14 @@
     if (state.knownOrbitAlpha > 0) {
       for (const m of visibleMoons) {
         if (m.j || m === state.selected || m === state.hovered) continue;
-        drawOrbit(m, pal.colors[m.layer], state.knownOrbitAlpha, m.g === "Galilean" ? 1.2 : 0.85, false);
+        drawOrbit(m, moonColor(m), state.knownOrbitAlpha, m.g === "Galilean" ? 1.2 : 0.85, false);
       }
     }
 
     // JMRD moon trails (crisp depth-cued)
     for (const m of visibleMoons) {
       if (!m.j || m === state.selected || m === state.hovered) continue;
-      drawOrbit(m, pal.colors[m.layer], pal.light ? 0.78 : 0.72, m.my ? 1.7 : 1.45, true);
+      drawOrbit(m, moonColor(m), pal.light ? 0.78 : 0.72, m.my ? 1.7 : 1.45, true);
     }
 
     // Hovered & Selected moon trails + apsides + nodal line
@@ -626,7 +700,7 @@
     if (state.selected && state.layers[state.selected.layer]) emphasis.push({ m: state.selected, isSel: true });
 
     for (const { m, isSel } of emphasis) {
-      const col = pal.colors[m.layer];
+      const col = moonColor(m);
       drawOrbit(m, col, 0.98, isSel ? 2.8 : 2.2, false);
       if (isSel) {
         // Line of nodes (ascending <-> descending on ecliptic plane)
@@ -662,6 +736,17 @@
       }
     }
 
+    function moonLabel(m, x, y) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = pal.canvasBg;
+      ctx.strokeText(m.n, x, y);
+      ctx.fillStyle = moonColor(m);
+      ctx.fillText(m.n, x, y);
+      ctx.restore();
+    }
+
     // 4. Depth-Sorted Bodies (Jupiter + All Visible Moons)
     const drawList = [];
     if (pJup) {
@@ -674,7 +759,7 @@
       if (!p) continue;
       if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) continue;
       drawList.push({ type: "moon", m, z: p.z, p });
-      hitMarkers.push({ m, x: p.x, y: p.y, z: p.z, r: m.j ? 10 : 7 });
+      hitMarkers.push({ m, x: p.x, y: p.y, r: m.j ? 10 : 7 });
     }
     // Back-to-front painter's sort
     drawList.sort((a, b) => b.z - a.z);
@@ -707,7 +792,7 @@
       }
 
       const { m, p } = item;
-      const col = pal.colors[m.layer];
+      const col = moonColor(m);
       const isSel = m === state.selected;
       const isHov = m === state.hovered;
 
@@ -724,26 +809,27 @@
           ctx.stroke();
           ctx.restore();
         }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(Math.PI / 4);
+        const half = sz / Math.SQRT2;
         ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.moveTo(p.x, p.y - sz);
-        ctx.lineTo(p.x + sz, p.y);
-        ctx.lineTo(p.x, p.y + sz);
-        ctx.lineTo(p.x - sz, p.y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = pal.light ? "#ffffff" : "#070b14";
-        ctx.lineWidth = 1.25;
+        ctx.rect(-half, -half, half * 2, half * 2);
+        if (!m.my) ctx.rect(-half / 2, -half / 2, half, half);
+        ctx.fill("evenodd");
+        ctx.strokeStyle = pal.canvasBg;
+        ctx.lineWidth = 0.8;
         ctx.stroke();
+        ctx.restore();
 
         if ((state.showJmrdLabels && state.dist > 8) || isSel || isHov) {
           ctx.font = (isSel || isHov ? "600 12px " : "500 11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
-          ctx.fillStyle = isSel ? pal.selectGlow : col;
-          ctx.fillText(m.n, p.x + sz + 4, p.y + 4);
+          moonLabel(m, p.x + sz + 4, p.y + 4);
         }
       } else {
         // Known Moon: clean circle
-        const rad = isSel ? 5.5 : (isHov ? 4.8 : (m.g === "Galilean" ? 3.8 : 2.6));
+        const rad = isSel ? 5.5 : (isHov ? 4.8 : 2.6);
         if (isSel || isHov) {
           ctx.strokeStyle = pal.selectGlow;
           ctx.lineWidth = 1.6;
@@ -755,8 +841,7 @@
         ctx.fill();
         if (isSel || isHov || (state.showKnownLabels && MAJOR_KNOWN.has(m.n)) || (state.dist < 8 && m.a < 3)) {
           ctx.font = (isSel ? "600 12px " : "11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
-          ctx.fillStyle = isSel ? pal.selectGlow : pal.muted;
-          ctx.fillText(m.n, p.x + rad + 4, p.y + 3.5);
+          moonLabel(m, p.x + rad + 4, p.y + 3.5);
         }
       }
     }
@@ -767,134 +852,550 @@
     hudCam.textContent = "d = " + state.dist.toFixed(1) + " Mkm";
   }
 
-  // === DRAW 2D (a, i) & (a, e) DYNAMICAL FAMILY PLOTS ===
-  function draw2D(W, H) {
-    ctx.fillStyle = pal.canvasBg;
-    ctx.fillRect(0, 0, W, H);
-    hitMarkers = [];
+  // Inlined by stage 6 inside the viewer: same catalog, filters, selection and palette.
+const atlas = (() => {
+  const $ = (id) => document.getElementById(id);
+  const plot = $("polarPlot"), mode = $("atlasMode"), group = $("atlasGroup");
+  const W = 1080, limit = 40, rad = DEG, halfHill = 25.1;
+  const num = (n, d = 2) => n.toFixed(d);
+  const escapeText = (s) =>
+    String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll(
+      '"',
+      "&quot;",
+    );
+  let H, cy, R, unit, fs, small, origin, points = [], zoom = 1, dx = 0, dy = 0;
+  let ink, accent, grid, spoke, halo, frame = 0;
 
-    const isStack = W < 680;
-    const padL = 56, padR = 24, padT = 84, padB = 46, gap = isStack ? 72 : 46;
-    const panels = isStack
-      ? [
-          { x: padL, y: padT, w: W - padL - padR, h: (H - padT - padB - gap) * 0.5, yKey: "i", yMin: 0, yMax: 180, yLabel: "Inclination i (\u00b0)", title: "Semi-Major Axis vs. Inclination (a, i)" },
-          { x: padL, y: padT + (H - padT - padB - gap) * 0.5 + gap, w: W - padL - padR, h: (H - padT - padB - gap) * 0.5, yKey: "e", yMin: 0, yMax: 0.72, yLabel: "Eccentricity e", title: "Semi-Major Axis vs. Eccentricity (a, e)" }
-        ]
-      : [
-          { x: padL, y: padT, w: (W - padL - padR - gap) * 0.52, h: H - padT - padB, yKey: "i", yMin: 0, yMax: 180, yLabel: "Inclination i (\u00b0)", title: "Semi-Major Axis vs. Inclination (a, i)" },
-          { x: padL + (W - padL - padR - gap) * 0.52 + gap, y: padT, w: (W - padL - padR - gap) * 0.48, h: H - padT - padB, yKey: "e", yMin: 0, yMax: 0.72, yLabel: "Eccentricity e", title: "Semi-Major Axis vs. Eccentricity (a, e)" }
-        ];
-
-    const aMin = 0, aMax = 28;
-    const visibleMoons = MOONS.filter(m => state.layers[m.layer]);
-
-    for (const pn of panels) {
-      const sx = a => pn.x + ((a - aMin) / (aMax - aMin)) * pn.w;
-      const sy = v => pn.y + pn.h - ((v - pn.yMin) / (pn.yMax - pn.yMin)) * pn.h;
-
-      // Panel title
-      ctx.fillStyle = pal.fg;
-      ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(pn.title, pn.x, pn.y - 12);
-
-      // Grid lines
-      ctx.strokeStyle = pal.gridLine;
-      ctx.lineWidth = 1;
-      for (let a = 0; a <= 28; a += 4) {
-        const px = sx(a);
-        ctx.beginPath(); ctx.moveTo(px, pn.y); ctx.lineTo(px, pn.y + pn.h); ctx.stroke();
-        ctx.fillStyle = pal.gridText;
-        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText(String(a), px - 6, pn.y + pn.h + 16);
+  function geometry() {
+    small = plot.clientWidth < 630;
+    const previousR = R, previousOffset = cy - H / 2;
+    H = small ? 708 : 628;
+    cy = small ? 558 : 525;
+    R = small ? 460 : 484;
+    fs = small ? 28 : 16;
+    if (previousR && previousR !== R && zoom > 1) {
+      // Preserve the physical point at the centre when the layout changes.
+      dx *= R / previousR;
+      dy = (dy + previousOffset) * R / previousR + H / 2 - cy;
+    }
+    unit = R / limit * zoom;
+    origin = [W / 2 + dx, cy + dy];
+    plot.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    ink = pal.light ? "#475569" : "#b3c4d8";
+    accent = pal.light ? "#a34932" : "#f9b695";
+    grid = pal.light ? "#b7c6d5" : "#3c506a";
+    spoke = pal.light ? "#d5a398" : "#704b47";
+    halo = `paint-order="stroke" stroke="${pal.canvasBg}" stroke-width="5" stroke-linejoin="round"`;
+  }
+  function values(m) {
+    if (mode.value === "epoch" || !m.mean) return m;
+    const { a, e, P, i, jorb } = m.mean;
+    return { a, e, P, i: mode.value === "jorb" ? jorb : i, q: a * (1 - e), Q: a * (1 + e) };
+  }
+  function eligible(m) {
+    return mode.value === "epoch" || !!m.mean;
+  }
+  function pos(d, i) {
+    return [origin[0] + d * unit * Math.cos(i * rad), origin[1] - d * unit * Math.sin(i * rad)];
+  }
+  const line = ([x, y], [u, v], s, w = 1, opt = "") =>
+    `<path d="M${x} ${y}L${u} ${v}" stroke="${s}" stroke-width="${w}" ${opt}/>`;
+  const circle = ([x, y], r, s, w, opt = "") =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${s}" stroke-width="${w}" ${opt}/>`;
+  const text = ([x, y], str, size = fs, c = ink, anchor = "middle", weight = 450, opt = "") =>
+    `<text x="${x}" y="${y}" fill="${c}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" ${opt}>${
+      escapeText(str)
+    }</text>`;
+  const step = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  // Restrict paths to visible sections even at 300×. In particular, never ask
+  // the SVG renderer to dash a full, mostly off-screen 450,000-unit arc.
+  function visibleArcs(r) {
+    const [x, y] = origin, cuts = [0, 180];
+    for (const edge of [-6, W + 6]) {
+      const u = (edge - x) / r;
+      if (Math.abs(u) < 1) cuts.push(Math.acos(u) / rad);
+    }
+    for (const edge of [-6, H + 6]) {
+      const u = (y - edge) / r;
+      if (u > 0 && u < 1) {
+        const i = Math.asin(u) / rad;
+        cuts.push(i, 180 - i);
       }
-      const yStep = pn.yKey === "i" ? 30 : 0.1;
-      for (let v = pn.yMin; v <= pn.yMax + 1e-6; v += yStep) {
-        const py = sy(v);
-        ctx.beginPath(); ctx.moveTo(pn.x, py); ctx.lineTo(pn.x + pn.w, py); ctx.stroke();
-        ctx.fillStyle = pal.gridText;
-        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-        const lbl = pn.yKey === "i" ? (Math.round(v) + "\u00b0") : v.toFixed(1);
-        ctx.fillText(lbl, pn.x - 36, py + 4);
+    }
+    cuts.sort((a, b) => a - b);
+    const parts = [];
+    for (let j = 1; j < cuts.length; j++) {
+      const lo = cuts[j - 1], hi = cuts[j], mid = (lo + hi) * rad / 2;
+      const u = x + r * Math.cos(mid), v = y - r * Math.sin(mid);
+      if (hi > lo && u >= -6 && u <= W + 6 && v >= -6 && v <= H + 6) parts.push([lo, hi]);
+    }
+    return parts;
+  }
+  // Parametric segment clipping, also used for spans with both endpoints off screen.
+  function clipLine(a, b) {
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 2; k++) {
+      const delta = b[k] - a[k], max = (k ? H : W) + 6;
+      if (!delta) {
+        if (a[k] < -6 || a[k] > max) return null;
+        continue;
       }
-
-      // 90 deg prograde/retrograde divider on (a, i)
-      if (pn.yKey === "i") {
-        const py90 = sy(90);
-        ctx.save();
-        ctx.strokeStyle = pal.muted;
-        ctx.globalAlpha = 0.45;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath(); ctx.moveTo(pn.x, py90); ctx.lineTo(pn.x + pn.w, py90); ctx.stroke();
-        ctx.restore();
-        ctx.fillStyle = pal.gridText;
-        ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText("Retrograde (i > 90\u00b0)", pn.x + 8, py90 - 6);
-        ctx.fillText("Prograde (i < 90\u00b0)", pn.x + 8, py90 + 14);
-      }
-
-      // Frame border
-      ctx.strokeStyle = pal.border;
-      ctx.strokeRect(pn.x, pn.y, pn.w, pn.h);
-
-      // Axis labels
-      ctx.fillStyle = pal.muted;
-      ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText("Semi-major axis a (Mkm)", pn.x + pn.w * 0.5 - 68, pn.y + pn.h + 34);
-
-      // Plot known first, then JMRD on top
-      const ordered = [...visibleMoons.filter(m => !m.j), ...visibleMoons.filter(m => m.j)];
-      for (const m of ordered) {
-        const px = sx(m.a);
-        const py = sy(m[pn.yKey]);
-        const col = pal.colors[m.layer];
-        const isSel = m === state.selected;
-        const isHov = m === state.hovered;
-        hitMarkers.push({ m, x: px, y: py, z: m.j ? 1 : 2, r: m.j ? 10 : 7 });
-
-        if (m.j) {
-          const sz = isSel ? 7 : (isHov ? 6.5 : 5.2);
-          if (isSel || isHov) {
-            ctx.strokeStyle = pal.selectGlow; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.arc(px, py, sz + 4, 0, Math.PI * 2); ctx.stroke();
-          }
-          ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.moveTo(px, py - sz); ctx.lineTo(px + sz, py); ctx.lineTo(px, py + sz); ctx.lineTo(px - sz, py);
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = pal.light ? "#ffffff" : "#070b14";
-          ctx.lineWidth = 1.1; ctx.stroke();
-          if (isSel || isHov) {
-            ctx.fillStyle = pal.selectGlow;
-            ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
-            const labelWidth = ctx.measureText(m.n).width;
-            const labelX = px + labelWidth + 12 > pn.x + pn.w ? px - labelWidth - 12 : px + 12;
-            ctx.fillText(m.n, labelX, py + 4);
-          }
-        } else {
-          const rad = isSel ? 5.2 : (isHov ? 4.5 : 3.2);
-          if (isSel || isHov) {
-            ctx.strokeStyle = pal.selectGlow; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(px, py, rad + 3, 0, Math.PI * 2); ctx.stroke();
-          }
-          ctx.fillStyle = col;
-          ctx.globalAlpha = isSel || isHov ? 1 : 0.72;
-          ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
-          if (isSel || isHov) {
-            ctx.fillStyle = pal.selectGlow;
-            ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
-            ctx.fillText(m.n, px + 8, py + 4);
-          }
+      const l = (-6 - a[k]) / delta, h = (max - a[k]) / delta;
+      lo = Math.max(lo, Math.min(l, h));
+      hi = Math.min(hi, Math.max(l, h));
+      if (hi <= lo) return null;
+    }
+    return [step(a, b, lo), step(a, b, hi)];
+  }
+  function spacing(minimum) {
+    const mag = 10 ** Math.floor(Math.log10(minimum));
+    return mag * [1, 2, 2.5, 5, 10].find((n) => n * mag >= minimum);
+  }
+  function zoomGrid() {
+    const [x, y] = origin, reach = limit * unit;
+    const near = Math.hypot(Math.max(-x, x - W, 0), Math.max(-y, y - H, 0));
+    const far = Math.hypot(Math.max(Math.abs(x), Math.abs(x - W)), Math.max(Math.abs(y), Math.abs(y - H)));
+    const interval = spacing((small ? 126 : 94) / unit);
+    const first = Math.max(1, Math.ceil((near - 7) / (interval * unit)));
+    const last = Math.min(Math.floor((far + 7) / (interval * unit)), Math.floor((limit - 1e-6) / interval));
+    let paths = "", labels = "";
+    // Avoid placing text on top of markers or the selection label.
+    const size = small ? 29 : 17;
+    const boxes = [];
+    for (const { xy: [u, v], r, m } of points) {
+      const pad = r + 5;
+      if (u > -pad && u < W + pad && v > -pad && v < H + pad) {
+        boxes.push([u - pad, v - pad, u + pad, v + pad]);
+        if (m === state.selected) {
+          boxes.push([u - (u < 540 ? 10 : 240), v - 78, u + (u < 540 ? 240 : 10), v + 78]);
         }
       }
     }
-    hudDate.textContent = "Dynamical Families";
-    hudCam.textContent = visibleMoons.length + " moons shown";
+    function label([u, v], angle, str, colour, cls) {
+      const w = size * str.length * .29 + 6, h = size * .66 + 4;
+      const c = Math.abs(Math.cos(angle * rad)), s = Math.abs(Math.sin(angle * rad));
+      const l = u - w * c - h * s, r = u + w * c + h * s, t = v - w * s - h * c, b = v + w * s + h * c;
+      if (
+        l < 8 || r > W - 8 || t < 6 || b > H - 6 ||
+        boxes.some((a) => l < a[2] && r > a[0] && t < a[3] && b > a[1])
+      ) return false;
+      boxes.push([l, t, r, b]);
+      labels += text(
+        [0, size * .34],
+        str,
+        size,
+        colour,
+        "middle",
+        500,
+        `${halo} class="${cls}" transform="translate(${u} ${v}) rotate(${angle})"`,
+      );
+      return true;
+    }
+    function ring(d, col, width, style, caption) {
+      const radius = d * unit;
+      if (radius < near - 7 || radius > far + 7) return;
+      for (const [lo, hi] of visibleArcs(radius)) {
+        const [u, v] = pos(d, lo), [a, b] = pos(d, hi);
+        paths +=
+          `<path d="M${u} ${v}A${radius} ${radius} 0 0 0 ${a} ${b}" fill="none" stroke="${col}" stroke-width="${width}" ${style}/>`;
+        const length = radius * (hi - lo) * rad;
+        if (!caption || length < size * caption.length * .72) continue;
+        // Keep each label tangent, upright and near one end of the visible section.
+        for (const f of [.18, .82, .33, .67, .5]) {
+          const i = lo + f * (hi - lo);
+          if (label(pos(d, i), 90 - i, caption, d === halfHill ? accent : ink, "distance-label")) break;
+        }
+      }
+    }
+    ring(halfHill, accent, 1.65, 'stroke-dasharray="7 5"', `½ Hill · ${halfHill} Gm`);
+    for (let j = first; j <= last; j++) {
+      const d = +num(j * interval, 5);
+      if (Math.abs(d - halfHill) * unit > 18) ring(d, grid, 1.2, 'stroke-dasharray="3 5"', `${d} Gm`);
+    }
+    ring(limit, ink, 1.6, "", `${limit} Gm`);
+    // Choose an angular step based on the radius within the view, not the full disk.
+    const radius = Math.min(reach, Math.max(395, Math.hypot(x - W / 2, y - H / 2)));
+    const stepDeg =
+      [.05, .1, .2, .25, .5, 1, 2, 2.5, 5, 10, 15, 30].find((i) => i * rad * radius >= (small ? 164 : 122)) ||
+      30;
+    let lo = 0, hi = 180;
+    if (y < -6) return { paths, labels };
+    if (y >= 0 && near > 0) {
+      const angles = [];
+      for (const u of [0, W]) {
+        for (const v of [0, Math.min(y, H)]) angles.push(Math.atan2(y - v, u - x) / rad);
+      }
+      lo = Math.min(...angles);
+      hi = Math.max(...angles);
+    }
+    for (let k = Math.max(0, Math.floor(lo / stepDeg)); k <= Math.ceil(hi / stepDeg); k++) {
+      const i = +num(k * stepDeg, 4);
+      if (i > 180) break;
+      const ends = clipLine(origin, pos(limit, i));
+      if (!ends) continue;
+      const [a, b] = ends, axis = i === 0 || i === 180;
+      paths += line(a, b, axis ? ink : spoke, axis ? 1.6 : 1.1, axis ? "" : 'stroke-dasharray="7 5 2 5"');
+      for (const f of [.84, .16, .7, .3, .5]) {
+        const pt = step(a, b, f);
+        if (Math.hypot(pt[0] - x, pt[1] - y) < 120) continue;
+        if (label(pt, i > 90 ? 180 - i : -i, `${i}°`, axis ? ink : accent, "angle-label")) break;
+      }
+    }
+    return { paths, labels };
   }
+  function overviewGrid() {
+    let t = "";
+    function arc(d, col, w = 1, opt = "") {
+      const [x, y] = pos(d, 180), r = d * unit;
+      return `<path d="M${x} ${y}a${r} ${r} 0 0 1 ${
+        2 * r
+      } 0" fill="none" stroke="${col}" stroke-width="${w}" ${opt}/>`;
+    }
+    for (let d = 5; d < limit; d += 5) t += arc(d, grid, 1, 'stroke-dasharray="4 5"');
+    for (let i = 15; i < 180; i += 15) {
+      t += line(origin, pos(limit, i), grid, 1, i === 90 ? "" : 'stroke-dasharray="3 5"');
+    }
+    t += arc(halfHill, accent, 1.65, 'stroke-dasharray="7 5"');
+    t += arc(limit, ink, 1.6) + line(pos(limit, 180), pos(limit, 0), ink, 1.6);
+    for (let i = 0; i <= 180; i += 5) {
+      t += line(pos(limit, i), pos(limit - (i % 15 ? 6 : 12) / unit, i), ink, 1.5);
+      if (!(i % (small ? 30 : 15))) {
+        let [x, y] = pos(limit + (small ? 39 : 28) / unit, i);
+        t += text([x, y + fs * .34], i + "°");
+      }
+    }
+    for (let j = -8; j <= 8; j++) {
+      const d = Math.abs(j) * 5, p = pos(d, j < 0 ? 180 : 0);
+      t += line(p, [p[0], p[1] + 7], ink, 1.4);
+      if (small && j % 2) continue;
+      t += text([p[0], p[1] + (small ? 39 : 27)], d);
+    }
+    t += text(
+      [W / 2, cy - halfHill * unit - (small ? 18 : 13)],
+      "½ Hill radius",
+      fs,
+      accent,
+      "middle",
+      520,
+      halo,
+    );
+    t += text([W / 2, H - (small ? 38 : 28)], "Semi-major axis  ·  million km", fs + 2, ink, "middle", 540);
+    const retrograde = points.filter((p) => p.i >= 90).length;
+    for (const left of [true, false]) {
+      const pad = small ? 30 : 26;
+      const x = left ? pad : W - pad, y = small ? 52 : 36;
+      const anchor = left ? "start" : "end";
+      const n = left ? retrograde : points.length - retrograde;
+      t += text([x, y], left ? "RETROGRADE" : "PROGRADE", fs, ink, anchor, 600, 'letter-spacing="2"');
+      t += text(
+        [x, y + fs * 1.4],
+        `${n} ${n === 1 ? "moon" : "moons"}`,
+        fs,
+        ink,
+        anchor,
+        450,
+        'class="direction-count"',
+      );
+    }
+    return { paths: t, labels: "" };
+  }
+  // Equal outer area at the same diameter: πr² for a circle, 2s² for a
+  // diamond with half-diagonal s. Relax the overview cap as clusters spread out.
+  function markerRadius(m) {
+    const d = Math.sqrt(m.diameter ?? 2);
+    const regular = m.g === "Galilean" || m.g === "Inner";
+    const r = regular ? Math.min(5, 2 + 0.05 * d) : Math.min(14 * Math.sqrt(zoom), 2.55 * d);
+    return .6 * r * (m.j ? Math.sqrt(Math.PI / 2) : 1);
+  }
+
+  function marker(p) {
+    const { m, xy: [x, y], r, color } = p;
+    const hollow = m.j && !m.my;
+    const width = small ? 1.8 : 1.1;
+    const opacity = hollow ? 0 : m.j ? .36 : .14;
+    const opts = `class="moon" data-name="${
+      escapeText(m.n)
+    }" fill="${color}" fill-opacity="${opacity}" stroke="${color}" stroke-width="${width}"`;
+    return m.j
+      ? `<path d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}Z" ${opts}/>`
+      : `<circle cx="${x}" cy="${y}" r="${r}" ${opts}/>`;
+  }
+  function callouts(selected) {
+    let t = "";
+    if (zoom === 1) {
+      // Label the best-known member of each cluster. Leave the selected label clear.
+      const anchors = [
+        ["Pasiphae", -44, -85],
+        ["Ananke", 68, -70],
+        ["Carme", -32, 48],
+        ["Himalia", 57, 37],
+        ["Carpo", 40, -52],
+        ["Themisto", -36, -23],
+        ["Valetudo", 71, 5],
+      ];
+      for (const [name, ox, oy] of anchors) {
+        if (small && !["Carme", "Ananke", "Himalia"].includes(name)) continue;
+        const p = points.find((p) => p.m.n === name);
+        if (!p || p === selected) continue;
+        const [x, y] = p.xy, side = Math.sign(ox);
+        const to = [x + ox, y + oy];
+        if (selected) {
+          const [sx, sy] = selected.xy, offset = small ? 78 : 55;
+          const lx = sx + (sx < W / 2 ? offset : -offset);
+          if (Math.abs(lx - to[0]) < fs * 6 && Math.abs(sy - offset - to[1]) < fs * 1.5) continue;
+        }
+        t += line(step(p.xy, to, (p.r + 3) / Math.hypot(ox, oy)), to, p.color, 1.2);
+        t += text(
+          [to[0] + side * 5, to[1] + fs * .33],
+          name,
+          fs + 1,
+          p.color,
+          side < 0 ? "end" : "start",
+          600,
+          halo,
+        );
+      }
+    }
+    if (selected && selected.visible) {
+      const { xy, r, m, color } = selected;
+      t += circle(xy, r + 5, pal.canvasBg, 5) + circle(xy, r + 5, color, 2) + marker(selected);
+      const side = xy[0] < W / 2 ? 1 : -1, off = small ? 78 : 55;
+      const to = [xy[0] + side * off, xy[1] + (xy[1] < 100 ? off : -off)];
+      t += line(step(xy, to, (r + 7) / Math.hypot(off, off)), to, color, 1.7);
+      t += text(
+        [to[0] + side * 6, to[1] + 6],
+        m.n,
+        fs + 3,
+        color,
+        side > 0 ? "start" : "end",
+        650,
+        halo,
+      );
+    }
+    return t;
+  }
+  function draw() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    if (state.view !== "2d") return;
+    tip.hidden = true;
+    geometry();
+    const shown = MOONS.filter((m) => state.layers[m.layer] && eligible(m));
+    points = shown.map((m) => {
+      const { a, i, q, Q } = values(m), xy = pos(a, i), [x, y] = xy;
+      const r = markerRadius(m) * (small ? 1.5 : 1) * Math.min(1.65, zoom ** .15);
+      const visible = x >= -r && x <= W + r && y >= -r && y <= H + r;
+      return { m, xy, i, q, Q, r, visible, color: moonColor(m) };
+    }).sort((a, b) => a.m.j - b.m.j || b.r - a.r);
+    const fg = points.find((p) => p.m === state.selected);
+    const { paths, labels } = zoom > 1 ? zoomGrid() : overviewGrid();
+    let t =
+      `<rect width="${W}" height="${H}" fill="${pal.canvasBg}"/><g font-family="system-ui, sans-serif">` +
+      paths;
+    if ($("atlasSpans").checked) {
+      for (const p of points) {
+        if (p === fg) continue;
+        const ends = clipLine(pos(p.q, p.i), pos(p.Q, p.i));
+        if (!ends) continue;
+        const opacity = zoom > 1 ? (pal.light ? .065 : .13) : p.m.g === "Carme" ? .12 : p.i > 90 ? .22 : .5;
+        t += line(...ends, p.color, small ? 2.7 : 1.9, `class="span" opacity="${opacity}"`);
+      }
+      if (fg) {
+        const ends = clipLine(pos(fg.q, fg.i), pos(fg.Q, fg.i));
+        if (ends) t += line(...ends, fg.color, small ? 4 : 3, 'class="span"');
+      }
+    }
+    t += labels;
+    for (const p of points) if (p.visible && p !== fg) t += marker(p);
+    plot.innerHTML = t + callouts(fg) + "</g>";
+    $("atlasCount").textContent = `${points.filter((p) => p.visible).length} of ${points.length} in view · ${
+      zoom.toFixed(zoom >= 10 ? 0 : 1)
+    }×`;
+    $("atlasMinus").disabled = zoom === 1;
+    $("atlasPlus").disabled = zoom === 300;
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+    tip.hidden = true;
+  }
+  function reset() {
+    zoom = 1;
+    dx = dy = 0;
+    schedule();
+  }
+  function zoomAt(k, [x, y] = [W / 2, H / 2]) {
+    const next = Math.max(1, Math.min(300, k));
+    if (next === 1) return reset();
+    const ratio = next / zoom;
+    dx = (dx + W / 2 - x) * ratio + x - W / 2;
+    dy = (dy + cy - y) * ratio + y - cy;
+    zoom = next;
+    schedule();
+  }
+  // Fit marker centres, not full spans: dense families should fill the plot.
+  function fit(moons) {
+    if (!moons.length) return;
+    geometry();
+    const xs = [], ys = [];
+    for (const m of moons) {
+      const { a, i } = values(m);
+      xs.push(a * Math.cos(i * rad));
+      ys.push(a * Math.sin(i * rad));
+    }
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const unit0 = R / limit;
+    const minWidth = moons.length === 1 ? Math.max(.25, values(moons[0]).a * .21) : .25;
+    zoom = Math.min(
+      300,
+      .77 * W / (unit0 * Math.max(minWidth, x1 - x0)),
+      .68 * H / (unit0 * Math.max(.14, y1 - y0)),
+    );
+    if (zoom <= 1) return reset();
+    dx = -(x0 + x1) / 2 * unit0 * zoom;
+    dy = H / 2 - cy + (y0 + y1) / 2 * unit0 * zoom;
+    schedule();
+  }
+  function cursor(e) {
+    const rect = plot.getBoundingClientRect();
+    return [(e.clientX - rect.left) * W / rect.width, (e.clientY - rect.top) * H / rect.height];
+  }
+  function hit([x, y]) {
+    let best = null, distance = Infinity;
+    for (const p of points) {
+      if (!p.visible) continue;
+      const d = Math.hypot(p.xy[0] - x, p.xy[1] - y);
+      if (d < distance && d <= Math.max(p.r + (small ? 12 : 6), small ? 18 : 9)) {
+        best = p;
+        distance = d;
+      }
+    }
+    return best;
+  }
+  const tip = $("atlasTip");
+  function hover(e) {
+    const p = hit(cursor(e));
+    plot.style.cursor = p ? "pointer" : "grab";
+    tip.hidden = !p;
+    if (!p) return;
+    const { m } = p, { a, i, e: ecc } = values(m);
+    tip.innerHTML = `${symbol(moonColor(m), m.j, m.my)} <strong>${escapeText(m.n)}</strong> · ${
+      escapeText(m.g)
+    }<br>${orbitLabel(m)}<br>${diameterLabel(m)}<br>${a.toFixed(3)} Gm · ${i.toFixed(2)}° · e ${
+      ecc.toFixed(3)
+    }`;
+    const rect = plot.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+    tip.style.left = Math.max(4, x + tip.offsetWidth + 20 > rect.width ? x - tip.offsetWidth - 15 : x + 15) +
+      "px";
+    tip.style.top = Math.max(4, Math.min(y - 30, rect.height - tip.offsetHeight - 5)) + "px";
+  }
+  const pointers = new Map();
+  let start, moved;
+  plot.onpointerdown = (e) => {
+    plot.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, cursor(e));
+    start = [e.clientX, e.clientY];
+    moved = pointers.size > 1;
+    tip.hidden = true;
+  };
+  plot.onpointermove = (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return hover(e);
+    if (!moved && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 3) return;
+    moved = true;
+    const xy = cursor(e);
+    if (pointers.size === 2) {
+      const [x, y] = Array.from(pointers.values()).find((p) => p !== prev);
+      const dist = (p) => Math.hypot(p[0] - x, p[1] - y);
+      zoomAt(zoom * dist(xy) / Math.max(1, dist(prev)), [x, y]);
+    } else if (zoom > 1) {
+      dx += xy[0] - prev[0];
+      dy += xy[1] - prev[1];
+      schedule();
+    }
+    pointers.set(e.pointerId, xy);
+  };
+  plot.onpointerup = (e) => {
+    if (pointers.delete(e.pointerId) && !moved) {
+      const p = hit(cursor(e));
+      selectMoon(p?.m || null);
+    }
+  };
+  plot.onlostpointercapture = plot.onpointercancel = (e) => pointers.delete(e.pointerId);
+  plot.onpointerleave = () => tip.hidden = true;
+  plot.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1);
+    zoomAt(zoom * Math.exp(-delta * .0016), cursor(e));
+  }, { passive: false });
+  plot.ondblclick = reset;
+  function zoomButton(factor) {
+    const selected = points.find((p) => p.visible && p.m === state.selected);
+    zoomAt(zoom * factor, selected?.xy);
+  }
+  $("atlasPlus").onclick = () => zoomButton(1.5);
+  $("atlasMinus").onclick = () => zoomButton(1 / 1.5);
+  $("atlasReset").onclick = reset;
+  $("atlasSpans").onchange = schedule;
+  $("atlasSave").onclick = () => {
+    draw();
+    const copy = plot.cloneNode(true);
+    const key = $("spanKey").cloneNode(true);
+    const height = small ? 120 : 76;
+    copy.setAttribute("viewBox", `0 0 ${W} ${H + height}`);
+    // Cover the margin used for path clipping so it cannot bleed into the key.
+    const footer = copy.querySelector("rect").cloneNode();
+    footer.setAttribute("y", H);
+    footer.setAttribute("height", height);
+    copy.append(footer);
+    key.setAttribute("width", height * 2);
+    key.setAttribute("height", height);
+    key.setAttribute("x", W / 2 - height);
+    key.setAttribute("y", H);
+    key.setAttribute("color", pal.families.Himalia);
+    key.querySelector("g").setAttribute("color", ink);
+    copy.append(key);
+    const svg = new XMLSerializer().serializeToString(copy);
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `jupiter-${mode.value}.svg`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  for (const l of LAYERS.filter((l) => l.kind === "known")) group.add(new Option(l.label, l.key));
+  group.onchange = () => {
+    const key = group.value;
+    if (!key) return;
+    state.layers[key] = true;
+    renderLayerChips();
+    fit(MOONS.filter((m) => eligible(m) && m.g === key && state.layers[m.layer]));
+    group.value = "";
+  };
+  mode.onchange = () => {
+    if (state.selected && !eligible(state.selected)) state.selected = null;
+    updateInspector();
+    renderMoonList();
+    schedule();
+  };
+  // A single-opposition object has no long-term mean. Never present its
+  // osculating elements as a mean, or put them in a different reference plane.
+  function reveal(m) {
+    if (!m) return;
+    if (!eligible(m)) mode.value = "epoch";
+    if (zoom > 1 && plot.clientWidth) {
+      const { a, i } = values(m);
+      const [x, y] = pos(a, i);
+      if (x < 0 || x > W || y < 0 || y > H) fit([m]);
+    }
+  }
+  return { draw, values, reveal, fit, isMean: () => mode.value !== "epoch" };
+})();
+
 
   // === RESIZE & RENDER LOOP ===
   let canvasW = 800, canvasH = 540, dpr = 1;
   function resizeCanvas() {
+    if (state.view === "2d") return atlas.draw();
     const rect = stageWrap.getBoundingClientRect();
     canvasW = Math.max(300, Math.floor(rect.width));
     canvasH = Math.max(420, Math.floor(rect.height));
@@ -909,7 +1410,7 @@
 
   function render() {
     if (state.view === "3d") draw3D(canvasW, canvasH);
-    else draw2D(canvasW, canvasH);
+    else atlas.draw();
   }
 
   let lastTs = performance.now();
@@ -923,7 +1424,7 @@
       dirty = true;
     }
 
-    if (state.targetAnim) {
+    if (state.targetAnim && state.view === "3d") {
       const a = state.targetAnim;
       a.t = Math.min(1, a.t + dt * 3.5);
       const ease = 1 - Math.pow(1 - a.t, 3);
@@ -1010,14 +1511,16 @@
       render();
     }
     if (hit) {
-      tipTitle.textContent = hit.n + " · " + orbitLabel(hit);
-      tipSub.textContent = hit.g + " group" + (hit.j ? ` \u00b7 ${hit.arc}d arc \u00b7 ${hit.rms}" RMS` : ` \u00b7 P = ${hit.P} d`);
+      tipTitle.innerHTML = symbol(moonColor(hit), hit.j, hit.my) + " ";
+      tipTitle.append(hit.n + " · " + orbitLabel(hit));
+      tipSub.textContent = hit.g + " group" + (hit.j || hit.fit ? ` \u00b7 ${hit.arc}d arc \u00b7 ${hit.rms}" RMS` : ` \u00b7 P = ${hit.P.toFixed(2)} d`);
+      tipDiameter.textContent = diameterLabel(hit);
       tipElem.textContent = `a=${hit.a.toFixed(2)} Mkm  e=${hit.e.toFixed(3)}  i=${hit.i.toFixed(1)}\u00b0`;
-      const tx = Math.min(canvasW - 268, Math.max(10, mx + 14));
-      const ty = Math.min(canvasH - 86, Math.max(10, my - 12));
-      hoverTip.style.left = tx + "px";
-      hoverTip.style.top = ty + "px";
       hoverTip.classList.remove("hidden");
+      const w = hoverTip.offsetWidth, h = hoverTip.offsetHeight;
+      const tx = mx + w + 20 > canvasW ? mx - w - 14 : mx + 14;
+      hoverTip.style.left = Math.max(4, Math.min(tx, canvasW - w - 4)) + "px";
+      hoverTip.style.top = Math.max(4, Math.min(my - 12, canvasH - h - 4)) + "px";
     } else {
       hoverTip.classList.add("hidden");
     }
@@ -1054,6 +1557,7 @@
 
   // === SIDEBAR UI BUILDERS ===
   function selectMoon(m) {
+    if (state.view === "2d") atlas.reveal(m);
     state.selected = m;
     updateInspector();
     renderMoonList();
@@ -1071,23 +1575,25 @@
     const mt = document.getElementById("inspJmrdMeta");
 
     if (!m) {
-      sw.style.background = "transparent";
+      sw.hidden = true;
       nm.textContent = "No moon selected";
       bg.textContent = "";
-      gp.textContent = "Click any moon in the viewport or catalog list to inspect its 3D orbit.";
+      gp.textContent = "Click any moon in the viewport or catalog list to inspect its orbit.";
       lk.classList.add("hidden");
       gr.innerHTML = "";
       mt.classList.add("hidden");
       return;
     }
 
-    const col = pal.colors[m.layer];
-    sw.style.background = col;
-    sw.style.transform = m.j ? "rotate(45deg)" : "none";
+    sw.hidden = false;
+    sw.className = symbolClass(m.j, m.my);
+    sw.style.setProperty("--family", moonColor(m));
     nm.textContent = m.n;
     bg.textContent = orbitLabel(m);
-    const sense = m.i >= 90 ? "Retrograde" : "Prograde";
-    gp.textContent = `${m.g} group \u00b7 ${sense}` + (m.r ? ` \u00b7 R \u2248 ${m.r} km` : "");
+    const mean = state.view === "2d" && atlas.isMean();
+    const orbit = mean ? atlas.values(m) : m;
+    const sense = orbit.i >= 90 ? "Retrograde" : "Prograde";
+    gp.textContent = `${m.g} group · ${sense} · ${diameterLabel(m).replaceAll(" ", "\u00a0")}`;
 
     const notes = [];
     if (m.alias) notes.push(`Also designated ${m.alias}. Shared observations counted once.`);
@@ -1097,16 +1603,18 @@
     lk.classList.toggle("hidden", !notes.length);
 
     const cells = [
-      ["a (Mkm)", m.a.toFixed(3)],
-      [m.fixed_e != null ? "e (fixed)" : "e", m.e.toFixed(4)],
-      ["i (\u00b0)", m.i.toFixed(2) + "\u00b0"],
-      ["\u03a9 (\u00b0)", m.om.toFixed(1) + "\u00b0"],
-      ["\u03c9 (\u00b0)", m.w.toFixed(1) + "\u00b0"],
-      ["Period", m.P >= 10 ? (m.P.toFixed(1) + " d") : (m.P.toFixed(2) + " d")],
-      ["Periapsis q", m.q.toFixed(2) + " Mkm"],
-      ["Apoapsis Q", m.Q.toFixed(2) + " Mkm"],
-      [m.j && !m.my ? "M (illustrative)" : "M (2025)", m.M.toFixed(1) + "\u00b0"]
+      [mean ? "Mean a (Mkm)" : "a (Mkm)", orbit.a.toFixed(3)],
+      [m.fixed_e != null ? "e (fixed)" : "e", orbit.e.toFixed(4)],
+      ["i (\u00b0)", orbit.i.toFixed(2) + "\u00b0"],
+      ["Period", orbit.P >= 10 ? (orbit.P.toFixed(1) + " d") : (orbit.P.toFixed(2) + " d")],
+      [mean ? "a (1 − e)" : "Periapsis q", orbit.q.toFixed(2) + " Mkm"],
+      [mean ? "a (1 + e)" : "Apoapsis Q", orbit.Q.toFixed(2) + " Mkm"],
     ];
+    if (!mean) cells.push(
+      ["Ω (°)", m.om.toFixed(1) + "°"],
+      ["ω (°)", m.w.toFixed(1) + "°"],
+      [m.j && !m.my ? "M (illustrative)" : "M (2025)", m.M.toFixed(1) + "\u00b0"]
+    );
     gr.innerHTML = cells.map(([k, v]) => `
       <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
         <div class="text-xs text-[var(--muted-foreground)]">${k}</div>
@@ -1114,7 +1622,7 @@
       </div>
     `).join("");
 
-    if (m.j) {
+    if (m.j || m.fit) {
       mt.classList.remove("hidden");
       const arcStr = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
       mt.innerHTML = `
@@ -1129,18 +1637,24 @@
     }
   }
 
+  function symbolClass(candidate, longArc) {
+    return "moonSymbol" + (candidate ? (longArc ? " candidate" : " candidate single") : "");
+  }
+
+  function symbol(color, candidate, longArc) {
+    return `<span class="${symbolClass(candidate, longArc)}" style="--family:${color}"></span>`;
+  }
+
   function renderLayerChips() {
     const wrap = document.getElementById("layerChips");
     wrap.innerHTML = "";
     for (const l of LAYERS) {
       const cnt = MOONS.filter(m => m.layer === l.key).length;
       const active = state.layers[l.key];
-      const col = pal.colors[l.key];
+      const col = l.kind === "known" ? pal.families[l.key] : pal.muted;
       const btn = document.createElement("button");
       btn.className = `inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition font-medium ${active ? "chip-active" : "chip-inactive"}`;
-      const marker = l.shape === "diamond"
-        ? `<span class="inline-block w-2.5 h-2.5 shrink-0" style="background:${col};transform:rotate(45deg)"></span>`
-        : `<span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>`;
+      const marker = symbol(col, l.kind === "jmrd", l.key === "jmrd_my");
       btn.innerHTML = `${marker}<span>${l.label}</span><span class="font-mono text-[var(--muted-foreground)]">${cnt}</span>`;
       btn.onclick = () => {
         state.layers[l.key] = !state.layers[l.key];
@@ -1169,15 +1683,14 @@
 
     for (const m of filtered) {
       const isSel = m === state.selected;
-      const col = pal.colors[m.layer];
+      const col = moonColor(m);
       const row = document.createElement("button");
       row.className = `w-full text-left px-2 py-1.5 flex items-center justify-between gap-2 hover:bg-[var(--secondary)] transition rounded ${isSel ? "bg-[var(--secondary)]" : ""}`;
-      const shape = m.j
-        ? `<span class="inline-block w-2.5 h-2.5 shrink-0" style="background:${col};transform:rotate(45deg)"></span>`
-        : `<span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>`;
-      const rightTxt = m.j
-        ? `${m.arc >= 365 ? (m.arc / 365.25).toFixed(1) + "y" : m.arc.toFixed(0) + "d"} \u00b7 ${m.a.toFixed(1)}`
-        : `${m.a.toFixed(1)} Mkm \u00b7 ${m.i.toFixed(0)}\u00b0`;
+      const shape = symbol(col, m.j, m.my);
+      const orbit = state.view === "2d" ? atlas.values(m) : m;
+      const rightTxt = state.view === "2d" && atlas.isMean() && !m.mean ? "Epoch only" : m.j
+        ? `${m.arc >= 365 ? (m.arc / 365.25).toFixed(1) + "y" : m.arc.toFixed(0) + "d"} \u00b7 ${orbit.a.toFixed(1)}`
+        : `${orbit.a.toFixed(1)} Mkm \u00b7 ${orbit.i.toFixed(0)}\u00b0`;
       row.innerHTML = `
         <span class="flex items-center gap-2 min-w-0">
           ${shape}
@@ -1198,24 +1711,27 @@
   }
 
   // === WIRE CONTROLS ===
-  document.getElementById("btnView3D").onclick = () => {
-    state.view = "3d";
-    document.getElementById("btnView3D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-active";
-    document.getElementById("btnView2D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive";
-    document.getElementById("camPresets").classList.remove("hidden");
-    document.getElementById("zoomControls").classList.remove("hidden");
-    document.getElementById("controlsHint").classList.add("sm:block");
-    render();
-  };
-  document.getElementById("btnView2D").onclick = () => {
-    state.view = "2d";
-    document.getElementById("btnView2D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-active";
-    document.getElementById("btnView3D").className = "text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive";
-    document.getElementById("camPresets").classList.add("hidden");
-    document.getElementById("zoomControls").classList.add("hidden");
-    document.getElementById("controlsHint").classList.remove("sm:block");
-    render();
-  };
+  function setView(view) {
+    state.view = view;
+    state.hovered = null;
+    hoverTip.classList.add("hidden");
+    const polar = view === "2d";
+    if (polar) atlas.reveal(state.selected);
+    for (const id of ["btnView2D", "btnView3D"]) {
+      const btn = document.getElementById(id), active = (id === "btnView2D") === polar;
+      btn.classList.toggle("tab-active", active);
+      btn.classList.toggle("tab-inactive", !active);
+      btn.setAttribute("aria-pressed", active);
+    }
+    stageWrap.hidden = document.getElementById("timePanel").hidden = polar;
+    document.querySelector("main").classList.toggle("atlas-open", polar);
+    document.getElementById("atlasPanel").hidden = !polar;
+    updateInspector();
+    renderMoonList();
+    resizeCanvas();
+  }
+  document.getElementById("btnView3D").onclick = () => setView("3d");
+  document.getElementById("btnView2D").onclick = () => setView("2d");
 
   const PRESETS = {
     iso:      [0.72, 0.44, 68.0],
@@ -1262,7 +1778,11 @@
   document.getElementById("btnFocusSel").onclick = () => {
     const m = state.selected;
     if (!m) return;
-    if (state.view !== "3d") document.getElementById("btnView3D").click();
+    if (!state.layers[m.layer]) {
+      state.layers[m.layer] = true;
+      renderLayerChips();
+    }
+    if (state.view === "2d") return atlas.fit([m]);
     const d = Math.max(3.2, Math.min(85, m.Q * 2.4));
     animateCameraTo(state.yaw, 0.42, d, [0, 0, 0]);
   };
@@ -1294,19 +1814,26 @@
   // === LIVE THEME SYNC ===
   function onThemeChange() {
     pal = getPalette();
+    hoverTip.classList.add("hidden");
     renderLayerChips();
     updateInspector();
     renderMoonList();
     render();
   }
   window.addEventListener("themechange", onThemeChange);
+  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", e => {
+    if (document.documentElement.classList.contains("dark")) return;
+    document.documentElement.classList.toggle("light", e.matches);
+    onThemeChange();
+  });
+  new ResizeObserver(resizeCanvas).observe(stageWrap);
   window.addEventListener("resize", resizeCanvas);
 
   // === INIT ===
   renderLayerChips();
-  updateInspector();
-  renderMoonList();
-  resizeCanvas();
+  const openLinkedView = () => setView(location.hash === "#atlas" ? "2d" : "3d");
+  openLinkedView();
+  window.addEventListener("hashchange", openLinkedView);
   requestAnimationFrame(tick);
 })();
 </script>
