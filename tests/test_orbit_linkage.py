@@ -73,7 +73,7 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertEqual(len(rows), 25)
         self.assertEqual(set(rows), {k for k, v in info.items() if v["group"]})
         self.assertEqual(sum(r["multi_year"] for r in catalog), 22)
-        self.assertEqual(sum(r["n_obs"] for r in catalog), 578)
+        self.assertEqual(sum(r["n_obs"] for r in catalog), 582)
         self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 19, "Ananke": 3, "Himalia": 2, "Carpo": 1})
         self.assertEqual(rows["JMRD204"]["n_opp"], 5)
         self.assertEqual(rows["JMRD210"]["n_opp"], 7)
@@ -86,7 +86,7 @@ class OrbitLinkageTest(unittest.TestCase):
         for name, count in (("JMRD226", 30), ("JMRD241", 26)):
             self.assertEqual((rows[name]["n_obs"], rows[name]["n_opp"]), (count, 5))
             self.assertLess(rows[name]["max_res_arcsec"], 1.0)
-        self.assertEqual(rows["JMRD263"]["n_opp"], 3)
+        self.assertEqual(rows["JMRD263"]["n_opp"], 4)
         with (ORBITS_DIR / "jmrd_orbits.csv").open() as f:
             table = list(csv.DictReader(f))
         html = (VIZ_DIR / "jupiter_jmrd_3d_orbits.html").read_text()

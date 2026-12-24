@@ -79,7 +79,7 @@ class OrbitViewerTest(unittest.TestCase):
             total_obs += m["n_obs"]
             first_ln = mpc_lines[m["mpc_first_line"] - 1]
             self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
-        self.assertEqual(total_obs, 24562)
+        self.assertEqual(total_obs, 24566)
         ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.txt"
         self.assertTrue(ast_path.is_file())
         desigs = {l[:12].strip() for l in ast_path.read_text(encoding="ascii").splitlines() if l}

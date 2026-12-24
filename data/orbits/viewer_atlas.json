@@ -188,7 +188,7 @@
     "JMRD257": {"a_mean_mkm": 21.136, "e_mean": 0.2172, "i_ecl_mean_deg": 150.43, "i_jorb_mean_deg": 150.45, "P_mean_days": 627.76, "diameter_km": 2.26},
     "JMRD258": {"a_mean_mkm": 23.4805, "e_mean": 0.2659, "i_ecl_mean_deg": 164.5, "i_jorb_mean_deg": 164.56, "P_mean_days": 735.05, "diameter_km": 1.9},
     "JMRD261": {"a_mean_mkm": 23.2, "e_mean": 0.2548, "i_ecl_mean_deg": 164.26, "i_jorb_mean_deg": 164.31, "P_mean_days": 721.92, "diameter_km": 2.39},
-    "JMRD263": {"a_mean_mkm": 21.3168, "e_mean": 0.2142, "i_ecl_mean_deg": 148.49, "i_jorb_mean_deg": 148.5, "P_mean_days": 635.83, "diameter_km": 1.43},
+    "JMRD263": {"a_mean_mkm": 21.3169, "e_mean": 0.2142, "i_ecl_mean_deg": 148.49, "i_jorb_mean_deg": 148.5, "P_mean_days": 635.83, "diameter_km": 1.43},
     "K1054c1": {"a_mean_mkm": 11.9051, "e_mean": 0.1338, "i_ecl_mean_deg": 28.2, "i_jorb_mean_deg": 28.3, "P_mean_days": 265.37, "diameter_km": 2.71},
     "K705622": {"a_mean_mkm": 23.1547, "e_mean": 0.2615, "i_ecl_mean_deg": 164.78, "i_jorb_mean_deg": 164.8, "P_mean_days": 719.81, "diameter_km": 1.95},
     "Kale": {"a_mean_mkm": 23.0456, "e_mean": 0.2666, "i_ecl_mean_deg": 164.45, "i_jorb_mean_deg": 164.49, "P_mean_days": 714.72, "diameter_km": 3.55},
