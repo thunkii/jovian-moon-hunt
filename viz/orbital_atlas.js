@@ -246,25 +246,26 @@ const atlas = (() => {
     return { paths: t, labels: "" };
   }
   // Equal outer area at the same diameter: πr² for a circle, 2s² for a
-  // diamond with half-diagonal s. Relax the overview cap as clusters spread out.
+  // diamond with half-diagonal s, 4h² for a square with half-side h.
+  // Relax the overview cap as clusters spread out.
   function markerRadius(m) {
     const d = Math.sqrt(m.diameter ?? 2);
     const regular = m.g === "Galilean" || m.g === "Inner";
     const r = regular ? Math.min(5, 2 + 0.05 * d) : Math.min(14 * Math.sqrt(zoom), 2.55 * d);
-    return .6 * r * (m.j ? Math.sqrt(Math.PI / 2) : 1);
+    return .6 * r * (m.j ? Math.sqrt(Math.PI / 2) : m.x ? Math.sqrt(Math.PI) / 2 : 1);
   }
 
   function marker(p) {
     const { m, xy: [x, y], r, color } = p;
     const hollow = m.j && !m.my;
     const width = small ? 1.8 : 1.1;
-    const opacity = hollow ? 0 : m.j ? .36 : .14;
+    const opacity = hollow ? 0 : (m.j || m.x) ? .36 : .14;
     const opts = `class="moon" data-name="${
       escapeText(m.n)
     }" fill="${color}" fill-opacity="${opacity}" stroke="${color}" stroke-width="${width}"`;
-    return m.j
-      ? `<path d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}Z" ${opts}/>`
-      : `<circle cx="${x}" cy="${y}" r="${r}" ${opts}/>`;
+    if (m.j) return `<path d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}Z" ${opts}/>`;
+    if (m.x) return `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" ${opts}/>`;
+    return `<circle cx="${x}" cy="${y}" r="${r}" ${opts}/>`;
   }
   function callouts(selected) {
     let t = "";
@@ -332,7 +333,7 @@ const atlas = (() => {
       const r = markerRadius(m) * (small ? 1.5 : 1) * Math.min(1.65, zoom ** .15);
       const visible = x >= -r && x <= W + r && y >= -r && y <= H + r;
       return { m, xy, i, q, Q, r, visible, color: moonColor(m) };
-    }).sort((a, b) => a.m.j - b.m.j || b.r - a.r);
+    }).sort((a, b) => ((a.m.j ? 2 : a.m.x ? 1 : 0) - (b.m.j ? 2 : b.m.x ? 1 : 0)) || b.r - a.r);
     const fg = points.find((p) => p.m === state.selected);
     const { paths, labels } = zoom > 1 ? zoomGrid() : overviewGrid();
     let t =
@@ -424,7 +425,7 @@ const atlas = (() => {
     tip.hidden = !p;
     if (!p) return;
     const { m } = p, { a, i, e: ecc } = values(m);
-    tip.innerHTML = `${symbol(moonColor(m), m.j, m.my)} <strong>${escapeText(m.n)}</strong> · ${
+    tip.innerHTML = `${symbol(moonColor(m), m.j, m.my, m.x)} <strong>${escapeText(m.n)}</strong> · ${
       escapeText(m.g)
     }<br>${orbitLabel(m)}<br>${diameterLabel(m)}<br>${a.toFixed(3)} Gm · ${i.toFixed(2)}° · e ${
       ecc.toFixed(3)

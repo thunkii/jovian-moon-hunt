@@ -74,6 +74,7 @@
   .moonSymbol { display:inline-block; flex-shrink:0; width:10px; height:10px; border-radius:50%;
     background:var(--family); box-shadow:0 0 0 1px rgb(128 128 128 / 35%); }
   .moonSymbol.candidate { border-radius:1px; transform:rotate(45deg); }
+  .moonSymbol.extra { border-radius:1px; }
   .moonSymbol.single { border:2px solid var(--family); background:transparent; }
   .spanLegend { display:flex; align-items:center; gap:14px; }
   #spanKey { flex-shrink:0; color:#60a5fa; }
@@ -111,7 +112,7 @@
           </span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          __N_JMRD__ JMRD candidates (__N_MULTI__ long-arc, __N_SINGLE__ single-opposition) &middot; __N_KNOWN__ known moons (Horizons + __N_REFITS__ catalog refits)<br>
+          __N_JMRD__ JMRD candidates (__N_MULTI__ long-arc, __N_SINGLE__ single-opposition) &middot; __N_EXTRA__ other public candidates &middot; __N_KNOWN__ known moons (Horizons + __N_REFITS__ catalog refits)<br>
           JMRD single-opposition shapes use 2003 elements. Motion is illustrative, not a recovery prediction.
         </p>
       </div>
@@ -170,7 +171,7 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3 mt-2">
-            <strong>● Known</strong><strong>◆ Long-arc JMRD</strong><strong>◇ Single-opp JMRD</strong>
+            <strong>● Known</strong><strong>◆ Long-arc JMRD</strong><strong>◇ Single-opp JMRD</strong><strong>■ Other public</strong>
             <span>Color shows family. Marker area reflects diameter, capped for large moons.</span>
           </div>
           Means cover 2025–3025. Choose epoch to include single-opposition objects. Dashed arc: half the Hill radius at perihelion.
@@ -249,6 +250,10 @@
             <span>JMRD labels</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkExtraLabels" type="checkbox" checked class="rounded" />
+            <span>Other labels</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
             <input id="chkKnownLabels" type="checkbox" class="rounded" />
             <span>Major known</span>
           </label>
@@ -311,7 +316,7 @@
             <button id="btnLayerJmrd" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]">JMRD Only</button>
           </div>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)] mb-2">◆ JMRDs and ● known moons share family colors.</p>
+        <p class="text-xs text-[var(--muted-foreground)] mb-2">◆ JMRDs, ■ other public candidates, and ● known moons share family colors.</p>
         <div id="layerChips" class="flex flex-wrap gap-1.5"></div>
       </div>
 
@@ -322,6 +327,7 @@
           <div class="inline-flex rounded-md border border-[var(--border)] p-0.5 bg-[var(--background)] shrink-0">
             <button data-cat="all" class="cat-btn text-xs px-2 py-1 rounded tab-active">All</button>
             <button data-cat="jmrd" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">JMRD</button>
+            <button data-cat="extra" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">Other</button>
             <button data-cat="known" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">Known</button>
           </div>
         </div>
@@ -333,10 +339,10 @@
 
 <script>
 (() => {
-  // === EMBEDDED DATASET (__N_JMRD__ JMRD + __N_KNOWN__ known moons, J2000 Ecliptic, Epoch 2025-01-01) ===
+  // === EMBEDDED DATASET (__N_JMRD__ JMRD + __N_EXTRA__ other public + __N_KNOWN__ known moons, J2000 Ecliptic, Epoch 2025-01-01) ===
   const RAW = __MOONS_DATA__;
 
-  const MOONS = [...RAW.jmrd, ...RAW.known];
+  const MOONS = [...RAW.jmrd, ...(RAW.extra || []), ...RAW.known];
   const DEG = Math.PI / 180;
   const HILL_R = 53.1; // Mkm
   const EPOCH_MS = Date.UTC(2025, 0, 1, 0, 0, 0);
@@ -359,11 +365,13 @@
   const LAYERS = [
     { key: "jmrd_my", label: "JMRD long-arc", kind: "jmrd" },
     { key: "jmrd_2003", label: "JMRD single-opp", kind: "jmrd" },
+    { key: "extra", label: "Other public", kind: "extra" },
     ...Object.keys(FAMILY_COLORS).map(key => ({ key, label: key, kind: "known" }))
   ];
 
   function orbitLabel(m) {
     if (m.fit) return m.fit === "extended" ? "Known · extended" : "Known · refit";
+    if (m.x) return "Other public";
     if (!m.j) return "Known moon";
     if (m.my) return "JMRD long-arc";
     return m.fixed_e != null ? "Single-opp · fixed e" : "Single-opp";
@@ -371,6 +379,7 @@
 
   function layerKeyFor(m) {
     if (m.j) return m.my ? "jmrd_my" : "jmrd_2003";
+    if (m.x) return "extra";
     return m.g;
   }
 
@@ -479,6 +488,7 @@
     selected: MOONS.find(m => m.n === "JMRD263") || MOONS[0],
     hovered: null,
     showJmrdLabels: true,
+    showExtraLabels: true,
     showKnownLabels: false,
     showHill: true,
     showGrid: true,
@@ -683,9 +693,15 @@
     // Known moon trails
     if (state.knownOrbitAlpha > 0) {
       for (const m of visibleMoons) {
-        if (m.j || m === state.selected || m === state.hovered) continue;
+        if (m.j || m.x || m === state.selected || m === state.hovered) continue;
         drawOrbit(m, moonColor(m), state.knownOrbitAlpha, m.g === "Galilean" ? 1.2 : 0.85, false);
       }
+    }
+
+    // Other public candidate trails (crisp depth-cued)
+    for (const m of visibleMoons) {
+      if (!m.x || m === state.selected || m === state.hovered) continue;
+      drawOrbit(m, moonColor(m), pal.light ? 0.72 : 0.68, 1.55, true);
     }
 
     // JMRD moon trails (crisp depth-cued)
@@ -759,7 +775,7 @@
       if (!p) continue;
       if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) continue;
       drawList.push({ type: "moon", m, z: p.z, p });
-      hitMarkers.push({ m, x: p.x, y: p.y, r: m.j ? 10 : 7 });
+      hitMarkers.push({ m, x: p.x, y: p.y, r: m.j || m.x ? 10 : 7 });
     }
     // Back-to-front painter's sort
     drawList.sort((a, b) => b.z - a.z);
@@ -826,6 +842,30 @@
         if ((state.showJmrdLabels && state.dist > 8) || isSel || isHov) {
           ctx.font = (isSel || isHov ? "600 12px " : "500 11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
           moonLabel(m, p.x + sz + 4, p.y + 4);
+        }
+      } else if (m.x) {
+        // Other public candidate: crisp axis-aligned square marker
+        const sz = isSel ? 7.5 : (isHov ? 6.8 : 5.4);
+        const half = sz / Math.SQRT2;
+        if (isSel || isHov) {
+          ctx.save();
+          ctx.strokeStyle = pal.selectGlow;
+          ctx.globalAlpha = isSel ? 0.9 : 0.65;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, sz + 4.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = col;
+        ctx.fillRect(p.x - half, p.y - half, half * 2, half * 2);
+        ctx.strokeStyle = pal.canvasBg;
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(p.x - half, p.y - half, half * 2, half * 2);
+
+        if ((state.showExtraLabels && state.dist > 8) || isSel || isHov) {
+          ctx.font = (isSel || isHov ? "600 12px " : "500 11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
+          moonLabel(m, p.x + half + 5, p.y + 4);
         }
       } else {
         // Known Moon: clean circle
@@ -926,8 +966,8 @@
     for (const h of hitMarkers) {
       const d = Math.hypot(h.x - mx, h.y - my);
       if (d <= h.r + 3) {
-        // Slightly prefer JMRD moons when two markers overlap
-        const score = d - (h.m.j ? 2.5 : 0);
+        // Slightly prefer JMRD and other public candidates when markers overlap
+        const score = d - (h.m.j ? 2.5 : h.m.x ? 2.0 : 0);
         if (score < bestScore) { bestScore = score; best = h.m; }
       }
     }
@@ -973,7 +1013,7 @@
       render();
     }
     if (hit) {
-      tipTitle.innerHTML = symbol(moonColor(hit), hit.j, hit.my) + " ";
+      tipTitle.innerHTML = symbol(moonColor(hit), hit.j, hit.my, hit.x) + " ";
       tipTitle.append(hit.n + " · " + orbitLabel(hit));
       const details = [hit.g + " group"];
       if (hit.arc != null) details.push(`${hit.arc}d arc`);
@@ -1052,7 +1092,7 @@
     }
 
     sw.hidden = false;
-    sw.className = symbolClass(m.j, m.my);
+    sw.className = symbolClass(m.j, m.my, m.x);
     sw.style.setProperty("--family", moonColor(m));
     nm.textContent = m.n;
     bg.textContent = orbitLabel(m);
@@ -1093,7 +1133,7 @@
 
     const rows = [];
     if (m.nobs != null) {
-      const epoch = m.j || m.fit ? "Fit epoch" : "Orbit epoch";
+      const epoch = m.j || m.x || m.fit ? "Fit epoch" : "Orbit epoch";
       const arc = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
       const rms = m.rms != null ? `${m.rms.toFixed(3)}″` : "no local fit";
       rows.push(
@@ -1111,12 +1151,12 @@
     `).join("");
   }
 
-  function symbolClass(candidate, longArc) {
-    return "moonSymbol" + (candidate ? (longArc ? " candidate" : " candidate single") : "");
+  function symbolClass(candidate, longArc, extra) {
+    return "moonSymbol" + (candidate ? (longArc ? " candidate" : " candidate single") : extra ? " extra" : "");
   }
 
-  function symbol(color, candidate, longArc) {
-    return `<span class="${symbolClass(candidate, longArc)}" style="--family:${color}"></span>`;
+  function symbol(color, candidate, longArc, extra) {
+    return `<span class="${symbolClass(candidate, longArc, extra)}" style="--family:${color}"></span>`;
   }
 
   function renderLayerChips() {
@@ -1128,7 +1168,7 @@
       const col = l.kind === "known" ? pal.families[l.key] : pal.muted;
       const btn = document.createElement("button");
       btn.className = `inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition font-medium ${active ? "chip-active" : "chip-inactive"}`;
-      const marker = symbol(col, l.kind === "jmrd", l.key === "jmrd_my");
+      const marker = symbol(col, l.kind === "jmrd", l.key === "jmrd_my", l.kind === "extra");
       btn.innerHTML = `${marker}<span>${l.label}</span><span class="font-mono text-[var(--muted-foreground)]">${cnt}</span>`;
       btn.onclick = () => {
         state.layers[l.key] = !state.layers[l.key];
@@ -1144,8 +1184,9 @@
     const q = state.search.trim().toLowerCase();
     const filtered = MOONS.filter(m => {
       if (state.catFilter === "jmrd" && !m.j) return false;
-      if (state.catFilter === "known" && m.j) return false;
-      if (q && ![m.n, m.g, m.alias].some(s => s && s.toLowerCase().includes(q))) return false;
+      if (state.catFilter === "extra" && !m.x) return false;
+      if (state.catFilter === "known" && (m.j || m.x)) return false;
+      if (q && ![m.n, m.g, m.alias, m.note].some(s => s && s.toLowerCase().includes(q))) return false;
       return true;
     });
 
@@ -1160,9 +1201,9 @@
       const col = moonColor(m);
       const row = document.createElement("button");
       row.className = `w-full text-left px-2 py-1.5 flex items-center justify-between gap-2 hover:bg-[var(--secondary)] transition rounded ${isSel ? "bg-[var(--secondary)]" : ""}`;
-      const shape = symbol(col, m.j, m.my);
+      const shape = symbol(col, m.j, m.my, m.x);
       const orbit = state.view === "2d" ? atlas.values(m) : m;
-      const rightTxt = state.view === "2d" && atlas.isMean() && !m.mean ? "Epoch only" : m.j
+      const rightTxt = state.view === "2d" && atlas.isMean() && !m.mean ? "Epoch only" : (m.j || m.x)
         ? `${m.arc >= 365 ? (m.arc / 365.25).toFixed(1) + "y" : m.arc.toFixed(0) + "d"} \u00b7 ${orbit.a.toFixed(1)}`
         : `${orbit.a.toFixed(1)} Mkm \u00b7 ${orbit.i.toFixed(0)}\u00b0`;
       row.innerHTML = `
@@ -1244,6 +1285,7 @@
   document.getElementById("selSpeed").onchange = e => { state.speedDaysPerSec = Number(e.target.value); };
 
   document.getElementById("chkJmrdLabels").onchange = e => { state.showJmrdLabels = e.target.checked; render(); };
+  document.getElementById("chkExtraLabels").onchange = e => { state.showExtraLabels = e.target.checked; render(); };
   document.getElementById("chkKnownLabels").onchange = e => { state.showKnownLabels = e.target.checked; render(); };
   document.getElementById("chkHill").onchange = e => { state.showHill = e.target.checked; render(); };
   document.getElementById("chkGrid").onchange = e => { state.showGrid = e.target.checked; render(); };

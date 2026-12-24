@@ -30,11 +30,17 @@ class OrbitViewerTest(unittest.TestCase):
     def test_public_roster_and_mean_coverage(self):
         names = {r["name"] for r in self.known + self.jmrd}
         self.assertEqual(len(names), 140)
+        extra = self.atlas["extra_moons"]
+        extra_names = {r["name"] for r in extra}
+        self.assertEqual(len(extra_names), 9)
+        self.assertFalse(names & extra_names)
         singles = {r["name"] for r in self.jmrd if not r["multi_year"]} | {"S/2010 J 5", "S/2010 J 6"}
-        self.assertEqual(self.atlas["means"].keys(), names - singles)
-        for key, rows in (("known", self.known), ("jmrd", self.jmrd)):
+        self.assertEqual(self.atlas["means"].keys(), (names | extra_names) - singles)
+        for key, rows in (("known", self.known), ("jmrd", self.jmrd), ("extra", extra)):
             for m, row in zip(self.payload[key], rows, strict=True):
                 self.assertEqual((m["n"], m["g"]), (row["name"], row["group"]))
+                if key == "extra":
+                    self.assertEqual((m["x"], m["j"], m["my"]), (1, 0, 1))
                 if m["n"] in singles:
                     self.assertNotIn("mean", m)
                     continue
@@ -43,9 +49,48 @@ class OrbitViewerTest(unittest.TestCase):
                                                   i=ref["i_ecl_mean_deg"], jorb=ref["i_jorb_mean_deg"],
                                                   P=ref["P_mean_days"]))
 
+    def test_catalog_and_sources_files(self):
+        cat_dir = REPO_ROOT / "catalog"
+        for fn in ("multi_opp_moons_catalog.csv", "multi_opp_moons_catalog.json",
+                   "mean_elements_1000yr.csv", "mean_elements_1000yr.json", "MEAN_ELEMENTS_1000YR.md"):
+            self.assertTrue((cat_dir / fn).is_file(), fn)
+        cat_j = json.loads((cat_dir / "multi_opp_moons_catalog.json").read_text())
+        mean_j = json.loads((cat_dir / "mean_elements_1000yr.json").read_text())
+        self.assertEqual(cat_j["counts"]["total_confirmed"], 144)
+        self.assertEqual(len(cat_j["moons"]), 144)
+        self.assertEqual(len(mean_j["moons"]), 144)
+        raw_cat = (cat_dir / "multi_opp_moons_catalog.json").read_text()
+        for token in ("ITF_moons_2026-12-22", "astrometry_sources.csv"):
+            self.assertNotIn(token, raw_cat)
+        mpc_path = cat_dir / "multi_opp_moons_astrometry.mpc"
+        self.assertTrue(mpc_path.is_file())
+        mpc_lines = mpc_path.read_text(encoding="ascii").splitlines()
+        self.assertTrue(all(len(l) == 80 for l in mpc_lines))
+        from jovian_moons.mpc import parse_mpc80_file
+        parsed = parse_mpc80_file(mpc_path)
+        expected_ids = {m["mpc_id"] for m in cat_j["moons"] if m["n_obs"]}
+        self.assertEqual(set(parsed), expected_ids)
+        self.assertEqual(len(expected_ids), 136)
+        total_obs = 0
+        for m in cat_j["moons"]:
+            if not m["n_obs"]:
+                continue
+            self.assertEqual(len(parsed[m["mpc_id"]]), m["n_obs"], m["name"])
+            total_obs += m["n_obs"]
+            first_ln = mpc_lines[m["mpc_first_line"] - 1]
+            self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
+        self.assertEqual(total_obs, 24562)
+        ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.txt"
+        self.assertTrue(ast_path.is_file())
+        desigs = {l[:12].strip() for l in ast_path.read_text(encoding="ascii").splitlines() if l}
+        self.assertEqual(desigs, {r["name"] for r in self.atlas["extra_moons"]})
+        sources_md = (REPO_ROOT / "SOURCES.md").read_text(encoding="utf-8")
+        for r in self.atlas["extra_moons"]:
+            self.assertIn(r["name"], sources_md)
+
     def test_marker_diameters(self):
         single_h = {"S/2010 J 5": 17.86, "S/2010 J 6": 16.65}
-        for m in self.payload["known"] + self.payload["jmrd"]:
+        for m in self.payload["known"] + self.payload["jmrd"] + self.payload["extra"]:
             self.assertGreater(m["diameter"], 0, m["n"])
             if "r" in m:
                 expected = round(2 * m["r"], 1)
