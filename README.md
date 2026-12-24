@@ -3,7 +3,7 @@
 
 [3D orbits](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html) · [Polar orbital atlas](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html#atlas)
 
-[Sam's writeup](https://groups.io/g/mpml/topic/122798337)
+[Sam's writeup](https://groups.io/g/mpml/topic/122798337) · [Skydex](https://skydex.org/jmrd-jovian-moons-2001-2026)
 
 Throughout 2026, Sam Deen, with assistance from K Ly and other members of the Asteroid Hunters Discord, found several new irregular moons of Jupiter in archival imagery from 2002, 2003, and 2005, primarily pointings from the Subaru Telescope (`T09`) Suprime-Cam and the Canada-France-Hawaii Telescope (`T14`) MegaCam, the latter during its commissioning. These images were taken by Scott Sheppard and Brett J. Gladman as part of their successful irregular moon search, but they missed many of the fainter satellites that have been identified more recently or not at all.
 
