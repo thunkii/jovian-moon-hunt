@@ -34,7 +34,7 @@ class OrbitViewerTest(unittest.TestCase):
         extra_names = {r["name"] for r in extra}
         self.assertEqual(len(extra_names), 9)
         self.assertFalse(names & extra_names)
-        singles = {r["name"] for r in self.jmrd if not r["multi_year"]} | {"S/2010 J 5", "S/2010 J 6"}
+        singles = {r["name"] for r in self.jmrd if not r["multi_year"]}
         self.assertEqual(self.atlas["means"].keys(), (names | extra_names) - singles)
         for key, rows in (("known", self.known), ("jmrd", self.jmrd), ("extra", extra)):
             for m, row in zip(self.payload[key], rows, strict=True):
@@ -56,9 +56,9 @@ class OrbitViewerTest(unittest.TestCase):
             self.assertTrue((cat_dir / fn).is_file(), fn)
         cat_j = json.loads((cat_dir / "multi_opp_moons_catalog.json").read_text())
         mean_j = json.loads((cat_dir / "mean_elements_1000yr.json").read_text())
-        self.assertEqual(cat_j["counts"]["total_confirmed"], 144)
-        self.assertEqual(len(cat_j["moons"]), 144)
-        self.assertEqual(len(mean_j["moons"]), 144)
+        self.assertEqual(cat_j["counts"]["total_confirmed"], 146)
+        self.assertEqual(len(cat_j["moons"]), 146)
+        self.assertEqual(len(mean_j["moons"]), 146)
         raw_cat = (cat_dir / "multi_opp_moons_catalog.json").read_text()
         for token in ("ITF_moons_2026-12-22", "astrometry_sources.csv"):
             self.assertNotIn(token, raw_cat)
@@ -70,7 +70,7 @@ class OrbitViewerTest(unittest.TestCase):
         parsed = parse_mpc80_file(mpc_path)
         expected_ids = {m["mpc_id"] for m in cat_j["moons"] if m["n_obs"]}
         self.assertEqual(set(parsed), expected_ids)
-        self.assertEqual(len(expected_ids), 136)
+        self.assertEqual(len(expected_ids), 138)
         total_obs = 0
         for m in cat_j["moons"]:
             if not m["n_obs"]:
@@ -79,7 +79,7 @@ class OrbitViewerTest(unittest.TestCase):
             total_obs += m["n_obs"]
             first_ln = mpc_lines[m["mpc_first_line"] - 1]
             self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
-        self.assertEqual(total_obs, 24566)
+        self.assertEqual(total_obs, 24634)
         ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.txt"
         self.assertTrue(ast_path.is_file())
         desigs = {l[:12].strip() for l in ast_path.read_text(encoding="ascii").splitlines() if l}
@@ -89,7 +89,7 @@ class OrbitViewerTest(unittest.TestCase):
             self.assertIn(r["name"], sources_md)
 
     def test_marker_diameters(self):
-        single_h = {"S/2010 J 5": 17.86, "S/2010 J 6": 16.65}
+        single_h = {}
         for m in self.payload["known"] + self.payload["jmrd"] + self.payload["extra"]:
             self.assertGreater(m["diameter"], 0, m["n"])
             if "r" in m:
@@ -104,9 +104,9 @@ class OrbitViewerTest(unittest.TestCase):
     def test_known_metadata_does_not_imply_a_refit(self):
         metadata = self.atlas["known_metadata"]
         self.assertEqual(set(metadata), {m["name"] for m in self.known} - self.atlas["known_refits"].keys())
-        self.assertEqual(len(metadata), 90)
-        self.assertEqual(sum(r["n_obs"] or 0 for r in metadata.values()), 22858)
-        self.assertEqual({n for n, r in metadata.items() if r["n_opp"] == 1}, {"S/2010 J 5", "S/2010 J 6"})
+        self.assertEqual(len(metadata), 88)
+        self.assertEqual(sum(r["n_obs"] or 0 for r in metadata.values()), 22821)
+        self.assertEqual({n for n, r in metadata.items() if r["n_opp"] == 1}, set())
         for m in self.payload["known"]:
             if m["n"] not in metadata:
                 continue
@@ -130,7 +130,7 @@ class OrbitViewerTest(unittest.TestCase):
         self.assertLessEqual(fits.keys(), {r["name"] for r in self.known})
         self.assertEqual({n for n, f in fits.items() if f["kind"] == "cleaned"}, {"Hegemone", "S/2017 J 6"})
         extended = [f for f in fits.values() if f["kind"] == "extended"]
-        self.assertEqual((len(extended), sum(f["n_obs"] for f in extended)), (23, 819))
+        self.assertEqual((len(extended), sum(f["n_obs"] for f in extended)), (25, 887))
         self.assertEqual((fits["Dia"]["n_obs"], fits["Dia"]["n_opp"]), (44, 6))
         for m, base in zip(self.payload["known"], self.known, strict=True):
             source = fits.get(m["n"], base)

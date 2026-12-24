@@ -1,7 +1,7 @@
 {
   "epoch_start": "2025-01-01 00:00 TDB (JD 2460676.5)",
   "span_years": 1000.0,
-  "n_moons": 144,
+  "n_moons": 146,
   "integrator": {
     "regular": "4th-order Yoshida, h=0.02 d, samp=2.0 d, mutually gravitating Galileans + J2/J4 + solar tide",
     "irregular": "4th-order Yoshida, h_out=2.0 d (substeps 0.5 d <12 Mkm, 1/32 d <4 Mkm/near moon), samp=4.0 d, explicit Ganymede+Callisto + Io/Europa quad + J2/J4 + Sun/Saturn/Uranus/Neptune tides"
@@ -2593,6 +2593,43 @@
       "diameter_src": "albedo_0.04"
     },
     {
+      "name": "S/2010 J 6",
+      "source": "published_extended",
+      "group": "Pasiphae",
+      "n_opp": 4,
+      "n_obs": 44,
+      "H_V": 16.93,
+      "status": 0,
+      "a_mean_mkm": 22.3657,
+      "P_mean_days": 683.33,
+      "e_mean": 0.3127,
+      "e_min": 0.118,
+      "e_max": 0.5459,
+      "i_ecl_mean_deg": 149.86,
+      "i_ecl_min_deg": 142.66,
+      "i_ecl_max_deg": 156.01,
+      "i_jorb_mean_deg": 149.85,
+      "i_jorb_min_deg": 143.86,
+      "i_jorb_max_deg": 154.8,
+      "i_eq_mean_deg": null,
+      "i_eq_min_deg": null,
+      "i_eq_max_deg": null,
+      "q_min_mkm": 9.731,
+      "Q_max_mkm": 34.352,
+      "hk_mean": -0.8162,
+      "w_jorb_min_deg": 0.0,
+      "w_jorb_max_deg": 360.0,
+      "kozai_lib_frac": 0.449,
+      "P_node_yr": 94.2,
+      "P_peri_yr": 103.0,
+      "min_jup_mkm": 12.251,
+      "a_osc_mkm": 23.217918313693243,
+      "e_osc": 0.1908261037472725,
+      "i_ecl_osc_deg": 150.0577361780806,
+      "diameter_km": 2.73,
+      "diameter_src": "albedo_0.04"
+    },
+    {
       "name": "S/2011 J 2",
       "source": "published",
       "group": "Pasiphae",
@@ -4480,6 +4517,43 @@
       "diameter_src": "albedo_0.04"
     },
     {
+      "name": "S/2010 J 5",
+      "source": "published_extended",
+      "group": "Carme",
+      "n_opp": 3,
+      "n_obs": 24,
+      "H_V": 17.93,
+      "status": 0,
+      "a_mean_mkm": 23.4271,
+      "P_mean_days": 732.54,
+      "e_mean": 0.2603,
+      "e_min": 0.1123,
+      "e_max": 0.4085,
+      "i_ecl_mean_deg": 164.7,
+      "i_ecl_min_deg": 160.56,
+      "i_ecl_max_deg": 167.81,
+      "i_jorb_mean_deg": 164.7,
+      "i_jorb_min_deg": 161.49,
+      "i_jorb_max_deg": 166.68,
+      "i_eq_mean_deg": null,
+      "i_eq_min_deg": null,
+      "i_eq_max_deg": null,
+      "q_min_mkm": 13.228,
+      "Q_max_mkm": 32.828,
+      "hk_mean": -0.9291,
+      "w_jorb_min_deg": 0.0,
+      "w_jorb_max_deg": 360.0,
+      "kozai_lib_frac": 0.425,
+      "P_node_yr": 86.7,
+      "P_peri_yr": 80.6,
+      "min_jup_mkm": 16.175,
+      "a_osc_mkm": 23.529885362475063,
+      "e_osc": 0.31082194186980716,
+      "i_ecl_osc_deg": 166.03377191859613,
+      "diameter_km": 1.72,
+      "diameter_src": "albedo_0.04"
+    },
+    {
       "name": "S/2018 J 5",
       "source": "published",
       "group": "Carme",
@@ -5368,5 +5442,5 @@
       "diameter_src": "albedo_0.04"
     }
   ],
-  "photometry_note": "H_V from catalog or fits (56), JPL SSD for regular moons (8), and median IAU H-G (G=0.15) from cleaned SatObs (80). diameter_km = 2*radius_km for 16 measured moons in known_moons_elements.json, else (1329/sqrt(0.04))*10^(-H_V/5) (albedo p_V=0.04)."
+  "photometry_note": "H_V from catalog or fits (58), JPL SSD for regular moons (8), and median IAU H-G (G=0.15) from cleaned SatObs (80). diameter_km = 2*radius_km for 16 measured moons in known_moons_elements.json, else (1329/sqrt(0.04))*10^(-H_V/5) (albedo p_V=0.04)."
 }
