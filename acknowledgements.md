@@ -22,6 +22,8 @@ Based on observations obtained at the [Canada-France-Hawaiʻi Telescope](https:/
 
 Based on observations obtained at the international Gemini Observatory, a program of NSF NOIRLab, and acquired through the [Gemini Observatory Archive](https://scixplorer.org/abs/2017ASPC..512...53H/abstract) at NSF NOIRLab, which is managed by the Association of Universities for Research in Astronomy (AURA) under a cooperative agreement with the U.S. National Science Foundation on behalf of the Gemini Observatory partnership: the U.S. National Science Foundation (United States), National Research Council (Canada), Agencia Nacional de Investigación y Desarrollo (Chile), Ministerio de Ciencia, Tecnología e Innovación (Argentina), Ministério da Ciência, Tecnologia, Inovações e Comunicações (Brazil), and Korea Astronomy and Space Science Institute (Republic of Korea).
 
+This work was enabled by observations made from the Gemini North telescope. The scientific community is honored to have the opportunity to conduct astronomical research on Maunakea in Hawai‘i. We recognize and acknowledge the very significant cultural role and reverence of Maunakea to the Kanaka Maoli (Native Hawaiians) community.
+
 ## Dark Energy Camera (DECam)
 
 This research draws upon DECam data as distributed by the [Astro Data Archive](https://astroarchive.noirlab.edu/) at NSF NOIRLab. NOIRLab is managed by the Association of Universities for Research in Astronomy (AURA) under a cooperative agreement with the U.S. National Science Foundation.
@@ -31,7 +33,3 @@ This project used data obtained with the Dark Energy Camera (DECam), which was c
 The Collaborating Institutions are Argonne National Laboratory, the University of California at Santa Cruz, the University of Cambridge, Centro de Investigaciones Enérgeticas, Medioambientales y Tecnológicas–Madrid, the University of Chicago, University College London, the DES-Brazil Consortium, the University of Edinburgh, the Eidgenössische Technische Hochschule (ETH) Zürich, Fermi National Accelerator Laboratory, the University of Illinois at Urbana-Champaign, the Institut de Ciències de l’Espai (IEEC/CSIC), the Institut de Física d’Altes Energies, Lawrence Berkeley National Laboratory, the Ludwig-Maximilians Universität München and the associated Excellence Cluster Universe, the University of Michigan, NSF NOIRLab, the University of Nottingham, the Ohio State University, the OzDES Membership Consortium, the University of Pennsylvania, the University of Portsmouth, SLAC National Accelerator Laboratory, Stanford University, the University of Sussex, and Texas A&M University.
 
 Based on observations at NSF Cerro Tololo Inter-American Observatory, a program of NOIRLab, which is managed by the Association of Universities for Research in Astronomy (AURA) under a cooperative agreement with the U.S. National Science Foundation.
-
-## Maunakea
-
-This work was enabled by observations made from the Subaru, CFHT, and Gemini North telescopes on Maunakea. The scientific community is honored to have the opportunity to conduct astronomical research on Maunakea in Hawai‘i. We recognize and acknowledge the very significant cultural role and reverence of Maunakea to the Kanaka Maoli (Native Hawaiians) community.
