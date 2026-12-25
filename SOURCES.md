@@ -1,14 +1,14 @@
 # External Public Moon Candidate Sources
 
-This document attributes the **nine additional multi-opposition Jovian irregular moon candidates** discovered or linked by other researchers and shared publicly. They are included in:
+This document attributes the **nine additional multi-opposition Jovian irregular moon candidates** discovered or linked by other researchers and shared publicly, plus **three additional ITF + archival linkages** found in this project (`JMRDS12`, `j4c0371`, `j1c0071`; pending collaborator review). They are included in:
 
 - **Orbit explorer (marked with squares `■`):** [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html) (both 3D Orbits and 2D Polar Atlas)
-- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt) (`285` lines, 9 blocks, 80-column MPC format)
+- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt) (`350` lines, `12` blocks, 80-column MPC format)
 - **Catalog & 1,000-yr mean elements:** [`catalog/`](catalog/) ([`multi_opp_moons_catalog.csv`](catalog/multi_opp_moons_catalog.csv), [`multi_opp_moons_catalog.json`](catalog/multi_opp_moons_catalog.json), [`mean_elements_1000yr.csv`](catalog/mean_elements_1000yr.csv), [`mean_elements_1000yr.json`](catalog/mean_elements_1000yr.json), [`MEAN_ELEMENTS_1000YR.md`](catalog/MEAN_ELEMENTS_1000YR.md))
 
 ---
 
-## Summary Table (9 Candidates)
+## Summary Table (12 Candidates)
 
 | Local Name | Public Designation | Group | Opp | Obs | Arc (d) | Date Span | 2D RMS | `H_V` | Primary Public Source(s) |
 |---|---|---|---:|---:|---:|---|---:|---:|---|
@@ -21,6 +21,9 @@ This document attributes the **nine additional multi-opposition Jovian irregular
 | `j17W59b` | `J-FE07F9` | Carme | 7 | 43 | 8381.7 | 2003-02–2026-01 | 0.272″ | 17.28 | [Skydex](https://skydex.org/jupiter-irregulars-itf-2003-2026) · [MoonSearch `J-FE07F9`](https://sso.fullnode.pro/n-sats/j-fe07f9/) |
 | `J0c6a` | `JW-174BF7` | Carme | 5 | 20 | 7977.7 | 2003-02–2024-12 | 0.291″ | 17.56 | [Skydex](https://skydex.org/jupiter-irregulars-itf-2003-2026) · [MoonSearch `JW-174BF7`](https://sso.fullnode.pro/n-sats/jw-174bf7/) |
 | `as03c1b` | `J-A4CE1C` | Carme | 6 | 22 | 7950.2 | 2003-02–2024-12 | 0.265″ | 17.36 | [Skydex](https://skydex.org/jupiter-irregulars-itf-2003-2026) · [MoonSearch `J-A4CE1C`](https://sso.fullnode.pro/n-sats/j-a4ce1c/) |
+| `JMRDS12` | `S229424` / `j1c142b` / `j3131c5` | Carme | 4 | 33 | 5613.8 | 2010-09–2026-01 | 0.535″ | 17.62 | This project (ITF + 2011 CFHT; pending review) |
+| `j4c0371` | `j3c115a` / `j2055c2` | Ananke | 4 | 17 | 5646.7 | 2010-07–2025-12 | 0.434″ | 17.30 | This project (ITF + 2010 CFHT; pending review) |
+| `j1c0071` | `K705616` / `j1c125a` | Carme | 4 | 12 | 2398.4 | 2018-05–2024-12 | 0.182″ | 18.00 | This project (ITF + 2018 DECam; pending review) |
 
 ---
 
@@ -47,12 +50,17 @@ This document attributes the **nine additional multi-opposition Jovian irregular
   - **`J0c6a`** (`JW-174BF7`, Carme group) — https://sso.fullnode.pro/n-sats/jw-174bf7/ — ITF tracklets: `J0c6a`, `K1055c5`, `j1c024a`, plus 4 archival CFHT/DECam positions (2003, 2017).
   - **`as03c1b`** (`J-A4CE1C`, Carme group) — https://sso.fullnode.pro/n-sats/j-a4ce1c/ — ITF tracklets: `as03c1b`, `j3c017b`, `j4c4sep`, plus 9 archival CFHT/DECam positions (2003, 2010, 2018).
 
+### 4. This project — 3 additional ITF + archival linkages (Dec 24–25, 2026, pending collaborator review)
+- **`JMRDS12`** (Carme group, 4 oppositions, 33 obs, 2010–2026) — ITF tracklets: `S229424` (`2010-09-08`, `675`/`568`), `JMRDS12` (`2010-10-02`, `T14`), `j1c142b` (`2024-12-02/03`, `T09`), `j3131c5` (`2026-01-19/20/21`, `269`), plus 7 archival `2011-08-05` CFHT MegaCam (`T14`) detections.
+- **`j4c0371`** (Ananke group, 4 oppositions, 17 obs, 2010–2025) — 8 archival `2010-07-08` CFHT MegaCam (`T14`) detections, plus ITF tracklets: `j4c0371` (`2021-09-05/06`, `568`), `j3c115a` (`2024-12-02/03`, `T09`), `j2055c2` (`2025-12-23`, `269`).
+- **`j1c0071`** (Carme group, 4 oppositions, 12 obs, 2018–2024) — 2 archival `2018-05-11/12` DECam (`W84`) per-night stack centroids (from 8 + 6 frames), plus ITF tracklets: `j1c0071` (`2021-09-05/06`, `568`), `K705616` (`2022-08-30`, `807` — confirmed distinct from `S/2017 J 12`, separated by `138.3″` on `2022-08-30`), `j1c125a` (`2024-12-02/03`, `T09`).
+
 ---
 
 ## Astrometry & Fit Notes
-- [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt) is a direct copy of the combined astrometry file containing all 9 candidates (`285` lines, 80-column MPC format).
+- [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt) is a direct copy of the combined astrometry file containing all 12 candidates (`350` lines, `339` non-blank 80-column MPC records across 12 blocks).
 - For **`j17E09a`**, **`j17W29a`**, and **`j17W59b`**, the catalog orbits and 1,000-year mean elements also incorporate additional public MPC ITF observations overlapping those tracklets (bringing their fitted counts to `34`, `40`, and `43` observations, respectively).
-- All 9 orbits were independently refit in `JupDynamics` (`DOP853`, common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
+- All 12 orbits were independently refit in `JupDynamics` (`DOP853`, common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
 
 ## Additional Acknowledgments
 - **Aditya Singh** — independent recovery of `JMRD258` ([https://skydex.org/jmrd258](https://skydex.org/jmrd258), Dec 17, 2026) and earlier ITF trials overlapping `K705622` / `as07c2b`.
