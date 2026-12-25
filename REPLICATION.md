@@ -51,11 +51,11 @@ python pipelines/05_fit_orbits.py
 
 This replaces `data/orbits/jmrd_orbits.json` and `data/orbits/jmrd_orbits.csv`. The default catalog merges three archived MPC80 inputs under `data/astrometry/`:
 
-- `jmrd_all_combined.txt` — numerically ordered combined catalog incorporating the `JMRD252` extension and the 11 linkages below (71 designations, 750 distinct lines), also used for the Subaru cross-match. Includes the four `j2c041a` positions (2024 Dec 2–3, T09) under `JMRD226`.
+- `jmrd_all_combined.txt` — numerically ordered combined catalog incorporating the `JMRD252` extension, the 11 linkages below, and the `JMRD301`/`JMRD306` multi-opposition extensions (71 designations, 785 distinct lines), also used for the Subaru cross-match. Includes the four `j2c041a` positions (2024 Dec 2–3, T09) under `JMRD226`.
 - `jmrd_252_extended.txt` — standalone copy of the 27-observation `JMRD252` extension (kept for provenance; deduplicated on load).
 - `additional_moon_links.txt` — standalone copy of the 11 linkages, including the revised five-opposition JMRD241 (including four T14 positions from `jmrd_t09_linked_confirmed.txt`, 2003 Feb 6) and three-opposition JMRD263 (kept for provenance; deduplicated on load). No files under `work/` are required.
 
-The batch uses the long-arc and single-opposition rows of `data/orbits/jmrd_dispositions.csv`: **22 long-arc + 3 single-opposition, 582 unique measurements**. `JMRD205`'s observations already occur under `JMRD227` (`--target JMRD205` resolves to `JMRD227`), and `JMRD211` is aliased to `JMRD261` (`--target JMRD211` resolves to `JMRD261`). For `known` rows, `alias_of` records the published ID: `JMRD213` → S/2011 J 4, `JMRD221` and `JMRD224` → S/2021 J 7, `JMRD265` → S/2021 J 8. Only `alias` rows redirect `--target`. Known, unbound (`JMRD219`, `JMRD220`, `JMRD225`) and unresolved designations do not receive separate catalog entries.
+The batch uses the long-arc and single-opposition rows of `data/orbits/jmrd_dispositions.csv`: **24 long-arc + 3 single-opposition, 619 unique measurements**. `JMRD205`'s observations already occur under `JMRD227` (`--target JMRD205` resolves to `JMRD227`), and `JMRD211` is aliased to `JMRD261` (`--target JMRD211` resolves to `JMRD261`). For `known` rows, `alias_of` records the published ID: `JMRD213` → S/2011 J 4, `JMRD221` and `JMRD224` → S/2021 J 7, `JMRD265` → S/2021 J 8. Only `alias` rows redirect `--target`. Known, unbound (`JMRD219`, `JMRD220`, `JMRD225`) and unresolved designations do not receive separate catalog entries.
 
 Single-opposition fits retain 2003 elements (`epoch_fit`). Only `M_deg` is advanced by the Keplerian mean motion to `epoch_common` for illustration; the JSON `fit_elements` preserves the original anomaly. For JMRD237 and JMRD239 we fix `e = 0.26`, the median eccentricity of the 42 bundled known Carme members rounded to two decimals. We fit the other five parameters at the arc midpoint, without fixing semimajor axis or inclination. From converged solutions within 0.02″ RMS of the best we display the more compact orbit. Wider solutions (~32 Mkm) are comparably consistent with these seven-day arcs. Both exports flag `fixed_e`; these are **not** predictions for recovery.
 
@@ -67,6 +67,30 @@ python pipelines/05_fit_orbits.py --input data/astrometry/additional_moon_links.
 
 Explicit inputs replace the default list and bypass the disposition and eccentricity settings. Repeat `--input` to combine files. Duplicate measurements count once and conflicting positions generate an error. Custom inputs default to a 14-day minimum. `--min-arc` filters a batch; `--target` bypasses the minimum and prints results unless output paths are provided. Custom batches write to `work/fit_orbits.json` and `work/fit_orbits.csv` unless you specify `--out-json` or `--out-csv`.
 
+#### Make synthetic positions for Find_Orb (optional, offline)
+
+```bash
+python tools/make_synth.py data/astrometry/jmrd_252_extended.txt -o work/example-synth
+# To share a single file, build it and copy work/make_synth.pyz to another machine:
+python tools/build_synth.py
+```
+
+The portable program includes the solver, Horizons vectors and station table, not any observations. On the receiving machine, use Python 3.10+ with the numerical dependencies installed:
+
+```bash
+python -m pip install "numpy>=1.26" "numba>=0.61" "scipy>=1.11" "astropy>=6"
+python make_synth.pyz observations.mpc -o trial
+```
+
+Supply measured 80-column optical `C` records (or `-` for stdin), preserving leading spaces. Each designation is fitted independently, using all its observations and at least two oppositions separated by more than 120 days. Use `--target NAME` to select one designation or `--link-as Trial1` to **combine all rows** under one name. The bundled stations are 269, 304, 500, 568, 807, T09, T14, T15 and W84; `--obscodes` accepts a replacement table like `data/orbits/mpc_obscodes.json`.
+
+By default the script predicts UTC midnight seven days before the first day and seven days after the end of each apparition, plus 2024-12-29, 2025-01-01 and 2025-01-04. Change the padding with `--pad-days N`, or **replace** the schedule with one or more `--date YYYY-MM-DD` options. Keep observations and predictions inside the ephemeris window (2001-11-02 to 2026-02-26 UTC, allowing for integration margins). The output directory must be new. Each designation gets:
+
+- `*_observed.mpc`: supplied rows in time order (only `--link-as` replaces their designations).
+- `*_synthetic.mpc`: light-time-corrected geocentric predictions, blank magnitudes, `Synth` in columns 73–77 and station `500`.
+- `*_mixed.mpc`: both sets, for initialization only. **`Synth` does not set zero weight. Never submit model rows or use them as evidence for a linkage.**
+- `fit.json` and `Find_Orb.txt`: measured-only fit statistics, state, prediction dates and suggested `fo` commands to run from that folder. Use the observed-only file for assessment. These are trial orbits, not identifications.
+
 ### Rebuild & open the 3D explorer and polar atlas (< 1 second)
 ```bash
 python pipelines/06_build_3d_viewer.py
@@ -74,9 +98,9 @@ open viz/jupiter_jmrd_3d_orbits.html   # macOS (or open in any modern browser)
 ```
 The output HTML embeds the data and `viz/orbital_atlas.js`. The 3D panel uses Canvas; the atlas uses SVG. Styling loads from the Tailwind Play CDN. Publish the HTML directly via **GitHub Pages**; append `#atlas` to open the 2D panel. Select a moon in either view, switch tabs to compare, or use **Fit family** to zoom in. Both panels use family colors, with Other Prograde in orange, Carpo in green, and the Galilean and inner moons in gray. Known moons are circles; long-arc and single-opposition JMRDs are filled and hollow diamonds, respectively.
 
-- **Epoch view and 3D:** the roster comes only from `jmrd_orbits.json` (25) and `known_moons_elements.json` (115). The viewer-only supplement `data/orbits/viewer_atlas.json` supplies complete 2025-01-01 TDB ecliptic elements and fit statistics for 25 known moons with extended arcs (258 additional observations, including S/2010 J 5 and S/2010 J 6) and two cleaned refits (Hegemone and S/2017 J 6). These are local N-body fits, not official updates to Horizons or MPC identifications. Stage 6 uses the other 88 Horizons solutions unchanged. The animation advances mean anomaly at a fixed Keplerian rate; the three single-opposition JMRD shapes are from 2003.
+- **Epoch view and 3D:** the roster comes only from `jmrd_orbits.json` (27) and `known_moons_elements.json` (115). The viewer-only supplement `data/orbits/viewer_atlas.json` supplies complete 2025-01-01 TDB ecliptic elements and fit statistics for 25 known moons with extended arcs (258 additional observations, including S/2010 J 5 and S/2010 J 6) and two cleaned refits (Hegemone and S/2017 J 6). These are local N-body fits, not official updates to Horizons or MPC identifications. Stage 6 uses the other 88 Horizons solutions unchanged. The animation advances mean anomaly at a fixed Keplerian rate; the three single-opposition JMRD shapes are from 2003.
 - **Observation coverage:** for the other 88 known moons, `known_metadata` supplies absolute magnitudes and, for the 80 irregular moons, local observation counts, oppositions, arc lengths and dates. These describe the local catalog, not the observations used by Horizons. The inspector shows the orbit epoch, not a local fit epoch, and reports no local RMS. The eight regular moons have JPL SSD magnitudes but no local astrometry.
-- **Mean views:** the supplement also contains 2025–3025 numerical means for 22 long-arc JMRDs, all 115 known moons, and 9 extra public moons (146 total). Inclination is relative to the J2000 ecliptic or Jupiter’s orbital plane. No means are assigned to the three short JMRD arcs. The plotted radius is `a`, the angle is `i`, and the spans are `a(1 ± e)` using the selected elements, not integration extrema. The overview counts retrograde and prograde moons for the active layers and element set. The q–a–Q key below the plot is also included in SVG exports.
+- **Mean views:** the supplement also contains 2025–3025 numerical means for 24 long-arc JMRDs, all 115 known moons, and 9 extra public moons (148 total). Inclination is relative to the J2000 ecliptic or Jupiter’s orbital plane. No means are assigned to the three short JMRD arcs. The plotted radius is `a`, the angle is `i`, and the spans are `a(1 ± e)` using the selected elements, not integration extrema. The overview counts retrograde and prograde moons for the active layers and element set. The q–a–Q key below the plot is also included in SVG exports.
 - **Diameters:** only the atlas scales irregular-moon marker area with diameter, with a cap that relaxes as you zoom in. Markers are translucent, except for hollow single-opposition diamonds. The 3D view uses fixed sizes by marker type. Diamonds use the same outer area as circles of equal diameter, regardless of fill. Inner and Galilean moons use a separate compressed scale. Tooltips show twice the catalogued radius when available; `≈` marks estimates from `D = (1329 / √0.04) × 10^(−H_V / 5)` km. For objects without integrated means (the three short JMRD arcs), stage 6 uses the fitted `H_V`.
 
 The supplement is a snapshot of derived quantities, not an astrometry archive. Rebuilding the HTML does not refit known moons or rerun the integrations. If replacing the input solutions, supply a corresponding supplement with `--atlas`; fetching Horizons alone does not refresh those fits or means.
@@ -151,7 +175,7 @@ python pipelines/03_subaru_blind_search.py \
   --crossmatch data/astrometry/jmrd_all_combined.txt
 ```
 
-Expect **12 of 18** matches against 71 JMRD objects (closest same-visit separations `0.01″–0.23″`). Of the six unmatched tracks, `S02B001`, `S03B003` and `S03B009` have associations with known Jovian moons. Human review identified `S03B006` and `S03B013` as imaging artifacts and `S03B015` as a likely asteroid. All remain in the blind catalog so the automated results can be audited. These 18 blind tracks are a **separate sample** from the 25 JMRD orbits in the viewer.
+Expect **12 of 18** matches against 71 JMRD objects (closest same-visit separations `0.01″–0.23″`). Of the six unmatched tracks, `S02B001`, `S03B003` and `S03B009` have associations with known Jovian moons. Human review identified `S03B006` and `S03B013` as imaging artifacts and `S03B015` as a likely asteroid. All remain in the blind catalog so the automated results can be audited. These 18 blind tracks are a **separate sample** from the 27 JMRD orbits in the viewer.
 
 For comparison, a run on the 161 survey catalogs with refreshed Horizons and SkyBoT data produced **223 unreviewed leads**, before selecting the 18 named tracks. Horizons classified 36 tracks of 31 distinct moons, and SkyBoT vetoed 6 more tracks. The unreviewed list matched 13 JMRD objects, including a pair on `SUPA0008207` and `SUPA0008215` near `JMRD218` that did not pass the original two-stamp check. These counts can change as external ephemerides are updated. The comparison checks all shared visits (within 2 seconds, 5″ maximum residual); only when there are none does it try short linear predictions (within 1.5 days, 10″). A positional match is not an orbit confirmation.
 

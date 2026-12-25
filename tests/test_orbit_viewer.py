@@ -29,7 +29,7 @@ class OrbitViewerTest(unittest.TestCase):
 
     def test_public_roster_and_mean_coverage(self):
         names = {r["name"] for r in self.known + self.jmrd}
-        self.assertEqual(len(names), 140)
+        self.assertEqual(len(names), 142)
         extra = self.atlas["extra_moons"]
         extra_names = {r["name"] for r in extra}
         self.assertEqual(len(extra_names), 9)
@@ -56,9 +56,9 @@ class OrbitViewerTest(unittest.TestCase):
             self.assertTrue((cat_dir / fn).is_file(), fn)
         cat_j = json.loads((cat_dir / "multi_opp_moons_catalog.json").read_text())
         mean_j = json.loads((cat_dir / "mean_elements_1000yr.json").read_text())
-        self.assertEqual(cat_j["counts"]["total_confirmed"], 146)
-        self.assertEqual(len(cat_j["moons"]), 146)
-        self.assertEqual(len(mean_j["moons"]), 146)
+        self.assertEqual(cat_j["counts"]["total_confirmed"], 148)
+        self.assertEqual(len(cat_j["moons"]), 148)
+        self.assertEqual(len(mean_j["moons"]), 148)
         raw_cat = (cat_dir / "multi_opp_moons_catalog.json").read_text()
         for token in ("ITF_moons_2026-12-22", "astrometry_sources.csv"):
             self.assertNotIn(token, raw_cat)
@@ -70,7 +70,7 @@ class OrbitViewerTest(unittest.TestCase):
         parsed = parse_mpc80_file(mpc_path)
         expected_ids = {m["mpc_id"] for m in cat_j["moons"] if m["n_obs"]}
         self.assertEqual(set(parsed), expected_ids)
-        self.assertEqual(len(expected_ids), 138)
+        self.assertEqual(len(expected_ids), 140)
         total_obs = 0
         for m in cat_j["moons"]:
             if not m["n_obs"]:
@@ -79,7 +79,7 @@ class OrbitViewerTest(unittest.TestCase):
             total_obs += m["n_obs"]
             first_ln = mpc_lines[m["mpc_first_line"] - 1]
             self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
-        self.assertEqual(total_obs, 24639)
+        self.assertEqual(total_obs, 24676)
         ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.txt"
         self.assertTrue(ast_path.is_file())
         desigs = {l[:12].strip() for l in ast_path.read_text(encoding="ascii").splitlines() if l}
