@@ -513,7 +513,7 @@ const atlas = (() => {
   for (const l of LAYERS.filter((l) => l.kind === "known")) {
     group.add(new Option(l.label, l.key));
     if (l.key === "Ananke") {
-      group.add(new Option("  ↳ Core", "sg:Core Ananke"));
+      group.add(new Option("  ↳ core", "sg:Core Ananke"));
       group.add(new Option("  ↳ Hermippe", "sg:Hermippe"));
     }
   }
