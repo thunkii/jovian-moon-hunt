@@ -82,6 +82,12 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 - For **`j17E09a`**, **`j17W29a`**, and **`j17W59b`**, the catalog orbits and 1,000-year mean elements also incorporate additional public MPC ITF observations overlapping those tracklets (bringing their fitted counts to `34`, `40`, and `43` observations, respectively).
 - All 17 orbits were independently refit in `JupDynamics` (`DOP853`, common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
 
+## Unreviewed Archival Extensions (Published Moons)
+The following archival precovery/recovery extensions of previously 2-opposition published moons are included provisionally in [`catalog/`](catalog/) and [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html), are **unreviewed / pending manual remeasurement**, and are **excluded from the MPC ADES submission package**:
+- **`S/2017 J 7`** (`2 → 6` oppositions, `18 → 34` obs, `2003-02–2019-09`, `+16` archival CFHT/DECam obs)
+- **`S/2021 J 3`** (`2 → 5` oppositions, `15 → 21` obs, `2003-12–2022-10`, `+6` archival CFHT/DECam obs)
+- **`S/2021 J 5`** (`2 → 5` oppositions, `12 → 24` obs, `2003-12–2022-10`, `+12` archival CFHT/DECam obs)
+
 ## Additional Acknowledgments
 - **Aditya Singh** — independent recovery of `JMRD258` ([https://skydex.org/jmrd258](https://skydex.org/jmrd258), Dec 17, 2026) and earlier ITF trials overlapping `K705622` / `as07c2b`.
 - Observational data originate from the **Minor Planet Center Isolated Tracklet File (ITF)** and public archives of **CFHT/MegaCam** (`T14`), **CTIO Blanco/DECam & Mosaic II** (`W84`, `807`), and **Subaru/HSC & Suprime-Cam** (`T09`, `568`, `269`).

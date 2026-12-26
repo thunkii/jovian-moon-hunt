@@ -79,7 +79,7 @@ class OrbitViewerTest(unittest.TestCase):
             total_obs += m["n_obs"]
             first_ln = mpc_lines[m["mpc_first_line"] - 1]
             self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
-        self.assertEqual(total_obs, 24901)
+        self.assertEqual(total_obs, 24935)
         ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.txt"
         self.assertTrue(ast_path.is_file())
         desigs = {l[:12].strip() for l in ast_path.read_text(encoding="ascii").splitlines() if l}
@@ -104,8 +104,8 @@ class OrbitViewerTest(unittest.TestCase):
     def test_known_metadata_does_not_imply_a_refit(self):
         metadata = self.atlas["known_metadata"]
         self.assertEqual(set(metadata), {m["name"] for m in self.known} - self.atlas["known_refits"].keys())
-        self.assertEqual(len(metadata), 88)
-        self.assertEqual(sum(r["n_obs"] or 0 for r in metadata.values()), 22821)
+        self.assertEqual(len(metadata), 85)
+        self.assertEqual(sum(r["n_obs"] or 0 for r in metadata.values()), 22776)
         self.assertEqual({n for n, r in metadata.items() if r["n_opp"] == 1}, set())
         for m in self.payload["known"]:
             if m["n"] not in metadata:
@@ -130,7 +130,7 @@ class OrbitViewerTest(unittest.TestCase):
         self.assertLessEqual(fits.keys(), {r["name"] for r in self.known})
         self.assertEqual({n for n, f in fits.items() if f["kind"] == "cleaned"}, {"Hegemone", "S/2017 J 6"})
         extended = [f for f in fits.values() if f["kind"] == "extended"]
-        self.assertEqual((len(extended), sum(f["n_obs"] for f in extended)), (25, 905))
+        self.assertEqual((len(extended), sum(f["n_obs"] for f in extended)), (28, 984))
         self.assertEqual((fits["Dia"]["n_obs"], fits["Dia"]["n_opp"]), (44, 6))
         for m, base in zip(self.payload["known"], self.known, strict=True):
             source = fits.get(m["n"], base)
