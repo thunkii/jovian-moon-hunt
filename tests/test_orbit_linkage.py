@@ -73,7 +73,7 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertEqual(len(rows), 27)
         self.assertEqual(set(rows), {k for k, v in info.items() if v["group"]})
         self.assertEqual(sum(r["multi_year"] for r in catalog), 24)
-        self.assertEqual(sum(r["n_obs"] for r in catalog), 621)
+        self.assertEqual(sum(r["n_obs"] for r in catalog), 619)
         self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 20, "Ananke": 4, "Himalia": 2, "Carpo": 1})
         self.assertEqual(rows["JMRD204"]["n_opp"], 5)
         self.assertEqual(rows["JMRD210"]["n_opp"], 7)
@@ -141,16 +141,11 @@ class OrbitLinkageTest(unittest.TestCase):
         obs = cli.load_observations(cli.DEFAULT_INPUTS)["JMRD210"]
         fit = self.dyn.fit_multi_opp(obs)
         self.assertIsNotNone(fit)
-        self.assertEqual(len(obs), 30)
-        self.assertEqual([o["stn"] for o in obs[:2]], ["T14", "T14"])
-        np.testing.assert_allclose([o["mjd"] for o in obs[:2]], [52254.613811, 52254.634016], rtol=0, atol=1e-8)
+        self.assertEqual(len(obs), 28)
         self.assertEqual(len(split_oppositions(obs)), 7)
         self.assertTrue(fit["elements"]["bound"])
         self.assertLess(fit["rms_2d"], 0.30)
-        # Only the second CFH12K precovery has a larger residual (0.74 arcsec).
-        residuals = np.linalg.norm(fit["res_arcsec"].reshape(-1, 2), axis=1)
-        self.assertLess(residuals[1], 0.75)
-        self.assertLess(np.delete(residuals, 1).max(), 0.60)
+        self.assertLess(fit["max_res"], 0.60)
         from jovian_moons.dynamics import classify_group
         el = fit["elements"]
         self.assertEqual(classify_group(el["a_mkm"], el["e"], el["i_deg"], "JMRD210"), "Carpo")

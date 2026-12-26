@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T16:43:38",
+  "generated_at": "2026-12-26T16:48:27",
   "epoch_jdtdb": 2460676.5,
   "epoch_label": "2025-01-01 00:00 TDB",
   "counts": {
@@ -505,8 +505,8 @@
   "single_opp_published": [],
   "astrometry": {
     "file": "multi_opp_moons_astrometry.mpc",
-    "observations": 24996,
-    "lines": 25197,
+    "observations": 24994,
+    "lines": 25195,
     "objects": 150
   },
   "moons": [
@@ -1496,13 +1496,13 @@
       ],
       "ext_sources": [],
       "satobs_keys": [],
-      "n_obs": 30,
+      "n_obs": 28,
       "n_opp": 7,
-      "arc_days": 8393.0,
-      "date_start": "2001-12-11",
+      "arc_days": 8363.3,
+      "date_start": "2002-01-10",
       "date_end": "2024-12-03",
-      "rms_2d_arcsec": 0.272,
-      "max_res_arcsec": 0.737,
+      "rms_2d_arcsec": 0.226,
+      "max_res_arcsec": 0.439,
       "H_V": 17.0,
       "a_mkm": 17.9002,
       "e": 0.345,
@@ -1552,7 +1552,7 @@
       "Q_mkm": 9.48390033293815,
       "P_days": 129.9866615056008,
       "mpc_id": "J018S",
-      "mpc_first_line": 8442,
+      "mpc_first_line": 8440,
       "diameter_km": 16.09,
       "diameter_src": "albedo_0.04"
     },
@@ -1589,7 +1589,7 @@
       "Q_mkm": 22.9492591257466,
       "P_days": 526.9569288507678,
       "mpc_id": "J062S",
-      "mpc_first_line": 8576,
+      "mpc_first_line": 8574,
       "diameter_km": 2.37,
       "diameter_src": "albedo_0.04"
     },
@@ -1626,7 +1626,7 @@
       "Q_mkm": 21.524409955574633,
       "P_days": 552.0632802688782,
       "mpc_id": "J034S",
-      "mpc_first_line": 8632,
+      "mpc_first_line": 8630,
       "diameter_km": 3.63,
       "diameter_src": "albedo_0.04"
     },
@@ -1663,7 +1663,7 @@
       "Q_mkm": 23.809,
       "P_days": 582.6,
       "mpc_id": "JMRD301",
-      "mpc_first_line": 8678,
+      "mpc_first_line": 8676,
       "diameter_km": 2.47,
       "diameter_src": "albedo_0.04"
     },
@@ -1700,7 +1700,7 @@
       "Q_mkm": 28.86358343447352,
       "P_days": 584.6964445009834,
       "mpc_id": "J040S",
-      "mpc_first_line": 8698,
+      "mpc_first_line": 8696,
       "diameter_km": 3.57,
       "diameter_src": "albedo_0.04"
     },
@@ -1748,7 +1748,7 @@
       "Q_mkm": 28.236408881863127,
       "P_days": 586.278643969472,
       "mpc_id": "SK21J030",
-      "mpc_first_line": 8741,
+      "mpc_first_line": 8739,
       "diameter_km": 2.37,
       "diameter_src": "albedo_0.04"
     },
@@ -1785,7 +1785,7 @@
       "Q_mkm": 23.47257131979974,
       "P_days": 592.2024856751037,
       "mpc_id": "J054S",
-      "mpc_first_line": 8762,
+      "mpc_first_line": 8760,
       "diameter_km": 2.48,
       "diameter_src": "albedo_0.04"
     },
@@ -1822,7 +1822,7 @@
       "Q_mkm": 29.00271312120068,
       "P_days": 594.0643267352725,
       "mpc_id": "J052S",
-      "mpc_first_line": 8813,
+      "mpc_first_line": 8811,
       "diameter_km": 2.07,
       "diameter_src": "albedo_0.04"
     },
@@ -1859,7 +1859,7 @@
       "Q_mkm": 23.08916803371139,
       "P_days": 596.387405934582,
       "mpc_id": "J064S",
-      "mpc_first_line": 8930,
+      "mpc_first_line": 8928,
       "diameter_km": 3.12,
       "diameter_src": "albedo_0.04"
     },
@@ -1895,7 +1895,7 @@
       "Q_mkm": 28.23217447569181,
       "P_days": 598.9759008330585,
       "mpc_id": "SK03J160",
-      "mpc_first_line": 8953,
+      "mpc_first_line": 8951,
       "diameter_km": 3.49,
       "diameter_src": "albedo_0.04"
     },
@@ -1932,7 +1932,7 @@
       "Q_mkm": 23.05510949637414,
       "P_days": 599.0707915833598,
       "mpc_id": "J022S",
-      "mpc_first_line": 9012,
+      "mpc_first_line": 9010,
       "diameter_km": 3.86,
       "diameter_src": "albedo_0.04"
     },
@@ -1968,7 +1968,7 @@
       "Q_mkm": 27.9379361211912,
       "P_days": 600.266741615532,
       "mpc_id": "J073S",
-      "mpc_first_line": 9092,
+      "mpc_first_line": 9090,
       "diameter_km": 2.69,
       "diameter_src": "albedo_0.04"
     },
@@ -2004,7 +2004,7 @@
       "Q_mkm": 25.323213809751,
       "P_days": 600.9222365494471,
       "mpc_id": "J012S",
-      "mpc_first_line": 9155,
+      "mpc_first_line": 9153,
       "diameter_km": 20.0,
       "diameter_src": "measured"
     },
@@ -2052,7 +2052,7 @@
       "Q_mkm": 24.77867015244915,
       "P_days": 605.1796323185172,
       "mpc_id": "J068S",
-      "mpc_first_line": 10889,
+      "mpc_first_line": 10887,
       "diameter_km": 2.74,
       "diameter_src": "albedo_0.04"
     },
@@ -2089,7 +2089,7 @@
       "Q_mkm": 24.84340491583569,
       "P_days": 607.2604444033218,
       "mpc_id": "J024S",
-      "mpc_first_line": 10923,
+      "mpc_first_line": 10921,
       "diameter_km": 5.02,
       "diameter_src": "albedo_0.04"
     },
@@ -2126,7 +2126,7 @@
       "Q_mkm": 22.13990631869413,
       "P_days": 610.4236785114567,
       "mpc_id": "J055S",
-      "mpc_first_line": 11002,
+      "mpc_first_line": 11000,
       "diameter_km": 3.36,
       "diameter_src": "albedo_0.04"
     },
@@ -2162,7 +2162,7 @@
       "Q_mkm": 25.42489106846046,
       "P_days": 610.8489613235635,
       "mpc_id": "SK17J100",
-      "mpc_first_line": 11058,
+      "mpc_first_line": 11056,
       "diameter_km": 2.6,
       "diameter_src": "albedo_0.04"
     },
@@ -2198,7 +2198,7 @@
       "Q_mkm": 26.055256087878682,
       "P_days": 613.8594960118801,
       "mpc_id": "SK03J120",
-      "mpc_first_line": 11084,
+      "mpc_first_line": 11082,
       "diameter_km": 2.55,
       "diameter_src": "albedo_0.04"
     },
@@ -2253,7 +2253,7 @@
       "Q_mkm": 28.261275506820265,
       "P_days": 614.2802086838498,
       "mpc_id": "SK21J070",
-      "mpc_first_line": 11134,
+      "mpc_first_line": 11132,
       "diameter_km": 2.35,
       "diameter_src": "albedo_0.04"
     },
@@ -2290,7 +2290,7 @@
       "Q_mkm": 27.817,
       "P_days": 615.6,
       "mpc_id": "JMRD256",
-      "mpc_first_line": 11167,
+      "mpc_first_line": 11165,
       "diameter_km": 1.81,
       "diameter_src": "albedo_0.04"
     },
@@ -2327,7 +2327,7 @@
       "Q_mkm": 26.69360165002283,
       "P_days": 617.1999878867672,
       "mpc_id": "J027S",
-      "mpc_first_line": 11188,
+      "mpc_first_line": 11186,
       "diameter_km": 7.15,
       "diameter_src": "albedo_0.04"
     },
@@ -2364,7 +2364,7 @@
       "Q_mkm": 24.622697581749012,
       "P_days": 617.5816215922721,
       "mpc_id": "J030S",
-      "mpc_first_line": 11327,
+      "mpc_first_line": 11325,
       "diameter_km": 5.18,
       "diameter_src": "albedo_0.04"
     },
@@ -2402,7 +2402,7 @@
       "Q_mkm": 26.80752239387034,
       "P_days": 619.2710912420885,
       "mpc_id": "SK21J020",
-      "mpc_first_line": 11416,
+      "mpc_first_line": 11414,
       "diameter_km": 2.1,
       "diameter_src": "albedo_0.04"
     },
@@ -2439,7 +2439,7 @@
       "Q_mkm": 25.5464711718292,
       "P_days": 623.453707893315,
       "mpc_id": "J029S",
-      "mpc_first_line": 11437,
+      "mpc_first_line": 11435,
       "diameter_km": 4.62,
       "diameter_src": "albedo_0.04"
     },
@@ -2475,7 +2475,7 @@
       "Q_mkm": 25.196,
       "P_days": 624.3,
       "mpc_id": "JMRD263",
-      "mpc_first_line": 11490,
+      "mpc_first_line": 11488,
       "diameter_km": 1.43,
       "diameter_src": "albedo_0.04"
     },
@@ -2520,7 +2520,7 @@
       "Q_mkm": 26.19149553201237,
       "P_days": 624.4775808362044,
       "mpc_id": "j4c1201",
-      "mpc_first_line": 11513,
+      "mpc_first_line": 11511,
       "diameter_km": 1.92,
       "diameter_src": "albedo_0.04"
     },
@@ -2569,7 +2569,7 @@
       "Q_mkm": 27.609136542448226,
       "P_days": 624.4913125077632,
       "mpc_id": "J060S",
-      "mpc_first_line": 11528,
+      "mpc_first_line": 11526,
       "diameter_km": 3.22,
       "diameter_src": "albedo_0.04"
     },
@@ -2605,7 +2605,7 @@
       "Q_mkm": 26.981851146112668,
       "P_days": 629.9585318562439,
       "mpc_id": "SK21J010",
-      "mpc_first_line": 11562,
+      "mpc_first_line": 11560,
       "diameter_km": 2.06,
       "diameter_src": "albedo_0.04"
     },
@@ -2641,7 +2641,7 @@
       "Q_mkm": 25.40035951529128,
       "P_days": 630.9518861703133,
       "mpc_id": "SK22J030",
-      "mpc_first_line": 11587,
+      "mpc_first_line": 11585,
       "diameter_km": 2.08,
       "diameter_src": "albedo_0.04"
     },
@@ -2694,7 +2694,7 @@
       "Q_mkm": 26.378746986845652,
       "P_days": 633.0769624773106,
       "mpc_id": "J070S",
-      "mpc_first_line": 11625,
+      "mpc_first_line": 11623,
       "diameter_km": 3.69,
       "diameter_src": "albedo_0.04"
     },
@@ -2739,7 +2739,7 @@
       "Q_mkm": 27.701747158036525,
       "P_days": 633.9579861956138,
       "mpc_id": "j4c0371",
-      "mpc_first_line": 11662,
+      "mpc_first_line": 11660,
       "diameter_km": 2.3,
       "diameter_src": "albedo_0.04"
     },
@@ -2776,7 +2776,7 @@
       "Q_mkm": 24.3503442960498,
       "P_days": 634.0479640596062,
       "mpc_id": "J033S",
-      "mpc_first_line": 11679,
+      "mpc_first_line": 11677,
       "diameter_km": 3.12,
       "diameter_src": "albedo_0.04"
     },
@@ -2828,7 +2828,7 @@
       "Q_mkm": 29.42059587597773,
       "P_days": 637.8391450767572,
       "mpc_id": "SK21J080",
-      "mpc_first_line": 11707,
+      "mpc_first_line": 11705,
       "diameter_km": 2.45,
       "diameter_src": "albedo_0.04"
     },
@@ -2865,7 +2865,7 @@
       "Q_mkm": 24.32449922745866,
       "P_days": 638.6062902314959,
       "mpc_id": "J045S",
-      "mpc_first_line": 11735,
+      "mpc_first_line": 11733,
       "diameter_km": 4.29,
       "diameter_src": "albedo_0.04"
     },
@@ -2902,7 +2902,7 @@
       "Q_mkm": 24.43378051267727,
       "P_days": 641.9654803775986,
       "mpc_id": "J042S",
-      "mpc_first_line": 11788,
+      "mpc_first_line": 11786,
       "diameter_km": 3.59,
       "diameter_src": "albedo_0.04"
     },
@@ -2939,7 +2939,7 @@
       "Q_mkm": 30.42366661988974,
       "P_days": 645.3237949209185,
       "mpc_id": "J035S",
-      "mpc_first_line": 11845,
+      "mpc_first_line": 11843,
       "diameter_km": 3.0,
       "diameter_src": "albedo_0.04"
     },
@@ -2976,7 +2976,7 @@
       "Q_mkm": 27.061,
       "P_days": 647.0,
       "mpc_id": "JMRD257",
-      "mpc_first_line": 11881,
+      "mpc_first_line": 11879,
       "diameter_km": 2.26,
       "diameter_src": "albedo_0.04"
     },
@@ -3024,7 +3024,7 @@
       "Q_mkm": 34.505811649188466,
       "P_days": 685.1985637943417,
       "mpc_id": "SK03J040",
-      "mpc_first_line": 11912,
+      "mpc_first_line": 11910,
       "diameter_km": 2.9,
       "diameter_src": "albedo_0.04"
     },
@@ -3061,7 +3061,7 @@
       "Q_mkm": 35.04301291323347,
       "P_days": 698.9880439178347,
       "mpc_id": "J019S",
-      "mpc_first_line": 11963,
+      "mpc_first_line": 11961,
       "diameter_km": 6.29,
       "diameter_src": "albedo_0.04"
     },
@@ -3110,7 +3110,7 @@
       "Q_mkm": 37.422047836109655,
       "P_days": 700.0306601830782,
       "mpc_id": "SK17J140",
-      "mpc_first_line": 12043,
+      "mpc_first_line": 12041,
       "diameter_km": 2.61,
       "diameter_src": "albedo_0.04"
     },
@@ -3147,7 +3147,7 @@
       "Q_mkm": 27.97914754191456,
       "P_days": 702.797938007543,
       "mpc_id": "J058S",
-      "mpc_first_line": 12082,
+      "mpc_first_line": 12080,
       "diameter_km": 3.15,
       "diameter_src": "albedo_0.04"
     },
@@ -3190,7 +3190,7 @@
       "Q_mkm": 28.19683866442291,
       "P_days": 703.2953895025751,
       "mpc_id": "SK17J150",
-      "mpc_first_line": 12107,
+      "mpc_first_line": 12105,
       "diameter_km": 2.35,
       "diameter_src": "albedo_0.04"
     },
@@ -3227,7 +3227,7 @@
       "Q_mkm": 27.34685035584174,
       "P_days": 711.4021992323488,
       "mpc_id": "J036S",
-      "mpc_first_line": 12136,
+      "mpc_first_line": 12134,
       "diameter_km": 2.87,
       "diameter_src": "albedo_0.04"
     },
@@ -3263,7 +3263,7 @@
       "Q_mkm": 32.25314404796094,
       "P_days": 715.6508848765484,
       "mpc_id": "J009S",
-      "mpc_first_line": 12156,
+      "mpc_first_line": 12154,
       "diameter_km": 28.0,
       "diameter_src": "measured"
     },
@@ -3299,7 +3299,7 @@
       "Q_mkm": 29.619477105020472,
       "P_days": 716.5999439195383,
       "mpc_id": "SK03J230",
-      "mpc_first_line": 14557,
+      "mpc_first_line": 14555,
       "diameter_km": 2.91,
       "diameter_src": "albedo_0.04"
     },
@@ -3344,7 +3344,7 @@
       "Q_mkm": 32.34613446796884,
       "P_days": 718.427115336766,
       "mpc_id": "J067S",
-      "mpc_first_line": 14617,
+      "mpc_first_line": 14615,
       "diameter_km": 3.01,
       "diameter_src": "albedo_0.04"
     },
@@ -3398,7 +3398,7 @@
       "Q_mkm": 27.648503202617768,
       "P_days": 722.7545957835805,
       "mpc_id": "SK10J060",
-      "mpc_first_line": 14641,
+      "mpc_first_line": 14639,
       "diameter_km": 2.73,
       "diameter_src": "albedo_0.04"
     },
@@ -3435,7 +3435,7 @@
       "Q_mkm": 29.27834434894142,
       "P_days": 736.1344636752567,
       "mpc_id": "J056S",
-      "mpc_first_line": 14685,
+      "mpc_first_line": 14683,
       "diameter_km": 2.51,
       "diameter_src": "albedo_0.04"
     },
@@ -3472,7 +3472,7 @@
       "Q_mkm": 33.31536205118342,
       "P_days": 736.2462269874924,
       "mpc_id": "J017S",
-      "mpc_first_line": 14713,
+      "mpc_first_line": 14711,
       "diameter_km": 10.68,
       "diameter_src": "albedo_0.04"
     },
@@ -3524,7 +3524,7 @@
       "Q_mkm": 30.565761780441893,
       "P_days": 736.2445883711503,
       "mpc_id": "SK10J030",
-      "mpc_first_line": 14947,
+      "mpc_first_line": 14945,
       "diameter_km": 2.41,
       "diameter_src": "albedo_0.04"
     },
@@ -3560,7 +3560,7 @@
       "Q_mkm": 31.18783636241388,
       "P_days": 736.8463898949469,
       "mpc_id": "SK16J040",
-      "mpc_first_line": 14977,
+      "mpc_first_line": 14975,
       "diameter_km": 2.15,
       "diameter_src": "albedo_0.04"
     },
@@ -3605,7 +3605,7 @@
       "Q_mkm": 32.66034524726981,
       "P_days": 737.9699065658832,
       "mpc_id": "J039S",
-      "mpc_first_line": 14999,
+      "mpc_first_line": 14997,
       "diameter_km": 4.17,
       "diameter_src": "albedo_0.04"
     },
@@ -3642,7 +3642,7 @@
       "Q_mkm": 30.99134875286575,
       "P_days": 752.6206491444675,
       "mpc_id": "J059S",
-      "mpc_first_line": 15044,
+      "mpc_first_line": 15042,
       "diameter_km": 2.71,
       "diameter_src": "albedo_0.04"
     },
@@ -3679,7 +3679,7 @@
       "Q_mkm": 30.06510066515705,
       "P_days": 762.839162803487,
       "mpc_id": "J032S",
-      "mpc_first_line": 15075,
+      "mpc_first_line": 15073,
       "diameter_km": 3.75,
       "diameter_src": "albedo_0.04"
     },
@@ -3715,7 +3715,7 @@
       "Q_mkm": 38.38589421236169,
       "P_days": 767.0292505035536,
       "mpc_id": "J008S",
-      "mpc_first_line": 15122,
+      "mpc_first_line": 15120,
       "diameter_km": 36.0,
       "diameter_src": "measured"
     },
@@ -3752,7 +3752,7 @@
       "Q_mkm": 29.32276987090226,
       "P_days": 801.2427498173317,
       "mpc_id": "J028S",
-      "mpc_first_line": 19216,
+      "mpc_first_line": 19214,
       "diameter_km": 5.33,
       "diameter_src": "albedo_0.04"
     },
@@ -3789,7 +3789,7 @@
       "Q_mkm": 32.30493197515688,
       "P_days": 802.766453547882,
       "mpc_id": "J048S",
-      "mpc_first_line": 19267,
+      "mpc_first_line": 19265,
       "diameter_km": 3.63,
       "diameter_src": "albedo_0.04"
     },
@@ -3826,7 +3826,7 @@
       "Q_mkm": 34.605436108159175,
       "P_days": 803.9444607412973,
       "mpc_id": "J049S",
-      "mpc_first_line": 19297,
+      "mpc_first_line": 19295,
       "diameter_km": 2.98,
       "diameter_src": "albedo_0.04"
     },
@@ -3863,7 +3863,7 @@
       "Q_mkm": 32.040565560617,
       "P_days": 813.5777395095333,
       "mpc_id": "J041S",
-      "mpc_first_line": 19328,
+      "mpc_first_line": 19326,
       "diameter_km": 4.99,
       "diameter_src": "albedo_0.04"
     },
@@ -3913,7 +3913,7 @@
       "Q_mkm": 30.07862687987528,
       "P_days": 663.6746898847381,
       "mpc_id": "SK17J130",
-      "mpc_first_line": 19402,
+      "mpc_first_line": 19400,
       "diameter_km": 2.57,
       "diameter_src": "albedo_0.04"
     },
@@ -3962,7 +3962,7 @@
       "Q_mkm": 30.481911769600387,
       "P_days": 663.8954144973492,
       "mpc_id": "j17W59b",
-      "mpc_first_line": 19424,
+      "mpc_first_line": 19422,
       "diameter_km": 2.33,
       "diameter_src": "albedo_0.04"
     },
@@ -3999,7 +3999,7 @@
       "Q_mkm": 26.8534660553339,
       "P_days": 668.1531558329009,
       "mpc_id": "J038S",
-      "mpc_first_line": 19467,
+      "mpc_first_line": 19465,
       "diameter_km": 2.86,
       "diameter_src": "albedo_0.04"
     },
@@ -4037,7 +4037,7 @@
       "Q_mkm": 29.747,
       "P_days": 674.5,
       "mpc_id": "JMRD212",
-      "mpc_first_line": 19492,
+      "mpc_first_line": 19490,
       "diameter_km": 2.28,
       "diameter_src": "albedo_0.04"
     },
@@ -4083,7 +4083,7 @@
       "Q_mkm": 29.301290842599908,
       "P_days": 676.2915970885573,
       "mpc_id": "j005c5",
-      "mpc_first_line": 19511,
+      "mpc_first_line": 19509,
       "diameter_km": 2.03,
       "diameter_src": "albedo_0.04"
     },
@@ -4119,7 +4119,7 @@
       "Q_mkm": 27.209486464913788,
       "P_days": 677.4641189078071,
       "mpc_id": "SK22J010",
-      "mpc_first_line": 19552,
+      "mpc_first_line": 19550,
       "diameter_km": 2.41,
       "diameter_src": "albedo_0.04"
     },
@@ -4156,7 +4156,7 @@
       "Q_mkm": 29.67157523775213,
       "P_days": 677.5198318881552,
       "mpc_id": "J025S",
-      "mpc_first_line": 19582,
+      "mpc_first_line": 19580,
       "diameter_km": 3.81,
       "diameter_src": "albedo_0.04"
     },
@@ -4192,7 +4192,7 @@
       "Q_mkm": 29.667731463463838,
       "P_days": 678.2221076703025,
       "mpc_id": "SK22J020",
-      "mpc_first_line": 19662,
+      "mpc_first_line": 19660,
       "diameter_km": 2.02,
       "diameter_src": "albedo_0.04"
     },
@@ -4229,7 +4229,7 @@
       "Q_mkm": 26.86414697119777,
       "P_days": 679.4140710229939,
       "mpc_id": "J031S",
-      "mpc_first_line": 19679,
+      "mpc_first_line": 19677,
       "diameter_km": 4.14,
       "diameter_src": "albedo_0.04"
     },
@@ -4265,7 +4265,7 @@
       "Q_mkm": 28.38807757065479,
       "P_days": 679.8189337005126,
       "mpc_id": "SK21J060",
-      "mpc_first_line": 19741,
+      "mpc_first_line": 19739,
       "diameter_km": 2.16,
       "diameter_src": "albedo_0.04"
     },
@@ -4316,7 +4316,7 @@
       "Q_mkm": 26.852307907077023,
       "P_days": 681.4434963396732,
       "mpc_id": "SK11J060",
-      "mpc_first_line": 19759,
+      "mpc_first_line": 19757,
       "diameter_km": 2.74,
       "diameter_src": "albedo_0.04"
     },
@@ -4353,7 +4353,7 @@
       "Q_mkm": 30.051136691196792,
       "P_days": 681.6373709522619,
       "mpc_id": "J044S",
-      "mpc_first_line": 19797,
+      "mpc_first_line": 19795,
       "diameter_km": 3.88,
       "diameter_src": "albedo_0.04"
     },
@@ -4390,7 +4390,7 @@
       "Q_mkm": 29.691,
       "P_days": 682.3,
       "mpc_id": "JMRD204",
-      "mpc_first_line": 19853,
+      "mpc_first_line": 19851,
       "diameter_km": 2.25,
       "diameter_src": "albedo_0.04"
     },
@@ -4427,7 +4427,7 @@
       "Q_mkm": 26.48155220619226,
       "P_days": 682.9011420957918,
       "mpc_id": "J051S",
-      "mpc_first_line": 19876,
+      "mpc_first_line": 19874,
       "diameter_km": 3.59,
       "diameter_src": "albedo_0.04"
     },
@@ -4463,7 +4463,7 @@
       "Q_mkm": 27.103700443873652,
       "P_days": 683.6241018792375,
       "mpc_id": "SK16J030",
-      "mpc_first_line": 20045,
+      "mpc_first_line": 20043,
       "diameter_km": 2.93,
       "diameter_src": "albedo_0.04"
     },
@@ -4500,7 +4500,7 @@
       "Q_mkm": 27.060879587574068,
       "P_days": 684.717498787183,
       "mpc_id": "J020S",
-      "mpc_first_line": 20073,
+      "mpc_first_line": 20071,
       "diameter_km": 4.9,
       "diameter_src": "albedo_0.04"
     },
@@ -4537,7 +4537,7 @@
       "Q_mkm": 28.682,
       "P_days": 684.8,
       "mpc_id": "JMRD242",
-      "mpc_first_line": 20150,
+      "mpc_first_line": 20148,
       "diameter_km": 2.67,
       "diameter_src": "albedo_0.04"
     },
@@ -4574,7 +4574,7 @@
       "Q_mkm": 31.312841382786697,
       "P_days": 686.0038010931052,
       "mpc_id": "J043S",
-      "mpc_first_line": 20185,
+      "mpc_first_line": 20183,
       "diameter_km": 3.72,
       "diameter_src": "albedo_0.04"
     },
@@ -4625,7 +4625,7 @@
       "Q_mkm": 28.011896659049203,
       "P_days": 686.3261735755583,
       "mpc_id": "SK17J180",
-      "mpc_first_line": 20225,
+      "mpc_first_line": 20223,
       "diameter_km": 2.62,
       "diameter_src": "albedo_0.04"
     },
@@ -4673,7 +4673,7 @@
       "Q_mkm": 27.320200219466795,
       "P_days": 689.3144316971081,
       "mpc_id": "SK17J110",
-      "mpc_first_line": 20256,
+      "mpc_first_line": 20254,
       "diameter_km": 2.49,
       "diameter_src": "albedo_0.04"
     },
@@ -4709,7 +4709,7 @@
       "Q_mkm": 27.776,
       "P_days": 692.7,
       "mpc_id": "JMRD233",
-      "mpc_first_line": 20314,
+      "mpc_first_line": 20312,
       "diameter_km": 1.67,
       "diameter_src": "albedo_0.04"
     },
@@ -4758,7 +4758,7 @@
       "Q_mkm": 27.562088135644025,
       "P_days": 692.9841691981906,
       "mpc_id": "J072S",
-      "mpc_first_line": 20335,
+      "mpc_first_line": 20333,
       "diameter_km": 2.69,
       "diameter_src": "albedo_0.04"
     },
@@ -4812,7 +4812,7 @@
       "Q_mkm": 29.00291468265291,
       "P_days": 693.2668455987459,
       "mpc_id": "SK17J160",
-      "mpc_first_line": 20374,
+      "mpc_first_line": 20372,
       "diameter_km": 2.35,
       "diameter_src": "albedo_0.04"
     },
@@ -4848,7 +4848,7 @@
       "Q_mkm": 28.29970887936734,
       "P_days": 694.6143539417985,
       "mpc_id": "SK03J090",
-      "mpc_first_line": 20420,
+      "mpc_first_line": 20418,
       "diameter_km": 2.82,
       "diameter_src": "albedo_0.04"
     },
@@ -4885,7 +4885,7 @@
       "Q_mkm": 28.152502220369772,
       "P_days": 697.1586579859153,
       "mpc_id": "J037S",
-      "mpc_first_line": 20449,
+      "mpc_first_line": 20447,
       "diameter_km": 3.55,
       "diameter_src": "albedo_0.04"
     },
@@ -4921,7 +4921,7 @@
       "Q_mkm": 27.774,
       "P_days": 699.0,
       "mpc_id": "JMRD236",
-      "mpc_first_line": 20500,
+      "mpc_first_line": 20498,
       "diameter_km": 2.57,
       "diameter_src": "albedo_0.04"
     },
@@ -4968,7 +4968,7 @@
       "Q_mkm": 27.561369947965265,
       "P_days": 703.0060690337431,
       "mpc_id": "S229424",
-      "mpc_first_line": 20533,
+      "mpc_first_line": 20531,
       "diameter_km": 1.99,
       "diameter_src": "albedo_0.04"
     },
@@ -5005,7 +5005,7 @@
       "Q_mkm": 28.749445541896268,
       "P_days": 705.0946920199077,
       "mpc_id": "J023S",
-      "mpc_first_line": 20566,
+      "mpc_first_line": 20564,
       "diameter_km": 5.28,
       "diameter_src": "albedo_0.04"
     },
@@ -5042,7 +5042,7 @@
       "Q_mkm": 29.00037945687836,
       "P_days": 705.9005848460313,
       "mpc_id": "J061S",
-      "mpc_first_line": 20666,
+      "mpc_first_line": 20664,
       "diameter_km": 2.98,
       "diameter_src": "albedo_0.04"
     },
@@ -5078,7 +5078,7 @@
       "Q_mkm": 28.13239027046702,
       "P_days": 707.9047918185029,
       "mpc_id": "SK03J240",
-      "mpc_first_line": 20698,
+      "mpc_first_line": 20696,
       "diameter_km": 3.0,
       "diameter_src": "albedo_0.04"
     },
@@ -5114,7 +5114,7 @@
       "Q_mkm": 29.171368490344598,
       "P_days": 708.0289877264624,
       "mpc_id": "SK03J100",
-      "mpc_first_line": 20788,
+      "mpc_first_line": 20786,
       "diameter_km": 2.78,
       "diameter_src": "albedo_0.04"
     },
@@ -5150,7 +5150,7 @@
       "Q_mkm": 28.90779466604355,
       "P_days": 708.2936185281758,
       "mpc_id": "SK18J030",
-      "mpc_first_line": 20887,
+      "mpc_first_line": 20885,
       "diameter_km": 2.15,
       "diameter_src": "albedo_0.04"
     },
@@ -5187,7 +5187,7 @@
       "Q_mkm": 28.41849185494355,
       "P_days": 709.8134881950774,
       "mpc_id": "J047S",
-      "mpc_first_line": 20913,
+      "mpc_first_line": 20911,
       "diameter_km": 3.99,
       "diameter_src": "albedo_0.04"
     },
@@ -5232,7 +5232,7 @@
       "Q_mkm": 29.010026833001437,
       "P_days": 712.2864000165166,
       "mpc_id": "j17E21a",
-      "mpc_first_line": 20961,
+      "mpc_first_line": 20959,
       "diameter_km": 2.49,
       "diameter_src": "albedo_0.04"
     },
@@ -5280,7 +5280,7 @@
       "Q_mkm": 29.969493127732218,
       "P_days": 713.7218698698473,
       "mpc_id": "SK21J050",
-      "mpc_first_line": 21006,
+      "mpc_first_line": 21004,
       "diameter_km": 2.85,
       "diameter_src": "albedo_0.04"
     },
@@ -5317,7 +5317,7 @@
       "Q_mkm": 28.243,
       "P_days": 714.5,
       "mpc_id": "JMRD250",
-      "mpc_first_line": 21030,
+      "mpc_first_line": 21028,
       "diameter_km": 1.79,
       "diameter_src": "albedo_0.04"
     },
@@ -5355,7 +5355,7 @@
       "Q_mkm": 27.826,
       "P_days": 715.9,
       "mpc_id": "JMRD227",
-      "mpc_first_line": 21054,
+      "mpc_first_line": 21052,
       "diameter_km": 2.35,
       "diameter_src": "albedo_0.04"
     },
@@ -5402,7 +5402,7 @@
       "Q_mkm": 28.560899668006545,
       "P_days": 721.5852971036672,
       "mpc_id": "as02c2b",
-      "mpc_first_line": 21086,
+      "mpc_first_line": 21084,
       "diameter_km": 2.18,
       "diameter_src": "albedo_0.04"
     },
@@ -5448,7 +5448,7 @@
       "Q_mkm": 27.19407608922444,
       "P_days": 721.5972005501274,
       "mpc_id": "as03c1b",
-      "mpc_first_line": 21108,
+      "mpc_first_line": 21106,
       "diameter_km": 2.24,
       "diameter_src": "albedo_0.04"
     },
@@ -5486,7 +5486,7 @@
       "Q_mkm": 28.54,
       "P_days": 722.4,
       "mpc_id": "JMRD306",
-      "mpc_first_line": 21130,
+      "mpc_first_line": 21128,
       "diameter_km": 1.62,
       "diameter_src": "albedo_0.04"
     },
@@ -5537,7 +5537,7 @@
       "Q_mkm": 31.230427715118125,
       "P_days": 723.2690591421791,
       "mpc_id": "j17E09a",
-      "mpc_first_line": 21147,
+      "mpc_first_line": 21145,
       "diameter_km": 2.83,
       "diameter_src": "albedo_0.04"
     },
@@ -5573,7 +5573,7 @@
       "Q_mkm": 28.169581345303023,
       "P_days": 723.5554040217959,
       "mpc_id": "J011S",
-      "mpc_first_line": 21181,
+      "mpc_first_line": 21179,
       "diameter_km": 30.0,
       "diameter_src": "measured"
     },
@@ -5619,7 +5619,7 @@
       "Q_mkm": 29.110732169942356,
       "P_days": 723.9628429694998,
       "mpc_id": "J0c6a",
-      "mpc_first_line": 24235,
+      "mpc_first_line": 24233,
       "diameter_km": 2.19,
       "diameter_src": "albedo_0.04"
     },
@@ -5656,7 +5656,7 @@
       "Q_mkm": 27.01866513426081,
       "P_days": 734.1394463012032,
       "mpc_id": "J021S",
-      "mpc_first_line": 24262,
+      "mpc_first_line": 24260,
       "diameter_km": 3.55,
       "diameter_src": "albedo_0.04"
     },
@@ -5711,7 +5711,7 @@
       "Q_mkm": 30.84297156681122,
       "P_days": 737.3644732241125,
       "mpc_id": "SK10J050",
-      "mpc_first_line": 24334,
+      "mpc_first_line": 24332,
       "diameter_km": 1.72,
       "diameter_src": "albedo_0.04"
     },
@@ -5747,7 +5747,7 @@
       "Q_mkm": 30.09924942820302,
       "P_days": 738.274342018489,
       "mpc_id": "SK18J050",
-      "mpc_first_line": 24360,
+      "mpc_first_line": 24358,
       "diameter_km": 2.22,
       "diameter_src": "albedo_0.04"
     },
@@ -5799,7 +5799,7 @@
       "Q_mkm": 31.901290519320643,
       "P_days": 740.1562961006488,
       "mpc_id": "SK10J040",
-      "mpc_first_line": 24378,
+      "mpc_first_line": 24376,
       "diameter_km": 2.34,
       "diameter_src": "albedo_0.04"
     },
@@ -5836,7 +5836,7 @@
       "Q_mkm": 30.49284987254027,
       "P_days": 742.4447925261595,
       "mpc_id": "J026S",
-      "mpc_first_line": 24411,
+      "mpc_first_line": 24409,
       "diameter_km": 3.91,
       "diameter_src": "albedo_0.04"
     },
@@ -5881,7 +5881,7 @@
       "Q_mkm": 28.601844537984274,
       "P_days": 742.6161887173163,
       "mpc_id": "j1c0071",
-      "mpc_first_line": 24493,
+      "mpc_first_line": 24491,
       "diameter_km": 1.67,
       "diameter_src": "albedo_0.04"
     },
@@ -5927,7 +5927,7 @@
       "Q_mkm": 30.460402693979614,
       "P_days": 743.19785410389,
       "mpc_id": "K705622",
-      "mpc_first_line": 24505,
+      "mpc_first_line": 24503,
       "diameter_km": 1.95,
       "diameter_src": "albedo_0.04"
     },
@@ -5963,7 +5963,7 @@
       "Q_mkm": 28.655,
       "P_days": 745.4,
       "mpc_id": "JMRD234",
-      "mpc_first_line": 24540,
+      "mpc_first_line": 24538,
       "diameter_km": 2.24,
       "diameter_src": "albedo_0.04"
     },
@@ -6010,7 +6010,7 @@
       "Q_mkm": 28.12867060985763,
       "P_days": 745.686371062984,
       "mpc_id": "as07c2b",
-      "mpc_first_line": 24562,
+      "mpc_first_line": 24560,
       "diameter_km": 2.21,
       "diameter_src": "albedo_0.04"
     },
@@ -6061,7 +6061,7 @@
       "Q_mkm": 30.502780960976743,
       "P_days": 748.7765736089513,
       "mpc_id": "j17W29a",
-      "mpc_first_line": 24601,
+      "mpc_first_line": 24599,
       "diameter_km": 2.16,
       "diameter_src": "albedo_0.04"
     },
@@ -6097,7 +6097,7 @@
       "Q_mkm": 30.973,
       "P_days": 748.8,
       "mpc_id": "JMRD208",
-      "mpc_first_line": 24641,
+      "mpc_first_line": 24639,
       "diameter_km": 1.98,
       "diameter_src": "albedo_0.04"
     },
@@ -6134,7 +6134,7 @@
       "Q_mkm": 30.69540411398146,
       "P_days": 749.3399957748999,
       "mpc_id": "J063S",
-      "mpc_first_line": 24660,
+      "mpc_first_line": 24658,
       "diameter_km": 3.09,
       "diameter_src": "albedo_0.04"
     },
@@ -6170,7 +6170,7 @@
       "Q_mkm": 30.86653949614045,
       "P_days": 749.9582439514836,
       "mpc_id": "SK24J010",
-      "mpc_first_line": 24680,
+      "mpc_first_line": 24678,
       "diameter_km": 2.49,
       "diameter_src": "albedo_0.04"
     },
@@ -6207,7 +6207,7 @@
       "Q_mkm": 31.157,
       "P_days": 750.2,
       "mpc_id": "JMRD261",
-      "mpc_first_line": 24698,
+      "mpc_first_line": 24696,
       "diameter_km": 2.39,
       "diameter_src": "albedo_0.04"
     },
@@ -6244,7 +6244,7 @@
       "Q_mkm": 30.27282686901519,
       "P_days": 751.6040855095333,
       "mpc_id": "J050S",
-      "mpc_first_line": 24719,
+      "mpc_first_line": 24717,
       "diameter_km": 3.49,
       "diameter_src": "albedo_0.04"
     },
@@ -6296,7 +6296,7 @@
       "Q_mkm": 30.245618527566403,
       "P_days": 751.6524029587773,
       "mpc_id": "SK11J050",
-      "mpc_first_line": 24764,
+      "mpc_first_line": 24762,
       "diameter_km": 2.41,
       "diameter_src": "albedo_0.04"
     },
@@ -6346,7 +6346,7 @@
       "Q_mkm": 30.886610185331673,
       "P_days": 752.1466884438719,
       "mpc_id": "SK21J040",
-      "mpc_first_line": 24810,
+      "mpc_first_line": 24808,
       "diameter_km": 2.12,
       "diameter_src": "albedo_0.04"
     },
@@ -6395,7 +6395,7 @@
       "Q_mkm": 27.90936506053529,
       "P_days": 753.4047963200828,
       "mpc_id": "SK17J120",
-      "mpc_first_line": 24828,
+      "mpc_first_line": 24826,
       "diameter_km": 2.46,
       "diameter_src": "albedo_0.04"
     },
@@ -6434,7 +6434,7 @@
       "Q_mkm": 30.336,
       "P_days": 754.2,
       "mpc_id": "JMRD258",
-      "mpc_first_line": 24864,
+      "mpc_first_line": 24862,
       "diameter_km": 1.9,
       "diameter_src": "albedo_0.04"
     },
@@ -6483,7 +6483,7 @@
       "Q_mkm": 27.20726773524746,
       "P_days": 755.2280367786367,
       "mpc_id": "J057S",
-      "mpc_first_line": 24887,
+      "mpc_first_line": 24885,
       "diameter_km": 4.45,
       "diameter_src": "albedo_0.04"
     },
@@ -6520,7 +6520,7 @@
       "Q_mkm": 29.00663372391852,
       "P_days": 756.2296273591465,
       "mpc_id": "J069S",
-      "mpc_first_line": 24938,
+      "mpc_first_line": 24936,
       "diameter_km": 2.38,
       "diameter_src": "albedo_0.04"
     },
@@ -6556,7 +6556,7 @@
       "Q_mkm": 27.835,
       "P_days": 758.1,
       "mpc_id": "JMRD252",
-      "mpc_first_line": 24965,
+      "mpc_first_line": 24963,
       "diameter_km": 2.46,
       "diameter_src": "albedo_0.04"
     },
@@ -6602,7 +6602,7 @@
       "Q_mkm": 29.0249083594545,
       "P_days": 763.823908963882,
       "mpc_id": "j1c0091",
-      "mpc_first_line": 24992,
+      "mpc_first_line": 24990,
       "diameter_km": 2.55,
       "diameter_src": "albedo_0.04"
     },
@@ -6646,7 +6646,7 @@
       "Q_mkm": 31.755581758956325,
       "P_days": 764.8245364765463,
       "mpc_id": "JMRD241",
-      "mpc_first_line": 25029,
+      "mpc_first_line": 25027,
       "diameter_km": 1.56,
       "diameter_src": "albedo_0.04"
     },
@@ -6692,7 +6692,7 @@
       "Q_mkm": 28.407651829439963,
       "P_days": 775.0004484456891,
       "mpc_id": "j4c3seb",
-      "mpc_first_line": 25055,
+      "mpc_first_line": 25053,
       "diameter_km": 1.97,
       "diameter_src": "albedo_0.04"
     },
@@ -6728,7 +6728,7 @@
       "Q_mkm": 29.108,
       "P_days": 775.0,
       "mpc_id": "JMRD253",
-      "mpc_first_line": 25073,
+      "mpc_first_line": 25071,
       "diameter_km": 1.6,
       "diameter_src": "albedo_0.04"
     },
@@ -6774,7 +6774,7 @@
       "Q_mkm": 28.283436032736994,
       "P_days": 776.4259512658107,
       "mpc_id": "j005c3",
-      "mpc_first_line": 25096,
+      "mpc_first_line": 25094,
       "diameter_km": 2.65,
       "diameter_src": "albedo_0.04"
     },
@@ -6825,7 +6825,7 @@
       "Q_mkm": 28.162091764462662,
       "P_days": 779.8277866994389,
       "mpc_id": "J066S",
-      "mpc_first_line": 25115,
+      "mpc_first_line": 25113,
       "diameter_km": 3.15,
       "diameter_src": "albedo_0.04"
     },
@@ -6862,7 +6862,7 @@
       "Q_mkm": 29.251,
       "P_days": 786.6,
       "mpc_id": "JMRD238",
-      "mpc_first_line": 25139,
+      "mpc_first_line": 25137,
       "diameter_km": 2.16,
       "diameter_src": "albedo_0.04"
     },
@@ -6906,7 +6906,7 @@
       "Q_mkm": 31.315994720875246,
       "P_days": 786.9891082716257,
       "mpc_id": "JMRD226",
-      "mpc_first_line": 25168,
+      "mpc_first_line": 25166,
       "diameter_km": 2.59,
       "diameter_src": "albedo_0.04"
     }
