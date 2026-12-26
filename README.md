@@ -13,7 +13,7 @@ In the final phase of the project, I (Maia K) used AI tools (Gemini 4 Neon, GPT-
 
 After initial publication, [Aditya Singh](https://github.com/adonis-singh) was able to recover 11 of the single-opposition and unlinked moon candidates from later archival astrometry and the ITF using AI assistance (Gemini 4 Neon; see [repo](https://github.com/adonis-singh/jovian-candidate) and [Skydex entry](https://skydex.org/jmrd258) for `JMRD258`). We subsequently recovered 3 more candidates to multi-year arcs and eliminated some as precoveries of known moons or unbound to Jupiter. Sam has since reviewed and confirmed the linkages, bringing the total count of recovered moons from 19 to 27 (of which 8->24 are multi-opposition). The complete JMRD astrometry is found in `data/astrometry/jmrd_all_combined.txt`; additional linkage astrometry is found in `data/astrometry/additional_moon_links.txt`. It has not yet been submitted to the MPC, pending further assessment and verification, and potentially more AI recoveries of candidate moons.
 
-All of these moons are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 20 of the moons are in the Carme group, with 4 in the Ananke group (`JMRD256`, `JMRD257`, `JMRD263`, `JMRD301`), 2 in the Himalia group (`JMRD223`, `JMRD218`), and 1 in a newly-identified Carpo group (`JMRD210`).
+All of these moons are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 20 of the moons are in the Carme group, with 4 in the Ananke group (`JMRD263` core Ananke, `JMRD257` Hermippe, `JMRD256` and `JMRD301` in the lower-inclination Euporie region), 2 in the Himalia group (`JMRD223`, `JMRD218`), and 1 in a newly-identified Carpo group (`JMRD210`).
 
 All code and other files in this repo, excluding the supplied astrometry and family classifications, are AI-generated. They are provided for the purposes of replication, documentation, and completeness. Instructions for recreating the moon searches are given in `REPLICATION.md`.
 
@@ -32,7 +32,7 @@ The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`
 | `JMRD218` | 6 | 8776.9 | 20 | 0.245″ | 0.173″ | 11.779 | 0.1890 | 29.50 | 261.2 | 17.24 | Himalia | 2002-01–2026-01 |
 | `JMRD242` | 4 | 8414.8 | 35 | 0.388″ | 0.274″ | 22.397 | 0.2806 | 164.56 | 684.8 | 16.98 | Carme | 2003-02–2026-02 |
 | `JMRD238` | 5 | 8394.1 | 29 | 0.248″ | 0.175″ | 24.567 | 0.1907 | 166.80 | 786.6 | 17.44 | Carme | 2001-12–2024-12 |
-| `JMRD257` | 4 | 8385.7 | 31 | 0.230″ | 0.162″ | 21.566 | 0.2548 | 150.97 | 647.0 | 17.34 | Ananke | 2003-02–2026-01 |
+| `JMRD257` | 4 | 8385.7 | 31 | 0.230″ | 0.162″ | 21.566 | 0.2548 | 150.97 | 647.0 | 17.34 | Ananke (Hermippe) | 2003-02–2026-01 |
 | `JMRD223` | 4 | 8384.8 | 27 | 0.243″ | 0.172″ | 12.155 | 0.2195 | 31.22 | 273.8 | 17.34 | Himalia | 2003-02–2026-01 |
 | `JMRD258` | 4 | 8384.7 | 23 | 0.213″ | 0.151″ | 23.887 | 0.2700 | 164.05 | 754.2 | 17.72 | Carme | 2003-02–2026-01 |
 | `JMRD234` | 5 | 8363.3 | 22 | 0.121″ | 0.086″ | 23.700 | 0.2091 | 164.22 | 745.4 | 17.36 | Carme | 2002-01–2024-12 |
@@ -43,7 +43,7 @@ The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`
 | `JMRD241` | 5 | 7972.2 | 26 | 0.275″ | 0.195″ | 24.110 | 0.3171 | 163.67 | 764.8 | 18.14 | Carme | 2003-02–2024-12 |
 | `JMRD250` | 4 | 7972.2 | 24 | 0.229″ | 0.162″ | 23.041 | 0.2258 | 166.41 | 714.5 | 17.85 | Carme | 2003-02–2024-12 |
 | `JMRD256` | 4 | 7972.1 | 21 | 0.153″ | 0.108″ | 20.861 | 0.3334 | 145.17 | 615.6 | 17.82 | Ananke | 2003-02–2024-12 |
-| `JMRD263` | 4 | 7972.1 | 23 | 0.213″ | 0.151″ | 21.059 | 0.1964 | 147.79 | 624.3 | 18.34 | Ananke | 2003-02–2024-12 |
+| `JMRD263` | 4 | 7972.1 | 23 | 0.213″ | 0.151″ | 21.059 | 0.1964 | 147.79 | 624.3 | 18.34 | Ananke (Core) | 2003-02–2024-12 |
 | `JMRD233` | 5 | 7971.2 | 21 | 0.173″ | 0.122″ | 22.569 | 0.2307 | 165.29 | 692.7 | 18.00 | Carme | 2003-02–2024-12 |
 | `JMRD301` | 5 | 7953.2 | 20 | 0.164″ | 0.116″ | 20.110 | 0.1839 | 144.75 | 582.6 | 17.15 | Ananke | 2003-02–2024-12 |
 | `JMRD306` | 5 | 7619.6 | 17 | 0.252″ | 0.178″ | 23.211 | 0.2296 | 164.04 | 722.4 | 18.06 | Carme | 2005-03–2026-01 |

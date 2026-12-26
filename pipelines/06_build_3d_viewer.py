@@ -51,6 +51,8 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
             row["mean"] = dict(a=mean["a_mean_mkm"], e=mean["e_mean"], i=mean["i_ecl_mean_deg"],
                                jorb=mean["i_jorb_mean_deg"], P=mean["P_mean_days"])
             row["diameter"] = mean["diameter_km"]
+            if mean.get("subgroup"):
+                row["sg"] = mean["subgroup"]
         elif x.get("radius_km"):
             row["diameter"] = round(2 * x["radius_km"], 1)
         else:
@@ -82,6 +84,8 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
             row["mean"] = dict(a=mean["a_mean_mkm"], e=mean["e_mean"], i=mean["i_ecl_mean_deg"],
                                jorb=mean["i_jorb_mean_deg"], P=mean["P_mean_days"])
             row["diameter"] = mean["diameter_km"]
+            if mean.get("subgroup"):
+                row["sg"] = mean["subgroup"]
         elif x.get("H_V") is not None:
             row["diameter"] = round(1329 / 0.04**0.5 * 10**(-x["H_V"] / 5), 2)
         return row

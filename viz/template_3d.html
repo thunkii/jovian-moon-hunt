@@ -377,6 +377,10 @@
     return m.fixed_e != null ? "Single-opp · fixed e" : "Single-opp";
   }
 
+  function subgroupLabel(m) {
+    return m.sg === "Core Ananke" ? "Core" : (m.sg || "");
+  }
+
   function layerKeyFor(m) {
     if (m.j) return m.my ? "jmrd_my" : "jmrd_2003";
     if (m.x) return "extra";
@@ -1015,7 +1019,7 @@
     if (hit) {
       tipTitle.innerHTML = symbol(moonColor(hit), hit.j, hit.my, hit.x) + " ";
       tipTitle.append(hit.n + " · " + orbitLabel(hit));
-      const details = [hit.g + " group"];
+      const details = [hit.sg ? `${hit.g} (${subgroupLabel(hit)})` : `${hit.g} group`];
       if (hit.arc != null) details.push(`${hit.arc}d arc`);
       if (hit.rms != null) details.push(`${hit.rms}" RMS`);
       else details.push(`P = ${hit.P.toFixed(2)} d`);
@@ -1099,7 +1103,7 @@
     const mean = state.view === "2d" && atlas.isMean();
     const orbit = mean ? atlas.values(m) : m;
     const sense = orbit.i >= 90 ? "Retrograde" : "Prograde";
-    gp.textContent = `${m.g} group · ${sense} · ${diameterLabel(m).replaceAll(" ", "\u00a0")}`;
+    gp.textContent = `${m.sg ? `${m.g} · ${subgroupLabel(m)}` : `${m.g} group`} · ${sense} · ${diameterLabel(m).replaceAll(" ", "\u00a0")}`;
 
     const notes = [];
     if (m.alias) notes.push(`Also designated ${m.alias}. Shared observations counted once.`);
@@ -1186,7 +1190,7 @@
       if (state.catFilter === "jmrd" && !m.j) return false;
       if (state.catFilter === "extra" && !m.x) return false;
       if (state.catFilter === "known" && (m.j || m.x)) return false;
-      if (q && ![m.n, m.g, m.alias, m.note].some(s => s && s.toLowerCase().includes(q))) return false;
+      if (q && ![m.n, m.g, m.sg, m.alias, m.note].some(s => s && s.toLowerCase().includes(q))) return false;
       return true;
     });
 
@@ -1210,7 +1214,7 @@
         <span class="flex items-center gap-2 min-w-0">
           ${shape}
           <span class="text-xs font-medium text-[var(--foreground)] truncate">${m.n}${m.fixed_e != null ? " · fixed e" : ""}</span>
-          <span class="text-xs text-[var(--muted-foreground)] truncate">${m.g}</span>
+          <span class="text-xs text-[var(--muted-foreground)] truncate">${m.sg ? `${m.g} (${subgroupLabel(m)})` : m.g}</span>
         </span>
         <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${rightTxt}</span>
       `;

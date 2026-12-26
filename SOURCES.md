@@ -24,12 +24,12 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 | `J0c6a` | `JW-174BF7` | Carme | 6 | 27 | 8390.9 | 2002-01–2024-12 | 0.276″ | 17.41 | [Skydex](https://skydex.org/jupiter-irregulars-itf-2003-2026) · [MoonSearch `JW-174BF7`](https://sso.fullnode.pro/n-sats/jw-174bf7/) |
 | `as03c1b` | `J-A4CE1C` | Carme | 6 | 22 | 7950.2 | 2003-02–2024-12 | 0.265″ | 17.36 | [Skydex](https://skydex.org/jupiter-irregulars-itf-2003-2026) · [MoonSearch `J-A4CE1C`](https://sso.fullnode.pro/n-sats/j-a4ce1c/) |
 | `j005c3` | `JD-E853F0683D` | Carme | 3 | 19 | 3609.3 | 2011-10–2021-09 | 0.160″ | 17.00 | [MoonSearch `JD-E853F0683D`](https://sso.fullnode.pro/n-sats/jd-e853f0683d/) |
-| `j4c1201` | `JW-2D4E47` | Ananke | 4 | 15 | 3223.9 | 2016-02–2024-12 | 0.178″ | 17.70 | [MoonSearch `JW-2D4E47`](https://sso.fullnode.pro/n-sats/jw-2d4e47/) |
+| `j4c1201` | `JW-2D4E47` | Ananke (Hermippe) | 4 | 15 | 3223.9 | 2016-02–2024-12 | 0.178″ | 17.70 | [MoonSearch `JW-2D4E47`](https://sso.fullnode.pro/n-sats/jw-2d4e47/) |
 | `j17E21a` | `JW-56EA46` | Carme | 6 | 45 | 7952.1 | 2003-02–2024-12 | 0.344″ | 17.13 | [MoonSearch `JW-56EA46`](https://sso.fullnode.pro/n-sats/jw-56ea46/) |
 | `j4c3seb` | `J-C1C88A` | Carme | 4 | 18 | 8381.8 | 2003-02–2026-01 | 0.242″ | 17.64 | [MoonSearch `J-C1C88A`](https://sso.fullnode.pro/n-sats/j-c1c88a/) |
 | `j005c5` | `JML001` (formerly `U1`) | Carme | 8 | 41 | 7128.7 | 2003-02–2022-09 | 0.212″ | 17.57 | [Skydex `JML001`](https://skydex.org/u1-jovian-link) |
 | `S229424` | `JMRDS12` / `j1c142b` / `j3131c5` | Carme | 4 | 33 | 5613.8 | 2010-09–2026-01 | 0.535″ | 17.62 | This project (ITF + 2011 CFHT; pending review) |
-| `j4c0371` | `j3c115a` / `j2055c2` | Ananke | 4 | 17 | 5646.7 | 2010-07–2025-12 | 0.434″ | 17.30 | This project (ITF + 2010 CFHT; pending review) |
+| `j4c0371` | `j3c115a` / `j2055c2` | Ananke (Hermippe) | 4 | 17 | 5646.7 | 2010-07–2025-12 | 0.434″ | 17.30 | This project (ITF + 2010 CFHT; pending review) |
 | `j1c0071` | `K705616` / `j1c125a` | Carme | 4 | 12 | 2398.4 | 2018-05–2024-12 | 0.182″ | 18.00 | This project (ITF + 2018 DECam; pending review) |
 
 ---
@@ -61,7 +61,7 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 - **MoonSearch index:** https://sso.fullnode.pro/n-sats/
 - **Jovian candidates:**
   - **`j005c3`** (`JD-E853F0683D`, Carme group) — https://sso.fullnode.pro/n-sats/jd-e853f0683d/ — ITF tracklets: `j005c3` (`2011`), `C3za1Lm` (`2017`), `j2c1161` (`2021`), plus 6 archival 2017 positions (`3` oppositions, `19` obs).
-  - **`j4c1201`** (`JW-2D4E47`, Ananke group) — https://sso.fullnode.pro/n-sats/jw-2d4e47/ — ITF tracklets: `j4c1201` (`2021`), `j1c009a` (`2024`), plus 7 archival 2016–2017 Subaru (`T09`) positions (`4` oppositions, `15` obs).
+  - **`j4c1201`** (`JW-2D4E47`, Ananke group / Hermippe subgroup) — https://sso.fullnode.pro/n-sats/jw-2d4e47/ — ITF tracklets: `j4c1201` (`2021`), `j1c009a` (`2024`), plus 7 archival 2016–2017 Subaru (`T09`) positions (`4` oppositions, `15` obs).
   - **`j17E21a`** (`JW-56EA46`, Carme group) — https://sso.fullnode.pro/n-sats/jw-56ea46/ — ITF tracklets: `j17E21a` (`2017`), `j1c156a` (`2024`), `j2c037a` (`2024`), plus 20 archival CFHT/DECam/Subaru positions (2003–2018) and 9 unique `2017-03` DECam (`W84`) positions from the local ITF pool (`6` oppositions, `45` obs; the two redundant `2017-02-24` `568` HSC rows are replaced by the re-reduced `T09` positions).
   - **`j4c3seb`** (`J-C1C88A`, Carme group) — https://sso.fullnode.pro/n-sats/j-c1c88a/ — ITF tracklets: `j4c3seb` (`2021`), `j4c0321` (`2021`), `j1151c5` (`2026`), plus 6 archival 2003–2005 CFHT/Subaru positions (`4` oppositions, `18` obs).
 
@@ -72,7 +72,7 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 
 ### 6. This project — 3 additional ITF + archival linkages (Dec 24–25, 2026, pending collaborator review)
 - **`S229424`** (Carme group, 4 oppositions, 33 obs, 2010–2026) — ITF tracklets: `S229424` (`2010-09-08`, `675`/`568`), `JMRDS12` (`2010-10-02`, `T14`), `j1c142b` (`2024-12-02/03`, `T09`), `j3131c5` (`2026-01-19/20/21`, `269`), plus 7 archival `2011-08-05` CFHT MegaCam (`T14`) detections.
-- **`j4c0371`** (Ananke group, 4 oppositions, 17 obs, 2010–2025) — 8 archival `2010-07-08` CFHT MegaCam (`T14`) detections, plus ITF tracklets: `j4c0371` (`2021-09-05/06`, `568`), `j3c115a` (`2024-12-02/03`, `T09`), `j2055c2` (`2025-12-23`, `269`).
+- **`j4c0371`** (Ananke group / Hermippe subgroup, 4 oppositions, 17 obs, 2010–2025) — 8 archival `2010-07-08` CFHT MegaCam (`T14`) detections, plus ITF tracklets: `j4c0371` (`2021-09-05/06`, `568`), `j3c115a` (`2024-12-02/03`, `T09`), `j2055c2` (`2025-12-23`, `269`).
 - **`j1c0071`** (Carme group, 4 oppositions, 12 obs, 2018–2024) — 2 archival `2018-05-11/12` DECam (`W84`) per-night stack centroids (from 8 + 6 frames), plus ITF tracklets: `j1c0071` (`2021-09-05/06`, `568`), `K705616` (`2022-08-30`, `807` — confirmed distinct from `S/2017 J 12`, separated by `138.3″` on `2022-08-30`), `j1c125a` (`2024-12-02/03`, `T09`).
 
 ---
@@ -84,8 +84,8 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 
 ## Unreviewed Archival Extensions (Published Moons)
 The following archival precovery/recovery extensions of previously 2-opposition published moons are included provisionally in [`catalog/`](catalog/) and [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html), are **unreviewed / pending manual remeasurement**, and are **excluded from the MPC ADES submission package**:
-- **`S/2017 J 7`** (`2 → 6` oppositions, `18 → 34` obs, `2003-02–2019-09`, `+16` archival CFHT/DECam obs)
-- **`S/2021 J 3`** (`2 → 5` oppositions, `15 → 21` obs, `2003-12–2022-10`, `+6` archival CFHT/DECam obs)
+- **`S/2017 J 7`** (Core Ananke subgroup, `2 → 6` oppositions, `18 → 34` obs, `2003-02–2019-09`, `+16` archival CFHT/DECam obs)
+- **`S/2021 J 3`** (Core Ananke subgroup, `2 → 5` oppositions, `15 → 21` obs, `2003-12–2022-10`, `+6` archival CFHT/DECam obs)
 - **`S/2021 J 5`** (`2 → 5` oppositions, `12 → 24` obs, `2003-12–2022-10`, `+12` archival CFHT/DECam obs)
 
 ## Additional Acknowledgments

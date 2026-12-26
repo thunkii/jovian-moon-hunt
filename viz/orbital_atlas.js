@@ -274,6 +274,7 @@ const atlas = (() => {
       const anchors = [
         ["Pasiphae", -44, -85],
         ["Ananke", 68, -70],
+        ["Hermippe", 56, -18],
         ["Carme", -32, 48],
         ["Himalia", 57, 37],
         ["Carpo", 40, -52],
@@ -426,7 +427,7 @@ const atlas = (() => {
     if (!p) return;
     const { m } = p, { a, i, e: ecc } = values(m);
     tip.innerHTML = `${symbol(moonColor(m), m.j, m.my, m.x)} <strong>${escapeText(m.n)}</strong> · ${
-      escapeText(m.g)
+      escapeText(m.sg ? `${m.g} · ${subgroupLabel(m)}` : m.g)
     }<br>${orbitLabel(m)}<br>${diameterLabel(m)}<br>${a.toFixed(3)} Gm · ${i.toFixed(2)}° · e ${
       ecc.toFixed(3)
     }`;
@@ -509,13 +510,28 @@ const atlas = (() => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  for (const l of LAYERS.filter((l) => l.kind === "known")) group.add(new Option(l.label, l.key));
+  for (const l of LAYERS.filter((l) => l.kind === "known")) {
+    group.add(new Option(l.label, l.key));
+    if (l.key === "Ananke") {
+      group.add(new Option("  ↳ Core", "sg:Core Ananke"));
+      group.add(new Option("  ↳ Hermippe", "sg:Hermippe"));
+    }
+  }
   group.onchange = () => {
     const key = group.value;
     if (!key) return;
-    state.layers[key] = true;
-    renderLayerChips();
-    fit(MOONS.filter((m) => eligible(m) && m.g === key && state.layers[m.layer]));
+    if (key.startsWith("sg:")) {
+      const sg = key.slice(3);
+      state.layers.Ananke = true;
+      state.layers.jmrd_my = true;
+      state.layers.extra = true;
+      renderLayerChips();
+      fit(MOONS.filter((m) => eligible(m) && m.sg === sg && state.layers[m.layer]));
+    } else {
+      state.layers[key] = true;
+      renderLayerChips();
+      fit(MOONS.filter((m) => eligible(m) && m.g === key && state.layers[m.layer]));
+    }
     group.value = "";
   };
   mode.onchange = () => {

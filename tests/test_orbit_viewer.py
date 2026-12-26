@@ -48,6 +48,19 @@ class OrbitViewerTest(unittest.TestCase):
                 self.assertEqual(m["mean"], dict(a=ref["a_mean_mkm"], e=ref["e_mean"],
                                                   i=ref["i_ecl_mean_deg"], jorb=ref["i_jorb_mean_deg"],
                                                   P=ref["P_mean_days"]))
+        all_rows = {m["n"]: m for m in self.payload["known"] + self.payload["jmrd"] + self.payload["extra"]}
+        sg_counts = {}
+        for m in all_rows.values():
+            if "sg" in m:
+                self.assertEqual(m["g"], "Ananke", m["n"])
+                sg_counts[m["sg"]] = sg_counts.get(m["sg"], 0) + 1
+        self.assertEqual(sg_counts, {"Core Ananke": 18, "Hermippe": 8})
+        for nm in ("Ananke", "Iocaste", "JMRD263"):
+            self.assertEqual(all_rows[nm]["sg"], "Core Ananke", nm)
+        for nm in ("Hermippe", "JMRD257", "j4c0371", "j4c1201"):
+            self.assertEqual(all_rows[nm]["sg"], "Hermippe", nm)
+        for nm in ("JMRD256", "JMRD301", "Helike"):
+            self.assertNotIn("sg", all_rows[nm], nm)
 
     def test_catalog_and_sources_files(self):
         cat_dir = REPO_ROOT / "catalog"
