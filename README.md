@@ -17,7 +17,7 @@ All of these moons are tiny, with `H_v` greater than 16.5, and will likely not r
 
 All code and other files in this repo, excluding the supplied astrometry and family classifications, are AI-generated. They are provided for the purposes of replication, documentation, and completeness. Instructions for recreating the moon searches are given in `REPLICATION.md`.
 
-Since publication, 9 additional uncatalogued moons of Jupiter have been discovered, linked, and published by James Mifflin and Anton Sibilev, and 3 additional 4-opposition ITF + archival linkages (`JMRDS12`, `j4c0371`, `j1c0071`; pending collaborator review) have been added by this project, with details and links in `SOURCES.md`. Their astrometry is copied in `data/astrometry/extra_unpublished_moons.txt`. The full catalog of astrometry, orbits, and 1000-yr mean elements for all known multi-opposition moons is in the `catalog` subdirectory, with some additional arc extensions and corrections provided by K Ly. They are also included in the orbit visualizations.
+Since publication, 9 additional uncatalogued moons of Jupiter have been discovered, linked, and published by James Mifflin and Anton Sibilev, and 3 additional 4-opposition ITF + archival linkages (`S229424`, `j4c0371`, `j1c0071`; pending collaborator review) have been added by this project, with details and links in `SOURCES.md`. Their astrometry is copied in `data/astrometry/extra_unpublished_moons.txt`. The full catalog of astrometry, orbits, and 1000-yr mean elements for all known multi-opposition moons is in the `catalog` subdirectory, with some additional arc extensions and corrections provided by K Ly. They are also included in the orbit visualizations.
 
 ## JMRD orbit catalogue
 

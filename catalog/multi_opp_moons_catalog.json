@@ -1157,7 +1157,7 @@
       "diameter_src": "albedo_0.04"
     },
     {
-      "name": "K1054c1",
+      "name": "as09c2b",
       "source": "extra_unpublished",
       "group": "Himalia",
       "cid": null,
@@ -1197,7 +1197,7 @@
       "q_mkm": 10.437247051338638,
       "Q_mkm": 13.217612914243666,
       "P_days": 262.77952432973063,
-      "mpc_id": "K1054c1",
+      "mpc_id": "as09c2b",
       "mpc_first_line": 8188,
       "diameter_km": 2.71,
       "diameter_src": "albedo_0.04"
@@ -4650,7 +4650,7 @@
       "diameter_src": "albedo_0.04"
     },
     {
-      "name": "JMRDS12",
+      "name": "S229424",
       "source": "extra_unpublished",
       "group": "Carme",
       "cid": null,
@@ -4690,7 +4690,7 @@
       "q_mkm": 18.0246926812225,
       "Q_mkm": 27.561369947965265,
       "P_days": 703.0060690337431,
-      "mpc_id": "JMRDS12",
+      "mpc_id": "S229424",
       "mpc_first_line": 20445,
       "diameter_km": 1.99,
       "diameter_src": "albedo_0.04"
