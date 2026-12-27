@@ -56,4 +56,4 @@ Orbits and long-term elements of published outer-planet satellites are provided 
 
 ## Sky Body Tracker (SkyBoT)
 
-This research has made use of the [SkyBoT](https://scixplorer.org/abs/2006ASPC..351..367B/abstract) Virtual Observatory tool, provided by the Laboratoire Temps Espace de l’Observatoire de Paris (LTE).
+This research has made use of the [SkyBoT](https://scixplorer.org/abs/2006ASPC..351..367B/abstract) Virtual Observatory tool, provided by the Laboratoire Temps Espace de l’Observatoire de Paris (LTE).
