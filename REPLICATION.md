@@ -113,6 +113,23 @@ Open `viz/jupiter_families.html` and select `catalog/mean_elements_1000yr.json` 
 
 The panels follow K Ly’s plots. They use the five named irregular families with integrated means; the Ananke subsets overlap their parent. Core Ananke, Hermippe and Euporie use `subgroup` directly. Euporie comprises the seven Ananke members originally selected at mean `i_jorb < 146°`; the plots do not reclassify moons by inclination. Carme has two independent fit windows. The plot uses descending diameter ranks (ties keep consecutive ranks), then unweighted log–log regression inside the inclusive diameter limits. The displayed `q_c` is minus the slope; the formal standard error does not account for correlated counts, size errors or selection biases. The V panels use inverse diameter against `a_mean_mkm / 149.5978707`, `e_mean` and `i_jorb_mean_deg`, not a measurement of thermal drift. Exported rows are per visible panel, **not** a unique moon list.
 
+### Ice-giant candidate orbits
+
+The Uranus candidates have eccentricity and inclination cycles lasting thousands of years. A 1,000-year average can catch only part of a cycle: for `u24108b` and `u24112b`, the first millennium gives mean eccentricities of 0.142 and 0.298, versus 0.209 and 0.223 over 100,000 years. These are numerical means, not formal proper elements or a test of the proposed linkages. Published moons retain the JPL SSD means; Saturn candidates retain their 1,000-year means.
+
+To regenerate the ice-giant candidate means offline from the checked-in inputs (REBOUND is optional for all other steps):
+
+```bash
+uv pip install 'rebound==4.4.11'
+python pipelines/integrate_ice_giants.py --output outer_recomputed.json
+```
+
+Start at JD 2460676.5 TDB (2025-01-01) using `epoch_2025` in [`outer_extra_moons.json`](data/orbits/outer_extra_moons.json), **not** the fit-epoch elements or the previous averages. These are osculating elements relative to the host-system barycenter, in the J2000 ecliptic. The [initial massive-body states](data/ephemeris/outer_system_2025.json) are equatorial ICRF. REBOUND IAS15 (ε = 10⁻⁹) integrates a combined Sun + inner planets and the four giant-planet systems as point masses with massless satellites. The 300,000 equally spaced samples per candidate start at the epoch, three per Julian year; this output cadence is not the adaptive solver step. Average the instantaneous elements and Keplerian period; `i_porb` uses the moving host orbital plane. Extrema are sampled, not continuous bounds.
+
+The script skips empty candidate lists. For a future Neptune candidate, add an entry to `neptune` using the Uranus record layout, including a Neptune-relative `epoch_2025`, family, provenance and observational metadata. The same 100,000-year integration runs independently for that host. Review the recomputed JSON before replacing `data/orbits/outer_extra_moons.json`. The `integration` object records the span and cadence by host; exported CSV rows distinguish `nbody_100000yr_mean`, `nbody_1000yr_mean` and `jpl_ssd_mean`.
+
+To refresh the three standalone atlases and outer irregular catalog, run `python pipelines/build_saturn_uranus_polar.py` with the local JPL and Sheppard HTML snapshots in `work/saturn_uranus_atlas/sources/` and `work/other_tracklets/SatObs.txt.gz`. Those cached source files are not needed for the integration step.
+
 ### Obtain ephemerides of known moons
 
 ```bash

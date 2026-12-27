@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Build standalone 2D polar orbital atlas HTML files for Saturn and Uranus moons,
-matching the design of viz/jupiter_jmrd_3d_orbits.html (viz/orbital_atlas.js).
-
-Outputs:
-  - viz/saturn_moons_polar.html (292 published + 3 extra = 295 moons)
-  - viz/uranus_moons_polar.html (29 published + 4 extra = 33 moons)
-"""
+"""Build Saturn, Uranus and Neptune polar atlases and the outer irregular catalog."""
 import csv
 import gzip
 import json
@@ -648,6 +642,55 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
     return dict(extra=extra, known=known), config
 
 
+def ice_giant_candidates(outer_extras, planet):
+    """Use only completed integrations; never relabel a short run as a long one."""
+    if not outer_extras[planet]:
+        return []
+    info = outer_extras["integration"][planet]
+    if info["span_years"] != 100_000 or outer_extras["epoch_jdtdb"] != 2460676.5:
+        raise ValueError(f"Expected a 100,000-year integration from 2025 for {planet}")
+    count = info["span_years"] * 365.25 / info["sample_days"]
+    extra = []
+    for c in outer_extras[planet]:
+        em = c["mean"]
+        if not em["bound"] or em.get("n_samples") != count:
+            raise ValueError(f"Missing or incomplete integration for {c['name']}")
+        row = dict(
+            n=c["name"], g=c["group"], x=1,
+            a=round(em["a_mean_mkm"], 4), e=round(em["e_mean"], 4),
+            i=round(em["i_ecl_mean_deg"], 2), porb=round(em["i_porb_mean_deg"], 2),
+            ecl=round(em["i_ecl_mean_deg"], 2), P=round(em["P_mean_days"], 2),
+            diameter=c["diameter_km"], measured=False, H=c["H_V"],
+            arc=c["arc_days"], nobs=c["n_obs"], opp=c["n_opp"],
+            rms=c["rms_2d_arcsec"],
+            span=f"{c['date_start']} to {c['date_end']}",
+            ep=jd_to_iso_date(c["epoch_jdtdb"]),
+            note=c["note"],
+            links=c["links"],
+        )
+        if c.get("aliases"):
+            row["alias"] = ", ".join(c["aliases"])
+        extra.append(row)
+
+    return extra
+
+
+def candidate_badge(payload):
+    count = len(payload["extra"])
+    suffix = f" &middot; +{count} public candidate{'s' if count != 1 else ''}" if count else ""
+    return "JPL SSD mean elements" + suffix
+
+
+def candidate_subtitle(payload, outer_extras, planet, credit=""):
+    known = f"{len(payload['known'])} published moons (JPL SSD + Sheppard)"
+    n = len(payload["extra"])
+    if not n:
+        return known + ". No unpublished candidates included."
+    years = outer_extras["integration"][planet]["span_years"]
+    return (f"{known} &middot; {n} extra public candidate{'s' if n != 1 else ''}{credit} "
+            f"({years:,}-yr N-body mean elements from 2025).")
+
+
 def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov):
     URA_ORB_POLE = orb_pole_ecl(0.773, 74.006)
     URA_SPIN_RA, URA_SPIN_DEC = 77.311, 15.175  # Right-hand spin/orbit pole (matches URA184 Laplace pole; 97.77 deg obliquity)
@@ -719,26 +762,7 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov):
             row["year"] = sh["year"]
         known.append(row)
 
-    # 4 extra Uranus candidates from tracked data/orbits/outer_extra_moons.json
-    extra = []
-    for c in outer_extras["uranus"]:
-        em = c["mean"]
-        row = dict(
-            n=c["name"], g=c["group"], x=1,
-            a=round(em["a_mean_mkm"], 4), e=round(em["e_mean"], 4),
-            i=round(em["i_ecl_mean_deg"], 2), porb=round(em["i_porb_mean_deg"], 2),
-            ecl=round(em["i_ecl_mean_deg"], 2), P=round(em["P_mean_days"], 2),
-            diameter=c["diameter_km"], measured=False, H=c["H_V"],
-            arc=c["arc_days"], nobs=c["n_obs"], opp=c["n_opp"],
-            rms=c["rms_2d_arcsec"],
-            span=f"{c['date_start']} to {c['date_end']}",
-            ep=jd_to_iso_date(c["epoch_jdtdb"]),
-            note=c["note"],
-            links=c["links"],
-        )
-        if c.get("aliases"):
-            row["alias"] = ", ".join(c["aliases"])
-        extra.append(row)
+    extra = ice_giant_candidates(outer_extras, "uranus")
 
     config = dict(
         slug="uranus",
@@ -766,7 +790,7 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov):
     return dict(extra=extra, known=known), config
 
 
-def build_neptune(jpl_nep, phys, shep_nep, obs_cov):
+def build_neptune(jpl_nep, phys, shep_nep, obs_cov, outer_extras):
     NEP_ORB_POLE = orb_pole_ecl(1.770, 131.784)
     NEP_SPIN_RA, NEP_SPIN_DEC = 299.36, 43.46  # IAU Neptune north pole (28.32 deg obliquity)
     SAO_GROUP = {"Sao", "S/2002 N 5", "Laomedeia"}
@@ -864,7 +888,7 @@ def build_neptune(jpl_nep, phys, shep_nep, obs_cov):
             dict(name="Neso", ox=-48, oy=-26, mobile=True),
         ],
     )
-    return dict(extra=[], known=known), config
+    return dict(extra=ice_giant_candidates(outer_extras, "neptune"), known=known), config
 
 
 def render_html(title, header_title, badge, subtitle_html, nav_links, mode_options, footer_note, payload, config):
@@ -895,7 +919,10 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
     cat_dir = REPO / "catalog"
     cat_dir.mkdir(parents=True, exist_ok=True)
     extra_lookup = {}
-    for pk in ("saturn", "uranus"):
+    spans = {}
+    for pk in ("saturn", "uranus", "neptune"):
+        if outer_extras[pk]:
+            spans[pk.title()] = outer_extras["integration"][pk]["span_years"]
         for c in outer_extras[pk]:
             extra_lookup[(pk.title(), c["name"])] = c
 
@@ -929,7 +956,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
                 "source": "extra_public" if is_extra else "published",
                 "group": m["g"],
                 "subgroup": m.get("sg", ""),
-                "element_type": "nbody_1000yr_mean" if is_extra else "jpl_ssd_mean",
+                "element_type": f"nbody_{spans[planet]}yr_mean" if is_extra else "jpl_ssd_mean",
                 "epoch": m.get("ep", ""),
                 "ephemeris": "" if is_extra else m.get("eph", ""),
                 "a_mkm": a,
@@ -986,9 +1013,9 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
     total_pub = sum(v["published"] for v in counts_by_planet.values())
     total_ext = sum(v["extra_public"] for v in counts_by_planet.values())
     json_payload = {
-        "description": "Irregular moon catalog for Saturn, Uranus, and Neptune (published JPL SSD + Sheppard moons and 7 externally published multi-opposition candidates).",
-        "extra_mean_window": "2025-3025",
-        "extra_mean_span_years": outer_extras["span_years"],
+        "description": f"Irregular moon catalog for Saturn, Uranus, and Neptune (published JPL SSD + Sheppard moons and {total_ext} externally published multi-opposition candidates).",
+        "extra_mean_epoch_jdtdb": outer_extras["epoch_jdtdb"],
+        "extra_mean_span_years_by_planet": spans,
         "counts": {
             "published": total_pub,
             "extra_public": total_ext,
@@ -1006,14 +1033,15 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
             return "—"
         return f"{fmt.format(min(vals))}–{fmt.format(max(vals))}"
 
+    intervals = "; ".join(f"{planet}: `{years:,}` years" for planet, years in spans.items())
     lines = [
         f"# Outer-Planet Irregular Moon Catalog — Saturn, Uranus & Neptune (`{len(rows)}` Moons)",
         "",
         f"- **Totals:** `{counts_by_planet['Saturn']['total']}` Saturn (`{counts_by_planet['Saturn']['published']}` published + `{counts_by_planet['Saturn']['extra_public']}` extra public) · "
         f"`{counts_by_planet['Uranus']['total']}` Uranus (`{counts_by_planet['Uranus']['published']}` published + `{counts_by_planet['Uranus']['extra_public']}` extra public) · "
-        f"`{counts_by_planet['Neptune']['total']}` Neptune (`{counts_by_planet['Neptune']['published']}` published). Regular moons (`Major` / `Inner`) are excluded.",
-        "- **Published moons (`286`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane.",
-        "- **Extra public candidates (`7`):** `1,000`-year N-body mean elements (`2025–3025`, `JD 2460676.5`) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).",
+        f"`{counts_by_planet['Neptune']['total']}` Neptune (`{counts_by_planet['Neptune']['published']}` published + `{counts_by_planet['Neptune']['extra_public']}` extra public). Regular moons (`Major` / `Inner`) are excluded.",
+        f"- **Published moons (`{total_pub}`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane.",
+        f"- **Extra public candidates (`{total_ext}`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; {intervals}) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).",
         "- **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)",
         "",
         "## Planet & Family Summary",
@@ -1040,7 +1068,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
 
     lines += [
         "",
-        "## External Public Candidates (`7`)",
+        f"## External Public Candidates (`{total_ext}`)",
         "",
         "| Planet | Name | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | Opp | Obs | Arc (d) | RMS | Links |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
@@ -1067,7 +1095,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         for r in prows:
             grp_txt = f"{r['group']} ({r['subgroup']})" if r["subgroup"] else r["group"]
             src_txt = "extra public" if r["source"] == "extra_public" else "published"
-            eph_txt = "1,000-yr N-body" if r["source"] == "extra_public" else (r["ephemeris"] or r["epoch"])
+            eph_txt = f"{spans[planet]:,}-yr N-body" if r["source"] == "extra_public" else (r["ephemeris"] or r["epoch"])
             hv_txt = f"{r['H_V']:.2f}" if r["H_V"] is not None else "—"
             lines.append(
                 f"| `{r['name']}` | {src_txt} | {grp_txt} | {r['a_mkm']:.3f} | {r['e']:.4f} | "
@@ -1119,7 +1147,7 @@ def main():
     sat_html = render_html(
         title="Saturn Moon System — 2D Polar Atlas",
         header_title="Saturn Moon System &mdash; 2D Polar Atlas",
-        badge="JPL SSD mean elements &middot; +3 public candidates",
+        badge=candidate_badge(sat_payload),
         subtitle_html=f"{len(sat_payload['known'])} published moons (JPL SSD + Sheppard) &middot; {len(sat_payload['extra'])} extra public candidates (1,000-yr N-body mean elements, 2025&ndash;3025).",
         nav_links=sat_nav,
         mode_options=sat_modes,
@@ -1141,8 +1169,8 @@ def main():
     ura_html = render_html(
         title="Uranus Moon System — 2D Polar Atlas",
         header_title="Uranus Moon System &mdash; 2D Polar Atlas",
-        badge="JPL SSD mean elements &middot; +4 public candidates",
-        subtitle_html=f"{len(ura_payload['known'])} published moons (JPL SSD + Sheppard) &middot; {len(ura_payload['extra'])} extra public candidates from James Mifflin (1,000-yr N-body mean elements, 2025&ndash;3025).",
+        badge=candidate_badge(ura_payload),
+        subtitle_html=candidate_subtitle(ura_payload, outer_extras, "uranus", " from James Mifflin"),
         nav_links=ura_nav,
         mode_options=ura_modes,
         footer_note="Uranus rotates on its side (97.8° axial tilt), so regular moons plot near 0° in Laplace/Equatorial mode and near 97.8° in Uranus-plane and true-ecliptic modes. Dashed arc: half Uranus’s Hill radius at perihelion (33.4 Gm).",
@@ -1153,7 +1181,7 @@ def main():
     ura_out.write_text(ura_html, encoding="utf-8")
 
     # NEPTUNE
-    nep_payload, nep_cfg = build_neptune(jpl_nep, phys, shep_nep, obs_cov)
+    nep_payload, nep_cfg = build_neptune(jpl_nep, phys, shep_nep, obs_cov, outer_extras)
     nep_nav = nav_html("Neptune")
     nep_modes = (
         '<option value="i">Mean · Equatorial / Ecliptic</option>'
@@ -1163,8 +1191,8 @@ def main():
     nep_html = render_html(
         title="Neptune Moon System — 2D Polar Atlas",
         header_title="Neptune Moon System &mdash; 2D Polar Atlas",
-        badge="JPL SSD mean elements",
-        subtitle_html=f"{len(nep_payload['known'])} published moons (JPL SSD + Sheppard). No unpublished candidates included.",
+        badge=candidate_badge(nep_payload),
+        subtitle_html=candidate_subtitle(nep_payload, outer_extras, "neptune"),
         nav_links=nep_nav,
         mode_options=nep_modes,
         footer_note="Published moons use JPL SSD mean elements. Triton orbits retrograde close to Neptune (0.355 Gm, i = 157.3°); Neptune’s 28.3° axial tilt moves Naiad–Proteus near 28°–30° in Neptune-plane and ecliptic modes. Dashed arc: half Neptune’s Hill radius at perihelion (57.5 Gm).",
@@ -1185,14 +1213,14 @@ def main():
     print(f"  Uranus extra: {[(m['n'], m['g'], m['a'], m['e'], m['i'], m['H'], m['diameter']) for m in ura_payload['extra']]}")
 
     print(f"\nBuilt {nep_out} ({len(nep_html):,} bytes): {len(nep_payload['known'])} known + {len(nep_payload['extra'])} extra")
-    print("  Neptune groups:", Counter(m["g"] for m in nep_payload["known"]))
+    print("  Neptune groups:", Counter(m["g"] for m in nep_payload["known"] + nep_payload["extra"]))
 
     export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_extras)
 
     print("\nCallout overlap checks:")
     check_callout_overlaps("Saturn", sat_payload["known"] + sat_payload["extra"], sat_cfg)
     check_callout_overlaps("Uranus", ura_payload["known"] + ura_payload["extra"], ura_cfg)
-    check_callout_overlaps("Neptune", nep_payload["known"], nep_cfg)
+    check_callout_overlaps("Neptune", nep_payload["known"] + nep_payload["extra"], nep_cfg)
 
 
 if __name__ == "__main__":

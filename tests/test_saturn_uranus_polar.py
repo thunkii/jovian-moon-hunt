@@ -1,4 +1,5 @@
 """Tests for viz/saturn_moons_polar.html, viz/uranus_moons_polar.html, and viz/neptune_moons_polar.html."""
+import importlib.util
 import json
 import math
 import re
@@ -112,6 +113,9 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertLess(by_name["Margaret"]["i"], 90.0)
         self.assertEqual(by_name["u24108b"]["g"], "Caliban")
         self.assertEqual(by_name["u24108b"]["alias"], "D101")
+        self.assertIn("100,000-yr N-body", URA_HTML.read_text(encoding="utf-8"))
+        self.assertEqual(by_name["u24108b"]["e"], 0.2091)
+        self.assertEqual(by_name["u24112b"]["e"], 0.2230)
         self.assertEqual(by_name["u24112b"]["g"], "Caliban")
         self.assertEqual(by_name["u24112c"]["g"], "Other Retrograde")
         self.assertEqual(by_name["u24116a"]["g"], "Other Retrograde")
@@ -221,7 +225,9 @@ class SaturnUranusPolarTest(unittest.TestCase):
         path = REPO / "data/orbits/outer_extra_moons.json"
         self.assertTrue(path.is_file())
         data = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(data["span_years"], 1000)
+        self.assertEqual(data["integration"]["saturn"]["span_years"], 1_000)
+        self.assertEqual(data["integration"]["uranus"]["span_years"], 100_000)
+        self.assertEqual(data["neptune"], [])
         self.assertEqual(data["epoch_jdtdb"], 2460676.5)
         self.assertEqual(len(data["saturn"]), 3)
         self.assertEqual(len(data["uranus"]), 4)
@@ -235,6 +241,47 @@ class SaturnUranusPolarTest(unittest.TestCase):
                 self.assertTrue(mean["bound"])
                 for k in ("a_mean_mkm", "e_mean", "i_ecl_mean_deg", "i_porb_mean_deg", "P_mean_days"):
                     self.assertTrue(math.isfinite(mean[k]))
+
+    def test_future_neptune_candidate(self):
+        from pipelines import build_saturn_uranus_polar as atlas
+
+        data = json.loads(atlas.OUTER_EXTRAS.read_text(encoding="utf-8"))
+        template = data["uranus"][0]
+        data["neptune"] = [dict(template, name="test-only", group="Sao")]
+        data["integration"]["neptune"] = data["integration"]["uranus"].copy()
+        payload, _ = atlas.build_neptune([], {}, {}, {}, data)
+        self.assertEqual(payload["extra"][0]["n"], "test-only")
+        self.assertTrue(atlas.candidate_badge(payload).endswith("+1 public candidate"))
+        self.assertIn("100,000-yr", atlas.candidate_subtitle(payload, data, "neptune"))
+        with tempfile.TemporaryDirectory() as tmp:
+            from unittest.mock import patch
+            empty = dict(known=[], extra=[])
+            with patch.object(atlas, "REPO", Path(tmp)):
+                atlas.export_outer_irregular_catalog(empty, empty, payload, data)
+            catalog = json.loads((Path(tmp) / "catalog/outer_irregular_moons.json").read_text())
+            self.assertEqual(catalog["moons"][0]["element_type"], "nbody_100000yr_mean")
+            self.assertEqual(catalog["counts"]["by_planet"]["Neptune"]["extra_public"], 1)
+        data["neptune"][0]["mean"]["n_samples"] = 3000
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            atlas.ice_giant_candidates(data, "neptune")
+
+    @unittest.skipUnless(importlib.util.find_spec("rebound"), "optional REBOUND integrator")
+    def test_ice_giant_epoch_roundtrip(self):
+        from pipelines import integrate_ice_giants as ice
+
+        system = json.loads(ice.SYSTEM.read_text())
+        moon = json.loads(ice.ORBITS.read_text())["uranus"][0]
+        orbit = moon["epoch_2025"]
+        for planet in ("uranus", "neptune"):
+            ice.integrate(system, planet, [moon], years=1, samples_per_year=1)
+            mean = moon["mean"]
+            self.assertAlmostEqual(mean["a_mean_mkm"], orbit["a_mkm"], places=8)
+            self.assertAlmostEqual(mean["e_mean"], orbit["e"], places=8)
+            self.assertAlmostEqual(mean["i_ecl_mean_deg"], orbit["i_deg"], places=8)
+            if planet == "uranus":
+                self.assertAlmostEqual(mean["P_mean_days"], orbit["P_days"], places=7)
+            else:
+                self.assertLess(mean["P_mean_days"], orbit["P_days"])
 
     def test_launcher_and_jupiter_crosslinks(self):
         idx = (REPO / "viz/index.html").read_text(encoding="utf-8")
@@ -323,6 +370,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertEqual(len(moons), 293)
         self.assertEqual(data["counts"]["published"], 286)
         self.assertEqual(data["counts"]["extra_public"], 7)
+        self.assertEqual(data["extra_mean_span_years_by_planet"], {"Saturn": 1000, "Uranus": 100000})
         by_p = Counter((m["planet"], m["source"]) for m in moons)
         self.assertEqual(by_p[("Saturn", "published")], 268)
         self.assertEqual(by_p[("Saturn", "extra_public")], 3)
@@ -337,6 +385,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
 
         for m, cr in zip(moons, csv_rows, strict=True):
             self.assertNotIn(m["group"], ("Major", "Inner"))
+            self.assertEqual(m["element_type"], cr["element_type"])
             self.assertEqual((m["planet"], m["name"], m["source"], m["group"]),
                              (cr["planet"], cr["name"], cr["source"], cr["group"]))
             self.assertTrue(math.isfinite(m["a_mkm"]) and m["a_mkm"] > 0)
@@ -354,7 +403,12 @@ class SaturnUranusPolarTest(unittest.TestCase):
         for pk in ("saturn", "uranus"):
             for ex in extras[pk]:
                 cm = ext_in_cat[(pk.title(), ex["name"])]
-                self.assertEqual(cm["element_type"], "nbody_1000yr_mean")
+                years = extras["integration"][pk]["span_years"]
+                self.assertEqual(cm["element_type"], f"nbody_{years}yr_mean")
+                if pk == "uranus":
+                    self.assertEqual(ex["mean"]["n_samples"], 300_000)
+                self.assertEqual(cm["e"], round(ex["mean"]["e_mean"], 4))
+                self.assertEqual(cm["i_porb_deg"], round(ex["mean"]["i_porb_mean_deg"], 2))
                 self.assertAlmostEqual(cm["a_mkm"], ex["mean"]["a_mean_mkm"], places=3)
                 self.assertEqual(cm["n_obs"], ex["n_obs"])
                 self.assertEqual(cm["n_opp"], ex["n_opp"])

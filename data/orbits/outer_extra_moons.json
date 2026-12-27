@@ -1,8 +1,19 @@
 {
-  "description": "Published external irregular moon candidates for Saturn (3) and Uranus (4) with fit osculating elements, 2025-01-01 osculating elements, and 1,000-year (2025-3025) N-body mean elements.",
+  "description": "Outer-planet irregular moon candidates: fit elements, 2025-01-01 osculating elements and N-body means by host planet.",
   "epoch_jdtdb": 2460676.5,
-  "span_years": 1000.0,
-  "sample_days": 10.0,
+  "integration": {
+    "saturn": {
+      "span_years": 1000,
+      "sample_days": 10.0,
+      "integrator": "DOP853"
+    },
+    "uranus": {
+      "span_years": 100000,
+      "sample_days": 121.75,
+      "integrator": "REBOUND IAS15",
+      "epsilon": 1e-09
+    }
+  },
   "saturn": [
     {
       "name": "S8632a",
@@ -223,19 +234,20 @@
       },
       "mean": {
         "bound": true,
-        "a_mean_mkm": 7.841410302895835,
-        "e_mean": 0.14209329834096884,
-        "i_ecl_mean_deg": 142.6158094912572,
-        "i_porb_mean_deg": 142.57739952725643,
-        "P_mean_days": 663.3570157165746,
-        "a_min_mkm": 7.833945673248218,
-        "a_max_mkm": 7.849436281710416,
-        "e_min": 0.1082043759679893,
-        "e_max": 0.21498299696293166,
-        "i_ecl_min_deg": 141.75162200325738,
-        "i_ecl_max_deg": 144.1505334228586,
-        "i_porb_min_deg": 141.93305330347738,
-        "i_porb_max_deg": 143.7507000485323
+        "n_samples": 300000,
+        "a_mean_mkm": 7.84143267639953,
+        "e_mean": 0.20910797761497246,
+        "i_ecl_mean_deg": 143.665434671166,
+        "i_porb_mean_deg": 143.67445632848882,
+        "P_mean_days": 663.3598580615247,
+        "a_min_mkm": 7.8336657411168895,
+        "e_min": 0.10821648945664321,
+        "i_ecl_min_deg": 140.9750710045475,
+        "i_porb_min_deg": 141.92463768562462,
+        "a_max_mkm": 7.849401961112548,
+        "e_max": 0.30774871372350177,
+        "i_ecl_max_deg": 146.78666701903308,
+        "i_porb_max_deg": 145.6318034538445
       },
       "H_V": 14.71,
       "diameter_km": 7.59,
@@ -281,19 +293,20 @@
       },
       "mean": {
         "bound": true,
-        "a_mean_mkm": 7.9777051807479005,
-        "e_mean": 0.29817721499158334,
-        "i_ecl_mean_deg": 144.22008244018156,
-        "i_porb_mean_deg": 144.90261036696995,
-        "P_mean_days": 680.7271028075484,
-        "a_min_mkm": 7.969356358069516,
-        "a_max_mkm": 7.9864431339259,
-        "e_min": 0.2520047014943137,
-        "e_max": 0.32741312903326514,
-        "i_ecl_min_deg": 142.96326536852024,
-        "i_ecl_max_deg": 144.91960565138797,
-        "i_porb_min_deg": 143.6631897534128,
-        "i_porb_max_deg": 145.64241432777322
+        "n_samples": 300000,
+        "a_mean_mkm": 7.977997809800119,
+        "e_mean": 0.22300065294068486,
+        "i_ecl_mean_deg": 143.4694640810825,
+        "i_porb_mean_deg": 143.46755883677943,
+        "P_mean_days": 680.764551700214,
+        "a_min_mkm": 7.96956885283233,
+        "e_min": 0.11587000102313408,
+        "i_ecl_min_deg": 140.60491840097114,
+        "i_porb_min_deg": 141.51942396150926,
+        "a_max_mkm": 7.986665922519459,
+        "e_max": 0.3280921887262348,
+        "i_ecl_max_deg": 146.80074440565602,
+        "i_porb_max_deg": 145.6658834404818
       },
       "H_V": 14.51,
       "diameter_km": 8.33,
@@ -339,19 +352,20 @@
       },
       "mean": {
         "bound": true,
-        "a_mean_mkm": 9.937858825548833,
-        "e_mean": 0.38673863572053896,
-        "i_ecl_mean_deg": 163.3238319643335,
-        "i_porb_mean_deg": 162.96616372675604,
-        "P_mean_days": 946.4452535864162,
-        "a_min_mkm": 9.917157623587116,
-        "a_max_mkm": 9.963613515364981,
-        "e_min": 0.34558056222343975,
-        "e_max": 0.42994002237932566,
-        "i_ecl_min_deg": 161.58060444051435,
-        "i_ecl_max_deg": 164.938381337962,
-        "i_porb_min_deg": 160.92637709327823,
-        "i_porb_max_deg": 164.8974676886559
+        "n_samples": 300000,
+        "a_mean_mkm": 9.938102416346544,
+        "e_mean": 0.3867094149082249,
+        "i_ecl_mean_deg": 162.95679107525083,
+        "i_porb_mean_deg": 162.96804228486397,
+        "P_mean_days": 946.4800476921191,
+        "a_min_mkm": 9.917170901853757,
+        "e_min": 0.3446289627193492,
+        "i_ecl_min_deg": 159.6350997722859,
+        "i_porb_min_deg": 160.9065870597175,
+        "a_max_mkm": 9.965105200855808,
+        "e_max": 0.43045374374606915,
+        "i_ecl_max_deg": 166.17455279044103,
+        "i_porb_max_deg": 164.9265814246967
       },
       "H_V": 14.81,
       "diameter_km": 7.25,
@@ -397,19 +411,20 @@
       },
       "mean": {
         "bound": true,
-        "a_mean_mkm": 17.695039097114172,
-        "e_mean": 0.4413259795787335,
-        "i_ecl_mean_deg": 164.38568993961837,
-        "i_porb_mean_deg": 164.53700777622734,
-        "P_mean_days": 2248.7459638846226,
-        "a_min_mkm": 17.491956062912944,
-        "a_max_mkm": 17.966669402077674,
-        "e_min": 0.35761013147594645,
-        "e_max": 0.5250530710723583,
-        "i_ecl_min_deg": 160.59907699944685,
-        "i_ecl_max_deg": 167.53483346787897,
-        "i_porb_min_deg": 161.191127926814,
-        "i_porb_max_deg": 166.98009264575734
+        "n_samples": 300000,
+        "a_mean_mkm": 17.695229421325617,
+        "e_mean": 0.44078382387485027,
+        "i_ecl_mean_deg": 164.38112601849582,
+        "i_porb_mean_deg": 164.39063913638958,
+        "P_mean_days": 2248.781858746449,
+        "a_min_mkm": 17.493061752077242,
+        "e_min": 0.357664068643294,
+        "i_ecl_min_deg": 160.01336263620314,
+        "i_porb_min_deg": 161.14589865662873,
+        "a_max_mkm": 17.96664339847302,
+        "e_max": 0.5258162921868572,
+        "i_ecl_max_deg": 168.16331655931256,
+        "i_porb_max_deg": 167.01483533422407
       },
       "H_V": 14.51,
       "diameter_km": 8.33,
@@ -431,5 +446,6 @@
         }
       ]
     }
-  ]
+  ],
+  "neptune": []
 }

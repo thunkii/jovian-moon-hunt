@@ -1,8 +1,8 @@
 # Outer-Planet Irregular Moon Catalog — Saturn, Uranus & Neptune (`293` Moons)
 
-- **Totals:** `271` Saturn (`268` published + `3` extra public) · `14` Uranus (`10` published + `4` extra public) · `8` Neptune (`8` published). Regular moons (`Major` / `Inner`) are excluded.
+- **Totals:** `271` Saturn (`268` published + `3` extra public) · `14` Uranus (`10` published + `4` extra public) · `8` Neptune (`8` published + `0` extra public). Regular moons (`Major` / `Inner`) are excluded.
 - **Published moons (`286`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane.
-- **Extra public candidates (`7`):** `1,000`-year N-body mean elements (`2025–3025`, `JD 2460676.5`) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).
+- **Extra public candidates (`7`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; Saturn: `1,000` years; Uranus: `100,000` years) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).
 - **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)
 
 ## Planet & Family Summary
@@ -19,7 +19,7 @@
 | Saturn | Gallic | 19 | 16.329–19.570 | 0.441–0.565 | 34.60–40.10 | 11.59–17.61 | 2.0–32.0 |
 | Saturn | Other Prograde | 1 | 23.338–23.338 | 0.071–0.071 | 37.40–37.40 | 16.73–16.73 | 3.0–3.0 |
 | Uranus | Other Retrograde | 8 | 4.276–20.421 | 0.144–0.579 | 146.80–169.20 | 8.23–14.81 | 7.2–150.0 |
-| Uranus | Caliban | 5 | 7.167–7.978 | 0.142–0.298 | 141.40–144.22 | 9.83–14.71 | 7.6–72.0 |
+| Uranus | Caliban | 5 | 7.167–7.978 | 0.200–0.250 | 141.40–143.90 | 9.83–14.71 | 7.6–72.0 |
 | Uranus | Margaret | 1 | 14.425–14.425 | 0.642–0.642 | 60.50–60.50 | 12.61–12.61 | 20.0–20.0 |
 | Neptune | Nereid | 1 | 5.514–5.514 | 0.751–0.751 | 5.10–5.10 | 4.27–4.27 | 340.0–340.0 |
 | Neptune | Halimede | 1 | 16.590–16.590 | 0.521–0.521 | 119.60–119.60 | 10.19–10.19 | 61.0–61.0 |
@@ -33,10 +33,10 @@
 | Saturn | `S-D9FEAB` | Norse | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 4 | 13 | 6025 | 0.223″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-d9feab/) |
 | Saturn | `S-1567BD` | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 4 | 23 | 6436 | 0.316″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-1567bd/) |
 | Saturn | `S8632a` | Norse | 17.297 | 0.1039 | 150.33 | 150.51 | 849.3 | 16.06 | 4.08 | 4 | 24 | 6854 | 0.390″ | [MPML #42410 (J. Mifflin)](https://groups.io/g/mpml/message/42410) · [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-2004-2023) |
-| Uranus | `u24108b` | Caliban | 7.841 | 0.1421 | 142.62 | 142.58 | 663.4 | 14.71 | 7.59 | 2 | 10 | 5937 | 0.092″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24112b` | Caliban | 7.978 | 0.2982 | 144.22 | 144.90 | 680.7 | 14.51 | 8.33 | 4 | 14 | 7384 | 0.137″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24112c` | Other Retrograde | 9.938 | 0.3867 | 163.32 | 162.97 | 946.5 | 14.81 | 7.25 | 4 | 13 | 7384 | 0.165″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24116a` | Other Retrograde | 17.695 | 0.4413 | 164.39 | 164.54 | 2248.8 | 14.51 | 8.33 | 5 | 18 | 7417 | 0.140″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24108b` | Caliban | 7.841 | 0.2091 | 143.67 | 143.67 | 663.4 | 14.71 | 7.59 | 2 | 10 | 5937 | 0.092″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24112b` | Caliban | 7.978 | 0.2230 | 143.47 | 143.47 | 680.8 | 14.51 | 8.33 | 4 | 14 | 7384 | 0.137″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24112c` | Other Retrograde | 9.938 | 0.3867 | 162.96 | 162.97 | 946.5 | 14.81 | 7.25 | 4 | 13 | 7384 | 0.165″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24116a` | Other Retrograde | 17.695 | 0.4408 | 164.38 | 164.39 | 2248.8 | 14.51 | 8.33 | 5 | 18 | 7417 | 0.140″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
 
 ## Saturn (`271`)
 
@@ -320,17 +320,17 @@
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
 | `Francisco` | published | Other Retrograde | 4.276 | 0.1440 | 146.80 | 146.81 | 267.0 | 12.40 | 22.00 | URA117 |
 | `Caliban` | published | Caliban | 7.167 | 0.2000 | 141.40 | 141.41 | 580.0 | 9.83 | 72.00 | URA117 |
-| `u24108b` | extra public | Caliban | 7.841 | 0.1421 | 142.62 | 142.58 | 663.4 | 14.71 | 7.59 | 1,000-yr N-body |
+| `u24108b` | extra public | Caliban | 7.841 | 0.2091 | 143.67 | 143.67 | 663.4 | 14.71 | 7.59 | 100,000-yr N-body |
 | `Stephano` | published | Caliban | 7.951 | 0.2350 | 143.60 | 143.61 | 677.0 | 11.59 | 32.00 | URA117 |
 | `S/2023 U 1` | published | Caliban | 7.977 | 0.2500 | 143.90 | 143.91 | 681.0 | 14.60 | 8.00 | URA117 |
-| `u24112b` | extra public | Caliban | 7.978 | 0.2982 | 144.22 | 144.90 | 680.7 | 14.51 | 8.33 | 1,000-yr N-body |
+| `u24112b` | extra public | Caliban | 7.978 | 0.2230 | 143.47 | 143.47 | 680.8 | 14.51 | 8.33 | 100,000-yr N-body |
 | `Trinculo` | published | Other Retrograde | 8.503 | 0.2200 | 167.10 | 167.12 | 749.0 | 12.84 | 18.00 | URA117 |
-| `u24112c` | extra public | Other Retrograde | 9.938 | 0.3867 | 163.32 | 162.97 | 946.5 | 14.81 | 7.25 | 1,000-yr N-body |
+| `u24112c` | extra public | Other Retrograde | 9.938 | 0.3867 | 162.96 | 162.97 | 946.5 | 14.81 | 7.25 | 100,000-yr N-body |
 | `Sycorax` | published | Other Retrograde | 12.193 | 0.5200 | 157.00 | 157.01 | 1286.0 | 8.23 | 150.00 | URA117 |
 | `Margaret` | published | Margaret | 14.425 | 0.6420 | 60.50 | 60.50 | 1655.0 | 12.61 | 20.00 | URA117 |
 | `Prospero` | published | Other Retrograde | 16.221 | 0.4410 | 149.40 | 149.41 | 1974.0 | 10.62 | 50.00 | URA117 |
 | `Setebos` | published | Other Retrograde | 17.520 | 0.5790 | 153.90 | 153.91 | 2215.0 | 10.75 | 47.00 | URA117 |
-| `u24116a` | extra public | Other Retrograde | 17.695 | 0.4413 | 164.39 | 164.54 | 2248.8 | 14.51 | 8.33 | 1,000-yr N-body |
+| `u24116a` | extra public | Other Retrograde | 17.695 | 0.4408 | 164.38 | 164.39 | 2248.8 | 14.51 | 8.33 | 100,000-yr N-body |
 | `Ferdinand` | published | Other Retrograde | 20.421 | 0.3950 | 169.20 | 169.23 | 2788.0 | 12.50 | 21.00 | URA117 |
 
 ## Neptune (`8`)
