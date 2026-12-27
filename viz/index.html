@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Giant-Planet Moon Polar Atlases</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --background: #070b14;
+    --card: #0f172a;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --border: #1e293b;
+    --secondary: #1e293b;
+    --primary: #22d3ee;
+    --primary-foreground: #070b14;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not(.dark) {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #cbd5e1;
+      --secondary: #f1f5f9;
+      --primary: #0891b2;
+      --primary-foreground: #ffffff;
+    }
+  }
+  :root.light {
+    --background: #f8fafc;
+    --card: #ffffff;
+    --foreground: #0f172a;
+    --muted-foreground: #64748b;
+    --border: #cbd5e1;
+    --secondary: #f1f5f9;
+    --primary: #0891b2;
+    --primary-foreground: #ffffff;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .swatch {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background: var(--c);
+    flex-shrink: 0;
+  }
+  .card-link {
+    transition: border-color 140ms ease, transform 140ms ease;
+  }
+  .card-link:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+  <header class="border-b border-[var(--border)] bg-[var(--card)] px-4 py-4">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Giant-Planet Moon Polar Atlases</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          Interactive semi-major axis vs. inclination plots for all four outer planets &middot; companion to <a href="https://github.com/thunkii/jovian-moon-hunt" class="underline underline-offset-2 text-[var(--primary)]">jovian-moon-hunt</a>
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="https://github.com/thunkii/jovian-moon-hunt/blob/main/SOURCES.md" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition">
+          Sources
+        </a>
+        <button id="btnTheme" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition">
+          Light
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Jupiter -->
+      <article class="card-link bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Jupiter</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">161 moons &middot; 115 known &middot; 27 JMRD &middot; 19 other public</p>
+          </div>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)]">½ Hill · 25.1 Gm</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Includes both 3D animated orbits and the 2D polar atlas with 1,000-yr N-body mean elements (2025–3025), 2025 epoch toggle, and Ananke <em>core</em> / <em>Hermippe</em> subgroups.
+        </p>
+        <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#fb7185"></span>Carme</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#a78bfa"></span>Ananke</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#94a3b8"></span>Pasiphae</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#60a5fa"></span>Himalia</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#34d399"></span>Carpo</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#fb923c"></span>Other Prograde</span>
+        </div>
+        <div class="mt-auto pt-2 flex flex-wrap gap-2">
+          <a href="jupiter_jmrd_3d_orbits.html#atlas" class="text-xs font-medium px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Open 2D Polar Atlas</a>
+          <a href="jupiter_jmrd_3d_orbits.html" class="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition">Open 3D Orbits</a>
+        </div>
+      </article>
+
+      <!-- Saturn -->
+      <article class="card-link bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Saturn</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">295 moons &middot; 292 published &middot; 3 other public</p>
+          </div>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)]">½ Hill · 30.9 Gm</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          JPL SSD + Sheppard catalog with Inuit (<em>Kiviuq</em>, <em>Paaliaq</em>, <em>Siarnaq</em>) and Norse (<em>Skathi</em>, <em>Narvi</em>) subgroups, plus <code>S8632a</code>, <code>S-1567BD</code>, and <code>S-D9FEAB</code> integrated over 1,000 yr.
+        </p>
+        <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#22d3ee"></span>Inuit</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#a3e635"></span>Gallic</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#e879f9"></span>Other Prograde</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#f59e0b"></span>Norse</span>
+        </div>
+        <div class="mt-auto pt-2">
+          <a href="saturn_moons_polar.html" class="inline-block text-xs font-medium px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Open 2D Polar Atlas</a>
+        </div>
+      </article>
+
+      <!-- Uranus -->
+      <article class="card-link bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Uranus</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">33 moons &middot; 29 published &middot; 4 other public</p>
+          </div>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)]">½ Hill · 33.4 Gm</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Includes <code>S/2023 U 1</code>, <code>S/2025 U 1</code>, and James Mifflin’s four candidates (<code>u24108b</code>, <code>u24112b</code>, <code>u24112c</code>, <code>u24116a</code>), with raised irregular marker cap and 97.8° axial-tilt plane switching.
+        </p>
+        <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#f472b6"></span>Caliban</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#818cf8"></span>Other Retrograde</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#38bdf8"></span>Margaret</span>
+        </div>
+        <div class="mt-auto pt-2">
+          <a href="uranus_moons_polar.html" class="inline-block text-xs font-medium px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Open 2D Polar Atlas</a>
+        </div>
+      </article>
+
+      <!-- Neptune -->
+      <article class="card-link bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Neptune</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">16 moons &middot; 16 published</p>
+          </div>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)]">½ Hill · 57.5 Gm</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          All 16 published moons from JPL SSD + Sheppard, including <code>S/2002 N 5</code>, <code>S/2021 N 1</code>, Triton, and Nereid, with raised irregular marker cap and 28.3° axial-tilt plane switching.
+        </p>
+        <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#f87171"></span>Neso</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#fdba74"></span>Halimede</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#2dd4bf"></span>Sao</span>
+          <span class="inline-flex items-center gap-1.5"><span class="swatch" style="--c:#facc15"></span>Nereid</span>
+        </div>
+        <div class="mt-auto pt-2">
+          <a href="neptune_moons_polar.html" class="inline-block text-xs font-medium px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Open 2D Polar Atlas</a>
+        </div>
+      </article>
+    </div>
+
+    <p class="mt-6 text-xs text-[var(--muted-foreground)] leading-relaxed">
+      Each polar plot maps semi-major axis <em>a</em> (radius, in Gm) against inclination <em>i</em> (angle, 0°–180°), with radial spans <em>a</em>(1&nbsp;&plusmn;&nbsp;<em>e</em>) and dashed ½ Hill radius arcs at perihelion. Regular moons (<em>Major</em> / <em>Galilean</em> and <em>Inner</em>) are shown in neutral gray so each planet’s distinct irregular-family palette stands out.
+    </p>
+  </main>
+
+  <footer class="border-t border-[var(--border)] bg-[var(--card)] px-4 py-4">
+    <div class="max-w-5xl mx-auto text-xs text-[var(--muted-foreground)] leading-relaxed">
+      Data &amp; credits: JPL Horizons / SSD natural satellite tables &middot; Scott Sheppard’s satellite pages &middot; JMRD hunt (Sam Deen, K Ly, Aditya Singh, Maia K) &middot; External public candidates by James Mifflin, Paul Friend, Anton Sibilev, and Matthew Lee. Full links and citations in <a href="https://github.com/thunkii/jovian-moon-hunt/blob/main/SOURCES.md" class="underline underline-offset-2 text-[var(--primary)]">SOURCES.md</a>.
+    </div>
+  </footer>
+
+<script>
+(() => {
+  const btn = document.getElementById("btnTheme");
+  if (!document.documentElement.classList.contains("light") && !document.documentElement.classList.contains("dark")) {
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+      document.documentElement.classList.add("light");
+    } else {
+      document.documentElement.classList.add("dark");
+    }
+  }
+  const sync = () => { btn.textContent = document.documentElement.classList.contains("light") ? "Dark" : "Light"; };
+  btn.onclick = () => {
+    const toLight = !document.documentElement.classList.contains("light");
+    document.documentElement.classList.toggle("light", toLight);
+    document.documentElement.classList.toggle("dark", !toLight);
+    sync();
+  };
+  sync();
+})();
+</script>
+</body>
+</html>

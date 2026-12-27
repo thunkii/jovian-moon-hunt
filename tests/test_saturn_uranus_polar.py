@@ -1,0 +1,310 @@
+"""Tests for viz/saturn_moons_polar.html, viz/uranus_moons_polar.html, and viz/neptune_moons_polar.html."""
+import json
+import math
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SAT_HTML = REPO / "viz/saturn_moons_polar.html"
+URA_HTML = REPO / "viz/uranus_moons_polar.html"
+NEP_HTML = REPO / "viz/neptune_moons_polar.html"
+JUP_TPL = REPO / "viz/template_3d.html"
+
+
+def extract_payload(html_path: Path):
+    text = html_path.read_text(encoding="utf-8")
+    assert "__" not in text.replace("__proto__", ""), f"Unreplaced placeholder in {html_path.name}"
+    m_cfg = re.search(r"const CONFIG = (\{.*?\});", text)
+    m_raw = re.search(r"const RAW = (\{.*?\});", text)
+    m_js = re.search(r"<script>\n(.*?)\n</script>", text, re.S)
+    assert m_cfg and m_raw and m_js, f"Missing embedded blocks in {html_path.name}"
+    return json.loads(m_cfg.group(1)), json.loads(m_raw.group(1)), m_js.group(1)
+
+
+def extract_jupiter_family_colors():
+    text = JUP_TPL.read_text(encoding="utf-8")
+    m = re.search(r"const FAMILY_COLORS = (\{.*?\});", text, re.S)
+    assert m, "Could not find Jupiter FAMILY_COLORS"
+    return dict(re.findall(r'"([^"]+)":\s*\["(#[0-9a-fA-F]{6})",\s*"(#[0-9a-fA-F]{6})"\]', m.group(1))
+                and [(k, [c1, c2]) for k, c1, c2 in re.findall(r'"([^"]+)":\s*\["(#[0-9a-fA-F]{6})",\s*"(#[0-9a-fA-F]{6})"\]', m.group(1))])
+
+
+class SaturnUranusPolarTest(unittest.TestCase):
+    def test_atlas_counts_and_schema(self):
+        cases = [
+            (SAT_HTML, 292, 3, {"S8632a", "S-1567BD", "S-D9FEAB"}, 30.9, 40, 14),
+            (URA_HTML, 29, 4, {"u24108b", "u24112b", "u24112c", "u24116a"}, 33.4, 35, 32),
+            (NEP_HTML, 16, 0, set(), 57.5, 80, 32),
+        ]
+        for html_path, n_known, n_extra, expected_extras, expected_half_hill, expected_limit, expected_cap in cases:
+            with self.subTest(html=html_path.name):
+                self.assertTrue(html_path.exists())
+                cfg, raw, _ = extract_payload(html_path)
+                known, extra = raw["known"], raw["extra"]
+                self.assertEqual(len(known), n_known)
+                self.assertEqual(len(extra), n_extra)
+                self.assertEqual({m["n"] for m in extra}, expected_extras)
+                self.assertEqual(cfg["halfHill"], expected_half_hill)
+                self.assertEqual(cfg["limit"], expected_limit)
+                self.assertEqual(cfg["irregularCap"], expected_cap)
+
+                all_moons = known + extra
+                names = [m["n"] for m in all_moons]
+                self.assertEqual(len(names), len(set(names)), "Duplicate moon names")
+
+                valid_groups = set(cfg["familyColors"].keys())
+                for m in all_moons:
+                    self.assertIn(m["g"], valid_groups, f"{m['n']} has invalid group {m['g']}")
+                    self.assertTrue(math.isfinite(m["a"]) and 0 < m["a"] < cfg["limit"], f"{m['n']} bad a={m['a']}")
+                    self.assertTrue(math.isfinite(m["e"]) and 0 <= m["e"] < 1.0, f"{m['n']} bad e={m['e']}")
+                    for ikey in ("i", "porb", "ecl"):
+                        self.assertTrue(
+                            math.isfinite(m[ikey]) and 0 <= m[ikey] <= 180.0,
+                            f"{m['n']} bad {ikey}={m[ikey]}",
+                        )
+                    self.assertTrue(math.isfinite(m["P"]) and m["P"] > 0, f"{m['n']} bad P={m['P']}")
+                    self.assertTrue(
+                        math.isfinite(m["diameter"]) and m["diameter"] > 0,
+                        f"{m['n']} bad diameter={m['diameter']}",
+                    )
+
+                for m in extra:
+                    self.assertEqual(m["x"], 1)
+                    self.assertTrue(m.get("links"))
+                    self.assertTrue(all(ln.get("url", "").startswith("https://") for ln in m["links"]))
+                    self.assertGreater(m["nobs"], 0)
+                    self.assertGreaterEqual(m["opp"], 2)
+                    self.assertGreater(m["arc"], 0)
+                    self.assertTrue(math.isfinite(m["rms"]) and m["rms"] < 1.0)
+                    self.assertIn(" to ", m["span"])
+
+    def test_saturn_extra_families_and_groups(self):
+        _, raw, _ = extract_payload(SAT_HTML)
+        by_name = {m["n"]: m for m in raw["known"] + raw["extra"]}
+        self.assertEqual(by_name["S8632a"]["g"], "Norse")
+        self.assertTrue(149 <= by_name["S8632a"]["i"] <= 152)
+        self.assertEqual(by_name["S-1567BD"]["g"], "Gallic")
+        self.assertTrue(35 <= by_name["S-1567BD"]["i"] <= 40)
+        self.assertEqual(by_name["S-D9FEAB"]["g"], "Norse")
+        self.assertTrue(159 <= by_name["S-D9FEAB"]["i"] <= 163)
+        self.assertEqual(by_name["S/2004 S 24"]["g"], "Other Prograde")
+        self.assertEqual(by_name["Phoebe"]["g"], "Norse")
+        self.assertEqual(by_name["Titan"]["g"], "Major")
+        self.assertTrue(by_name["Titan"]["measured"])
+        self.assertEqual(by_name["Kiviuq"]["g"], "Inuit")
+        self.assertEqual(by_name["Kiviuq"]["sg"], "Kiviuq")
+        self.assertEqual(by_name["Siarnaq"]["g"], "Inuit")
+        self.assertEqual(by_name["Siarnaq"]["sg"], "Siarnaq")
+        self.assertEqual(by_name["Paaliaq"]["g"], "Inuit")
+        self.assertEqual(by_name["Paaliaq"]["sg"], "Paaliaq")
+
+    def test_uranus_tilt_and_extra_families(self):
+        _, raw, _ = extract_payload(URA_HTML)
+        by_name = {m["n"]: m for m in raw["known"] + raw["extra"]}
+        self.assertLess(by_name["Miranda"]["i"], 5.0)
+        self.assertTrue(90.0 <= by_name["Miranda"]["porb"] <= 105.0)
+        self.assertTrue(90.0 <= by_name["Miranda"]["ecl"] <= 105.0)
+        self.assertEqual(by_name["Margaret"]["g"], "Margaret")
+        self.assertLess(by_name["Margaret"]["i"], 90.0)
+        self.assertEqual(by_name["u24108b"]["g"], "Caliban")
+        self.assertEqual(by_name["u24108b"]["alias"], "D101")
+        self.assertEqual(by_name["u24112b"]["g"], "Caliban")
+        self.assertEqual(by_name["u24112c"]["g"], "Other Retrograde")
+        self.assertEqual(by_name["u24116a"]["g"], "Other Retrograde")
+        self.assertEqual(by_name["S/2023 U 1"]["g"], "Caliban")
+        self.assertEqual(by_name["S/2025 U 1"]["g"], "Inner")
+
+    def test_neptune_families_and_tilt(self):
+        _, raw, _ = extract_payload(NEP_HTML)
+        by_name = {m["n"]: m for m in raw["known"]}
+        self.assertEqual(by_name["Triton"]["g"], "Major")
+        self.assertTrue(by_name["Triton"]["measured"])
+        self.assertGreater(by_name["Triton"]["i"], 150.0)
+        self.assertGreater(by_name["Triton"]["porb"], 135.0)
+        self.assertGreater(by_name["Triton"]["ecl"], 135.0)
+        self.assertEqual(by_name["Nereid"]["g"], "Nereid")
+        self.assertEqual(by_name["Halimede"]["g"], "Halimede")
+        self.assertEqual(by_name["Sao"]["g"], "Sao")
+        self.assertEqual(by_name["Laomedeia"]["g"], "Sao")
+        self.assertEqual(by_name["S/2002 N 5"]["g"], "Sao")
+        self.assertEqual(by_name["Psamathe"]["g"], "Neso")
+        self.assertEqual(by_name["Neso"]["g"], "Neso")
+        self.assertEqual(by_name["S/2021 N 1"]["g"], "Neso")
+        for nm in ("Naiad", "Thalassa", "Despina", "Galatea", "Larissa", "Hippocamp", "Proteus"):
+            self.assertEqual(by_name[nm]["g"], "Inner")
+            self.assertTrue(25.0 <= by_name[nm]["porb"] <= 33.0, f"{nm} porb={by_name[nm]['porb']}")
+            self.assertTrue(25.0 <= by_name[nm]["ecl"] <= 34.0, f"{nm} ecl={by_name[nm]['ecl']}")
+
+    def test_distinct_irregular_colors_across_planets(self):
+        regular = {"Galilean", "Major", "Inner"}
+        jup_colors = extract_jupiter_family_colors()
+        sat_cfg, _, _ = extract_payload(SAT_HTML)
+        ura_cfg, _, _ = extract_payload(URA_HTML)
+        nep_cfg, _, _ = extract_payload(NEP_HTML)
+        seen = {}
+        for planet, colors in [
+            ("Jupiter", jup_colors),
+            ("Saturn", sat_cfg["familyColors"]),
+            ("Uranus", ura_cfg["familyColors"]),
+            ("Neptune", nep_cfg["familyColors"]),
+        ]:
+            for grp, pair in colors.items():
+                if grp in regular:
+                    continue
+                for hexcol in pair:
+                    norm = hexcol.lower()
+                    if norm in seen:
+                        prev_p, prev_g = seen[norm]
+                        self.fail(f"Duplicate irregular color {norm}: {planet}/{grp} and {prev_p}/{prev_g}")
+                    seen[norm] = (planet, grp)
+
+    def test_embedded_js_syntax(self):
+        if not shutil.which("node"):
+            self.skipTest("node not installed")
+        for html_path in (SAT_HTML, URA_HTML, NEP_HTML):
+            with self.subTest(html=html_path.name):
+                _, _, js = extract_payload(html_path)
+                with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as tf:
+                    tf.write(js)
+                    tmp = Path(tf.name)
+                try:
+                    res = subprocess.run(["node", "--check", str(tmp)], capture_output=True, text=True)
+                    self.assertEqual(res.returncode, 0, f"JS syntax error in {html_path.name}: {res.stderr}")
+                finally:
+                    tmp.unlink(missing_ok=True)
+
+    def test_callout_labels_no_overlap(self):
+        W = 1080
+        for html_path in (SAT_HTML, URA_HTML, NEP_HTML):
+            with self.subTest(html=html_path.name):
+                cfg, raw, _ = extract_payload(html_path)
+                by_name = {m["n"]: m for m in raw["known"] + raw["extra"]}
+                for small in (False, True):
+                    H = 708 if small else 628
+                    cy = 558 if small else 525
+                    R = 460 if small else 484
+                    fs = 28 if small else 16
+                    unit = R / cfg["limit"]
+                    boxes = []
+                    hy = cy - cfg["halfHill"] * unit - (18 if small else 13)
+                    hw = fs * len("½ Hill radius") * 0.30
+                    boxes.append(("½ Hill radius", [W / 2 - hw, hy - fs, W / 2 + hw, hy + 4]))
+                    for a in cfg["anchors"]:
+                        if small and not a.get("mobile"):
+                            continue
+                        m = by_name[a["name"]]
+                        x = W / 2 + m["a"] * unit * math.cos(math.radians(m["i"]))
+                        y = cy - m["a"] * unit * math.sin(math.radians(m["i"]))
+                        ox, oy = a["ox"], a["oy"]
+                        side = 1 if ox >= 0 else -1
+                        tx, ty = x + ox + side * 5, y + oy + fs * 0.33
+                        label = a.get("label", a["name"])
+                        tw = (fs + 1) * len(label) * 0.56
+                        box = [tx, ty - fs, tx + tw, ty + 4] if side > 0 else [tx - tw, ty - fs, tx, ty + 4]
+                        self.assertTrue(
+                            4 <= box[0] and box[2] <= W - 4 and 4 <= box[1] and box[3] <= H - 4,
+                            f"{html_path.name} small={small} label out of bounds: {label} {box}",
+                        )
+                        boxes.append((label, box))
+                    for i in range(len(boxes)):
+                        n1, b1 = boxes[i]
+                        for j in range(i + 1, len(boxes)):
+                            n2, b2 = boxes[j]
+                            overlaps = b1[0] < b2[2] and b1[2] > b2[0] and b1[1] < b2[3] and b1[3] > b2[1]
+                            self.assertFalse(overlaps, f"{html_path.name} small={small} overlap: {n1} vs {n2}")
+
+    def test_outer_extra_moons_json_and_sources(self):
+        path = REPO / "data/orbits/outer_extra_moons.json"
+        self.assertTrue(path.is_file())
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(data["span_years"], 1000)
+        self.assertEqual(data["epoch_jdtdb"], 2460676.5)
+        self.assertEqual(len(data["saturn"]), 3)
+        self.assertEqual(len(data["uranus"]), 4)
+        sources_md = (REPO / "SOURCES.md").read_text(encoding="utf-8")
+        for planet in ("saturn", "uranus"):
+            for m in data[planet]:
+                self.assertIn(m["name"], sources_md)
+                self.assertTrue(math.isfinite(m["H_V"]) and m["diameter_km"] > 0)
+                self.assertTrue(all(ln["url"].startswith("https://") for ln in m["links"]))
+                mean = m["mean"]
+                self.assertTrue(mean["bound"])
+                for k in ("a_mean_mkm", "e_mean", "i_ecl_mean_deg", "i_porb_mean_deg", "P_mean_days"):
+                    self.assertTrue(math.isfinite(mean[k]))
+
+    def test_launcher_and_jupiter_crosslinks(self):
+        idx = (REPO / "viz/index.html").read_text(encoding="utf-8")
+        for target in (
+            "jupiter_jmrd_3d_orbits.html",
+            "saturn_moons_polar.html",
+            "uranus_moons_polar.html",
+            "neptune_moons_polar.html",
+        ):
+            self.assertIn(target, idx)
+        jup = (REPO / "viz/jupiter_jmrd_3d_orbits.html").read_text(encoding="utf-8")
+        for target in ("saturn_moons_polar.html", "uranus_moons_polar.html", "neptune_moons_polar.html", "SOURCES.md", 'id="btnTheme"', ":root.light"):
+            self.assertIn(target, jup)
+        for p in (SAT_HTML, URA_HTML, NEP_HTML):
+            self.assertIn('`Diameter ${m.measured ? "" : "≈ "}${m.diameter} km`', p.read_text(encoding="utf-8"))
+
+    def test_outer_irregular_catalog_files(self):
+        import csv
+        from collections import Counter
+
+        cat = REPO / "catalog"
+        csv_path = cat / "outer_irregular_moons.csv"
+        json_path = cat / "outer_irregular_moons.json"
+        md_path = cat / "OUTER_IRREGULAR_MOONS.md"
+        for p in (csv_path, json_path, md_path):
+            self.assertTrue(p.is_file(), f"Missing {p}")
+
+        data = json.loads(json_path.read_text(encoding="utf-8"))
+        moons = data["moons"]
+        self.assertEqual(data["counts"]["total"], 293)
+        self.assertEqual(len(moons), 293)
+        self.assertEqual(data["counts"]["published"], 286)
+        self.assertEqual(data["counts"]["extra_public"], 7)
+        by_p = Counter((m["planet"], m["source"]) for m in moons)
+        self.assertEqual(by_p[("Saturn", "published")], 268)
+        self.assertEqual(by_p[("Saturn", "extra_public")], 3)
+        self.assertEqual(by_p[("Uranus", "published")], 10)
+        self.assertEqual(by_p[("Uranus", "extra_public")], 4)
+        self.assertEqual(by_p[("Neptune", "published")], 8)
+        self.assertEqual(by_p[("Neptune", "extra_public")], 0)
+
+        with csv_path.open(newline="", encoding="utf-8") as f:
+            csv_rows = list(csv.DictReader(f))
+        self.assertEqual(len(csv_rows), 293)
+
+        for m, cr in zip(moons, csv_rows, strict=True):
+            self.assertNotIn(m["group"], ("Major", "Inner"))
+            self.assertEqual((m["planet"], m["name"], m["source"], m["group"]),
+                             (cr["planet"], cr["name"], cr["source"], cr["group"]))
+            self.assertTrue(math.isfinite(m["a_mkm"]) and m["a_mkm"] > 0)
+            self.assertTrue(math.isfinite(m["e"]) and 0 <= m["e"] < 1.0)
+            self.assertTrue(math.isfinite(m["i_ecl_deg"]) and 0 <= m["i_ecl_deg"] <= 180.0)
+            self.assertTrue(math.isfinite(m["i_porb_deg"]) and 0 <= m["i_porb_deg"] <= 180.0)
+            self.assertTrue(math.isfinite(m["diameter_km"]) and m["diameter_km"] > 0)
+            self.assertAlmostEqual(float(cr["a_mkm"]), m["a_mkm"], places=5)
+            self.assertAlmostEqual(float(cr["e"]), m["e"], places=4)
+            self.assertAlmostEqual(float(cr["i_ecl_deg"]), m["i_ecl_deg"], places=2)
+            self.assertAlmostEqual(float(cr["diameter_km"]), m["diameter_km"], places=2)
+
+        extras = json.loads((REPO / "data/orbits/outer_extra_moons.json").read_text(encoding="utf-8"))
+        ext_in_cat = {(m["planet"], m["name"]): m for m in moons if m["source"] == "extra_public"}
+        for pk in ("saturn", "uranus"):
+            for ex in extras[pk]:
+                cm = ext_in_cat[(pk.title(), ex["name"])]
+                self.assertEqual(cm["element_type"], "nbody_1000yr_mean")
+                self.assertAlmostEqual(cm["a_mkm"], ex["mean"]["a_mean_mkm"], places=3)
+                self.assertEqual(cm["n_obs"], ex["n_obs"])
+                self.assertEqual(cm["n_opp"], ex["n_opp"])
+                self.assertIn(ex["name"], md_path.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,9 +1,11 @@
 # 27 Irregular Jupiter Moon Candidates
 
 
-[3D orbits](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html) · [Polar orbital atlas](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html#atlas)
+[3D orbits](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html)
 
 [Sam's writeup](https://groups.io/g/mpml/topic/122798337) · [Skydex](https://skydex.org/jmrd-jovian-moons-2001-2026)
+
+Giant-planet polar atlases: [Index](https://thunkii.github.io/jovian-moon-hunt/viz/) · [Jupiter](https://thunkii.github.io/jovian-moon-hunt/viz/jupiter_jmrd_3d_orbits.html#atlas) · [Saturn](https://thunkii.github.io/jovian-moon-hunt/viz/saturn_moons_polar.html) · [Uranus](https://thunkii.github.io/jovian-moon-hunt/viz/uranus_moons_polar.html) · [Neptune](https://thunkii.github.io/jovian-moon-hunt/viz/neptune_moons_polar.html)
 
 Throughout 2026, Sam Deen, with assistance from K Ly and other members of the Asteroid Hunters Discord, found several new irregular moons of Jupiter in archival imagery from 2002, 2003, and 2005, primarily pointings from the Subaru Telescope (`T09`) Suprime-Cam and the Canada-France-Hawaii Telescope (`T14`) MegaCam, the latter during its commissioning. These images were taken by Scott Sheppard and Brett J. Gladman as part of their successful irregular moon search, but they missed many of the fainter satellites that have been identified more recently or not at all.
 
@@ -17,7 +19,14 @@ All of these moons are tiny, with `H_v` greater than 16.5, and will likely not r
 
 All code and other files in this repo, excluding the supplied astrometry and family classifications, are AI-generated. They are provided for the purposes of replication, documentation, and completeness. Instructions for recreating the moon searches are given in `REPLICATION.md`.
 
-Since publication, 16 additional uncatalogued moons of Jupiter have been discovered, linked, and published by James Mifflin, Anton Sibilev, and Matthew Lee, and 3 additional 4-opposition ITF + archival linkages (`S229424`, `j4c0371`, `j1c0071`; pending collaborator review) have been added by this project, with details and links in `SOURCES.md`. Their astrometry is copied in `data/astrometry/extra_unpublished_moons.txt`. The full catalog of astrometry, orbits, and 1000-yr mean elements for all known multi-opposition moons is in the `catalog` subdirectory, with some additional arc extensions and corrections provided by K Ly (plus 3 unreviewed archival extensions of previously 2-opposition published moons — `S/2017 J 7`, `S/2021 J 3`, and `S/2021 J 5` — pending manual review and excluded from the MPC submission package; see `SOURCES.md`). They are also included in the orbit visualizations.
+## Other moon projects and catalogue of irregulars
+
+Since publication, **16** additional uncatalogued moons of Jupiter, as well as some of Saturn and Uranus, have been discovered, linked, and published by James Mifflin, Anton Sibilev, Matthew Lee, and Paul Friend. **3** additional 4-opposition ITF + archival linkages (`S229424`, `j4c0371`, `j1c0071`; pending review) have been added by this project, with details and links in [`SOURCES.md`](SOURCES.md). Some additional arc extensions and corrections for known Jupiter moons are provided by K Ly and Maia K (with three pending review). 
+
+The Jovian extra-moon astrometry is copied in [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt); osculating and 1000-yr mean orbital elements for Saturn and Uranus moon candidates are in [`data/orbits/outer_extra_moons.json`](data/orbits/outer_extra_moons.json). 
+
+The full catalog of orbits, mean elements for all known irregular outer-planet moons, and astrometry for Jovian moons, is in [`catalog/`](catalog/). (Jupiter: [`multi_opp_moons_*`](catalog/multi_opp_moons_catalog.csv), [`mean_elements_1000yr.*`](catalog/mean_elements_1000yr.csv); Saturn/Uranus/Neptune: [`outer_irregular_moons.*`](catalog/outer_irregular_moons.csv), [`OUTER_IRREGULAR_MOONS.md`](catalog/OUTER_IRREGULAR_MOONS.md)). The data is also included in the 2D polar orbit visualizations in [`viz/`](viz/) (see the [four-planet launcher](https://thunkii.github.io/jovian-moon-hunt/viz/)), where each planet uses a distinct irregular-family color palette.
+
 
 ## JMRD orbit catalogue
 

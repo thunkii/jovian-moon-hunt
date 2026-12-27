@@ -28,6 +28,16 @@
       --primary-foreground: #ffffff;
     }
   }
+  :root.light {
+    --background: #f8fafc;
+    --card: #ffffff;
+    --foreground: #0f172a;
+    --muted-foreground: #64748b;
+    --border: #cbd5e1;
+    --secondary: #f1f5f9;
+    --primary: #0891b2;
+    --primary-foreground: #ffffff;
+  }
   html, body {
     margin: 0;
     padding: 0;
@@ -116,11 +126,20 @@
           JMRD single-opposition shapes use 2003 elements. Motion is illustrative, not a recovery prediction.
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <nav class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)] text-xs font-medium" aria-label="Switch planet atlas">
+          <span class="px-2.5 py-1 rounded-md tab-active">Jupiter</span>
+          <a href="saturn_moons_polar.html" class="px-2.5 py-1 rounded-md tab-inactive hover:opacity-90">Saturn</a>
+          <a href="uranus_moons_polar.html" class="px-2.5 py-1 rounded-md tab-inactive hover:opacity-90">Uranus</a>
+          <a href="neptune_moons_polar.html" class="px-2.5 py-1 rounded-md tab-inactive hover:opacity-90">Neptune</a>
+        </nav>
         <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
           <button id="btnView3D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-active">3D Orbits</button>
           <button id="btnView2D" class="text-xs font-medium px-3 py-1.5 rounded-md transition tab-inactive">2D Polar Atlas</button>
         </div>
+        <button id="btnTheme" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition" aria-label="Toggle light or dark theme">
+          Light
+        </button>
       </div>
     </div>
   </header>
@@ -175,6 +194,9 @@
             <span>Color shows family. Marker area reflects diameter, capped for large moons.</span>
           </div>
           Means cover 2025–3025. Choose epoch to include single-opposition objects. Dashed arc: half the Hill radius at perihelion.
+          <div class="mt-2 pt-2 border-t border-[var(--border)]">
+            Credits: JMRD hunt (Sam Deen, K Ly, Aditya Singh, Maia K) · External public <strong>■</strong> candidates (James Mifflin, Anton Sibilev, Matthew Lee) · Known orbits from JPL Horizons — see <a href="https://github.com/thunkii/jovian-moon-hunt/blob/main/SOURCES.md" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 text-[var(--primary)]">SOURCES.md</a>.
+          </div>
         </div>
       </div>
       <!-- Canvas Stage -->
@@ -390,6 +412,8 @@
   if (!document.documentElement.classList.contains('light') && !document.documentElement.classList.contains('dark')) {
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
       document.documentElement.classList.add('light');
+    } else {
+      document.documentElement.classList.add('dark');
     }
   }
   function isLightTheme() {
@@ -1887,13 +1911,26 @@ const atlas = (() => {
   });
 
   // === LIVE THEME SYNC ===
+  const btnTheme = document.getElementById("btnTheme");
+  function syncThemeLabel() {
+    if (btnTheme) btnTheme.textContent = isLightTheme() ? "Dark" : "Light";
+  }
   function onThemeChange() {
     pal = getPalette();
     hoverTip.classList.add("hidden");
+    syncThemeLabel();
     renderLayerChips();
     updateInspector();
     renderMoonList();
     render();
+  }
+  if (btnTheme) {
+    btnTheme.onclick = () => {
+      const toLight = !isLightTheme();
+      document.documentElement.classList.toggle("light", toLight);
+      document.documentElement.classList.toggle("dark", !toLight);
+      window.dispatchEvent(new Event("themechange"));
+    };
   }
   window.addEventListener("themechange", onThemeChange);
   window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", e => {
@@ -1905,6 +1942,7 @@ const atlas = (() => {
   window.addEventListener("resize", resizeCanvas);
 
   // === INIT ===
+  syncThemeLabel();
   renderLayerChips();
   const openLinkedView = () => setView(location.hash === "#atlas" ? "2d" : "3d");
   openLinkedView();

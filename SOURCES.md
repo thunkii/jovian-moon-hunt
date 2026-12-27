@@ -95,3 +95,22 @@ The following archival precovery/recovery extensions of previously 2-opposition 
 ## Additional Acknowledgments
 - **Aditya Singh** — independent recovery of `JMRD258` ([https://skydex.org/jmrd258](https://skydex.org/jmrd258), Dec 17, 2026) and earlier ITF trials overlapping `K705622` / `as07c2b`.
 - Observational data originate from the **Minor Planet Center Isolated Tracklet File (ITF)** and public archives of **CFHT/MegaCam** (`T14`), **CTIO Blanco/DECam & Mosaic II** (`W84`, `807`), and **Subaru/HSC & Suprime-Cam** (`T09`, `568`, `269`).
+
+---
+
+## Companion Outer-Planet Candidates (Saturn & Uranus)
+
+Seven externally published multi-opposition irregular moon candidates for Saturn (`3`) and Uranus (`4`) are plotted in the companion 2D polar atlases ([`viz/saturn_moons_polar.html`](viz/saturn_moons_polar.html), [`viz/uranus_moons_polar.html`](viz/uranus_moons_polar.html)), with fit elements, 2025-01-01 osculating elements, and 1,000-year N-body mean elements (`2025–3025`) stored in [`data/orbits/outer_extra_moons.json`](data/orbits/outer_extra_moons.json). The combined `293`-moon outer-planet irregular catalog (Saturn, Uranus, Neptune) is in [`catalog/outer_irregular_moons.csv`](catalog/outer_irregular_moons.csv), [`catalog/outer_irregular_moons.json`](catalog/outer_irregular_moons.json), and [`catalog/OUTER_IRREGULAR_MOONS.md`](catalog/OUTER_IRREGULAR_MOONS.md).
+
+| Planet | Name | Aliases | Group | Opp | Obs | Arc (d) | Date Span | 2D RMS | `H_V` | Primary Public Source(s) |
+|---|---|---|---|---:|---:|---:|---|---:|---:|---|
+| Saturn | `S8632a` | `S5212b`, `S63277`, `T12873c`, `w525891` | Norse | 4 | 24 | 6854 | 2004-12–2023-09 | 0.390″ | 16.06 | [MPML #42410 (J. Mifflin)](https://groups.io/g/mpml/message/42410) · [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-2004-2023) |
+| Saturn | `S-1567BD` | `S5606a`, `S64576`, `T12889`, `Sb285811`, `Sc284810`, `Sq0956kn` | Gallic | 4 | 23 | 6436 | 2006-01–2023-08 | 0.316″ | 16.35 | [MoonSearch `S-1567BD` (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-1567bd/) |
+| Saturn | `S-D9FEAB` | `w525905`, `Sz145312`, `Sk245417`, `Sl246422` | Norse | 4 | 13 | 6025 | 2007-03–2023-09 | 0.223″ | 16.64 | [MoonSearch `S-D9FEAB` (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-d9feab/) |
+| Uranus | `u24108b` | `D101` | Caliban | 2 | 10 | 5937 | 2008-09–2024-12 | 0.092″ | 14.71 | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24112b` | — | Caliban | 4 | 14 | 7384 | 2004-09–2024-12 | 0.137″ | 14.51 | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24112c` | — | Other Retrograde | 4 | 13 | 7384 | 2004-09–2024-12 | 0.165″ | 14.81 | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24116a` | — | Other Retrograde | 5 | 18 | 7417 | 2004-09–2025-01 | 0.140″ | 14.51 | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+
+Published satellite mean elements and physical parameters for **Saturn** (`292`), **Uranus** (`29`), and **Neptune** (`16`) come from the [JPL SSD planetary satellite tables](https://ssd.jpl.nasa.gov/sats/elem/) ([physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/)) and Scott Sheppard’s satellite pages ([Saturn](https://sites.google.com/carnegiescience.edu/sheppard/moons/saturnmoons), [Uranus](https://sites.google.com/carnegiescience.edu/sheppard/moons/uranusmoons), [Neptune](https://sites.google.com/carnegiescience.edu/sheppard/moons/neptunemoons)).
+

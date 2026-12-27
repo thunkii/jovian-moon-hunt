@@ -1,0 +1,411 @@
+{
+  "description": "Published external irregular moon candidates for Saturn (3) and Uranus (4) with fit osculating elements, 2025-01-01 osculating elements, and 1,000-year (2025-3025) N-body mean elements.",
+  "epoch_jdtdb": 2460676.5,
+  "span_years": 1000.0,
+  "sample_days": 10.0,
+  "saturn": [
+    {
+      "name": "S8632a",
+      "aliases": [
+        "S5212b",
+        "S63277",
+        "T12873c",
+        "w525891"
+      ],
+      "group": "Norse",
+      "epoch_jdtdb": 2453406.5008,
+      "state_eq_mAU_1e5AUd": [
+        -113.671,
+        7.439,
+        17.318,
+        24.811,
+        50.927,
+        64.355
+      ],
+      "epoch_2025": {
+        "a_mkm": 17.35524892140193,
+        "e": 0.14592413086498648,
+        "i_deg": 151.74063914536038,
+        "om_deg": 197.9459628603687,
+        "w_deg": 114.58529450854608,
+        "M_deg": 114.88184883352024,
+        "P_days": 853.6117525870922
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 17.296623380224094,
+        "e_mean": 0.10388633682860582,
+        "i_ecl_mean_deg": 150.33306093614024,
+        "i_porb_mean_deg": 150.50643381253963,
+        "P_mean_days": 849.2999834561533,
+        "a_min_mkm": 17.105739671006116,
+        "a_max_mkm": 17.50563770547792,
+        "e_min": 0.04857340935060426,
+        "e_max": 0.16954002638123403,
+        "i_ecl_min_deg": 146.66730850021122,
+        "i_ecl_max_deg": 153.70392369338572,
+        "i_porb_min_deg": 149.14787046440563,
+        "i_porb_max_deg": 151.74693775857827
+      },
+      "H_V": 16.06,
+      "diameter_km": 4.08,
+      "n_obs": 24,
+      "n_opp": 4,
+      "arc_days": 6854,
+      "date_start": "2004-12-12",
+      "date_end": "2023-09-18",
+      "rms_2d_arcsec": 0.39,
+      "note": "Retrograde candidate linked by James Mifflin (2004–2007 ITF, MPML #42410) and independently extended to 2023 by Paul Friend (Skydex; ~3 km at 6% albedo).",
+      "links": [
+        {
+          "label": "MPML #42410 (J. Mifflin)",
+          "url": "https://groups.io/g/mpml/message/42410"
+        },
+        {
+          "label": "Skydex (P. Friend)",
+          "url": "https://skydex.org/saturn-irregular-moon-candidate-2004-2023"
+        }
+      ]
+    },
+    {
+      "name": "S-1567BD",
+      "aliases": [
+        "S5606a",
+        "S64576",
+        "T12889",
+        "Sb285811",
+        "Sc284810",
+        "Sq0956kn"
+      ],
+      "group": "Gallic",
+      "epoch_jdtdb": 2454125.9239865732,
+      "frame": "J2000 ecliptic",
+      "a_au": 0.1174171724282481,
+      "e": 0.473895819472679,
+      "i_deg": 33.99712572051094,
+      "om_deg": 311.064288383364,
+      "w_deg": 125.74620883959527,
+      "M_deg": 261.29419427383397,
+      "P_days": 869.16,
+      "epoch_2025": {
+        "a_mkm": 17.09720168922884,
+        "e": 0.4027949223941179,
+        "i_deg": 36.04936191962142,
+        "om_deg": 295.2826000579912,
+        "w_deg": 145.1935489413778,
+        "M_deg": 141.94236374244147,
+        "P_days": 834.6447533835301
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 17.275937473492956,
+        "e_mean": 0.4809752513695863,
+        "i_ecl_mean_deg": 37.24410486866534,
+        "i_porb_mean_deg": 37.26533627164762,
+        "P_mean_days": 847.7951163583916,
+        "a_min_mkm": 16.951254999987196,
+        "a_max_mkm": 17.683618730906996,
+        "e_min": 0.3306317996182857,
+        "e_max": 0.6512713830657452,
+        "i_ecl_min_deg": 28.649753996631606,
+        "i_ecl_max_deg": 45.88466937701004,
+        "i_porb_min_deg": 30.575565094535335,
+        "i_porb_max_deg": 43.76508637123787
+      },
+      "H_V": 16.35,
+      "diameter_km": 3.57,
+      "n_obs": 23,
+      "n_opp": 4,
+      "arc_days": 6436,
+      "date_start": "2006-01-05",
+      "date_end": "2023-08-20",
+      "rms_2d_arcsec": 0.316,
+      "note": "Prograde Gallic-group candidate from Anton Sibilev (MoonSearch III / fullnode.pro; 21 ITF + 2 CFHT archive stacks).",
+      "links": [
+        {
+          "label": "fullnode.pro (A. Sibilev)",
+          "url": "https://sso.fullnode.pro/n-sats/s-1567bd/"
+        }
+      ]
+    },
+    {
+      "name": "S-D9FEAB",
+      "aliases": [
+        "w525905",
+        "Sz145312",
+        "Sk245417",
+        "Sl246422"
+      ],
+      "group": "Norse",
+      "epoch_jdtdb": 2459227.3991586883,
+      "frame": "J2000 ecliptic",
+      "a_au": 0.11076306970249782,
+      "e": 0.34517569064171394,
+      "i_deg": 160.4812591978574,
+      "om_deg": 278.0410836791821,
+      "w_deg": 277.48952072922754,
+      "M_deg": 272.270051238925,
+      "P_days": 796.33,
+      "epoch_2025": {
+        "a_mkm": 16.589658767445997,
+        "e": 0.2946350772435195,
+        "i_deg": 159.8252724752293,
+        "om_deg": 281.7972995904454,
+        "w_deg": 287.9178606721829,
+        "M_deg": 204.94228114035363,
+        "P_days": 797.7563963289352
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 16.42753055366365,
+        "e_mean": 0.32263984437717413,
+        "i_ecl_mean_deg": 160.85698837803247,
+        "i_porb_mean_deg": 161.09684911613968,
+        "P_mean_days": 786.100697469849,
+        "a_min_mkm": 16.249183653872297,
+        "a_max_mkm": 16.653091241084244,
+        "e_min": 0.2480293298406107,
+        "e_max": 0.40426592369663,
+        "i_ecl_min_deg": 156.30383235293982,
+        "i_ecl_max_deg": 165.51033785175338,
+        "i_porb_min_deg": 158.71508263970213,
+        "i_porb_max_deg": 163.2114158911971
+      },
+      "H_V": 16.64,
+      "diameter_km": 3.12,
+      "n_obs": 13,
+      "n_opp": 4,
+      "arc_days": 6025,
+      "date_start": "2007-03-21",
+      "date_end": "2023-09-18",
+      "rms_2d_arcsec": 0.223,
+      "note": "Retrograde Norse-group candidate from Anton Sibilev (MoonSearch III / fullnode.pro; 12 ITF + 1 CFHT archive stack).",
+      "links": [
+        {
+          "label": "fullnode.pro (A. Sibilev)",
+          "url": "https://sso.fullnode.pro/n-sats/s-d9feab/"
+        }
+      ]
+    }
+  ],
+  "uranus": [
+    {
+      "name": "u24108b",
+      "aliases": [
+        "D101"
+      ],
+      "group": "Caliban",
+      "epoch_jdtdb": 2454710.89567269,
+      "frame": "J2000 ecliptic",
+      "a_au": 0.0524498494847,
+      "e": 0.13028223739,
+      "i_deg": 142.2637735350394,
+      "om_deg": 317.8120229988962,
+      "w_deg": 145.1755011952219,
+      "M_deg": 204.3423138390501,
+      "P_days": 663.9884327881678,
+      "epoch_2025": {
+        "a_mkm": 7.837644614958895,
+        "e": 0.13631078171284894,
+        "i_deg": 141.82071408101191,
+        "om_deg": 319.05813220394134,
+        "w_deg": 148.16261828438004,
+        "M_deg": 199.568121875297,
+        "P_days": 662.8791812663443
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 7.841410302895835,
+        "e_mean": 0.14209329834096884,
+        "i_ecl_mean_deg": 142.6158094912572,
+        "i_porb_mean_deg": 142.57739952725643,
+        "P_mean_days": 663.3570157165746,
+        "a_min_mkm": 7.833945673248218,
+        "a_max_mkm": 7.849436281710416,
+        "e_min": 0.1082043759679893,
+        "e_max": 0.21498299696293166,
+        "i_ecl_min_deg": 141.75162200325738,
+        "i_ecl_max_deg": 144.1505334228586,
+        "i_porb_min_deg": 141.93305330347738,
+        "i_porb_max_deg": 143.7507000485323
+      },
+      "H_V": 14.71,
+      "diameter_km": 7.59,
+      "n_obs": 10,
+      "n_opp": 2,
+      "arc_days": 5937,
+      "date_start": "2008-09-01",
+      "date_end": "2024-12-03",
+      "rms_2d_arcsec": 0.092,
+      "note": "Caliban-group candidate linked by James Mifflin (2 oppositions: 2008 Subaru + 2024 Subaru; 0.092″ radial RMS).",
+      "links": [
+        {
+          "label": "Google Drive (J. Mifflin)",
+          "url": "https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8"
+        }
+      ]
+    },
+    {
+      "name": "u24112b",
+      "aliases": [],
+      "group": "Caliban",
+      "epoch_jdtdb": 2454710.89569572,
+      "frame": "J2000 ecliptic",
+      "a_au": 0.053348326025,
+      "e": 0.2468220467673,
+      "i_deg": 143.1004549378764,
+      "om_deg": 227.3831959047387,
+      "w_deg": 67.9133715863501,
+      "M_deg": 199.0953214484928,
+      "P_days": 681.1226761718586,
+      "epoch_2025": {
+        "a_mkm": 7.982560339285761,
+        "e": 0.2643363064044914,
+        "i_deg": 143.47598990502593,
+        "om_deg": 227.93369667655048,
+        "w_deg": 68.62121787743456,
+        "M_deg": 112.47380707481737,
+        "P_days": 681.3485620910158
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 7.9777051807479005,
+        "e_mean": 0.29817721499158334,
+        "i_ecl_mean_deg": 144.22008244018156,
+        "i_porb_mean_deg": 144.90261036696995,
+        "P_mean_days": 680.7271028075484,
+        "a_min_mkm": 7.969356358069516,
+        "a_max_mkm": 7.9864431339259,
+        "e_min": 0.2520047014943137,
+        "e_max": 0.32741312903326514,
+        "i_ecl_min_deg": 142.96326536852024,
+        "i_ecl_max_deg": 144.91960565138797,
+        "i_porb_min_deg": 143.6631897534128,
+        "i_porb_max_deg": 145.64241432777322
+      },
+      "H_V": 14.51,
+      "diameter_km": 8.33,
+      "n_obs": 14,
+      "n_opp": 4,
+      "arc_days": 7384,
+      "date_start": "2004-09-15",
+      "date_end": "2024-12-03",
+      "rms_2d_arcsec": 0.137,
+      "note": "Caliban-group candidate linked by James Mifflin (4 oppositions: 2004–2024 incl. CFHT MegaPrime 2004; 0.137″ radial RMS).",
+      "links": [
+        {
+          "label": "Google Drive (J. Mifflin)",
+          "url": "https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8"
+        }
+      ]
+    },
+    {
+      "name": "u24112c",
+      "aliases": [],
+      "group": "Other Retrograde",
+      "epoch_jdtdb": 2454710.83745,
+      "frame": "J2000 ecliptic",
+      "a_au": 0.0664747585766,
+      "e": 0.4041347265324,
+      "i_deg": 162.4009506973482,
+      "om_deg": 306.4592241140499,
+      "w_deg": 219.5876914903679,
+      "M_deg": 103.4500905327054,
+      "P_days": 947.3910931634674,
+      "epoch_2025": {
+        "a_mkm": 9.956361724238988,
+        "e": 0.378345855439661,
+        "i_deg": 162.47625619185806,
+        "om_deg": 309.0350582194751,
+        "w_deg": 219.518668159744,
+        "M_deg": 214.50670247637092,
+        "P_days": 949.0891936901471
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 9.937858825548833,
+        "e_mean": 0.38673863572053896,
+        "i_ecl_mean_deg": 163.3238319643335,
+        "i_porb_mean_deg": 162.96616372675604,
+        "P_mean_days": 946.4452535864162,
+        "a_min_mkm": 9.917157623587116,
+        "a_max_mkm": 9.963613515364981,
+        "e_min": 0.34558056222343975,
+        "e_max": 0.42994002237932566,
+        "i_ecl_min_deg": 161.58060444051435,
+        "i_ecl_max_deg": 164.938381337962,
+        "i_porb_min_deg": 160.92637709327823,
+        "i_porb_max_deg": 164.8974676886559
+      },
+      "H_V": 14.81,
+      "diameter_km": 7.25,
+      "n_obs": 13,
+      "n_opp": 4,
+      "arc_days": 7384,
+      "date_start": "2004-09-15",
+      "date_end": "2024-12-03",
+      "rms_2d_arcsec": 0.165,
+      "note": "Retrograde candidate linked by James Mifflin (4 oppositions: 2004–2024; 0.165″ radial RMS; alternative linkages remain open).",
+      "links": [
+        {
+          "label": "Google Drive (J. Mifflin)",
+          "url": "https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8"
+        }
+      ]
+    },
+    {
+      "name": "u24116a",
+      "aliases": [],
+      "group": "Other Retrograde",
+      "epoch_jdtdb": 2454710.89580026,
+      "frame": "J2000 ecliptic",
+      "a_au": 0.1182229675621,
+      "e": 0.4651464490741,
+      "i_deg": 163.4976157713296,
+      "om_deg": 95.4447804035662,
+      "w_deg": 204.9085494984548,
+      "M_deg": 349.3812099328216,
+      "P_days": 2246.968215480279,
+      "epoch_2025": {
+        "a_mkm": 17.881708535243963,
+        "e": 0.38204091888956127,
+        "i_deg": 164.85719421004106,
+        "om_deg": 102.1350852063612,
+        "w_deg": 212.75187217640897,
+        "M_deg": 218.88314356560278,
+        "P_days": 2284.3862970638525
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 17.695039097114172,
+        "e_mean": 0.4413259795787335,
+        "i_ecl_mean_deg": 164.38568993961837,
+        "i_porb_mean_deg": 164.53700777622734,
+        "P_mean_days": 2248.7459638846226,
+        "a_min_mkm": 17.491956062912944,
+        "a_max_mkm": 17.966669402077674,
+        "e_min": 0.35761013147594645,
+        "e_max": 0.5250530710723583,
+        "i_ecl_min_deg": 160.59907699944685,
+        "i_ecl_max_deg": 167.53483346787897,
+        "i_porb_min_deg": 161.191127926814,
+        "i_porb_max_deg": 166.98009264575734
+      },
+      "H_V": 14.51,
+      "diameter_km": 8.33,
+      "n_obs": 18,
+      "n_opp": 5,
+      "arc_days": 7417,
+      "date_start": "2004-09-15",
+      "date_end": "2025-01-05",
+      "rms_2d_arcsec": 0.14,
+      "note": "Distant retrograde candidate linked by James Mifflin (5 oppositions: 2004–2025 incl. July 2005 VLT FORS2 S/N 6.4 recovery and Gemini North Jan 2025).",
+      "links": [
+        {
+          "label": "Google Drive (J. Mifflin)",
+          "url": "https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8"
+        }
+      ]
+    }
+  ]
+}

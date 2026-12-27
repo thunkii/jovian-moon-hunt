@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>__TITLE__</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --background: #070b14;
+    --card: #0f172a;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --border: #1e293b;
+    --secondary: #1e293b;
+    --primary: #22d3ee;
+    --primary-foreground: #070b14;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not(.dark) {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #cbd5e1;
+      --secondary: #f1f5f9;
+      --primary: #0891b2;
+      --primary-foreground: #ffffff;
+    }
+  }
+  :root.light {
+    --background: #f8fafc;
+    --card: #ffffff;
+    --foreground: #0f172a;
+    --muted-foreground: #64748b;
+    --border: #cbd5e1;
+    --secondary: #f1f5f9;
+    --primary: #0891b2;
+    --primary-foreground: #ffffff;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+  .chip-active {
+    background: var(--secondary);
+    border-color: var(--primary);
+    color: var(--foreground);
+  }
+  .chip-inactive {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted-foreground);
+    opacity: 0.65;
+  }
+  .tab-active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .tab-inactive {
+    background: var(--secondary);
+    color: var(--muted-foreground);
+  }
+  [hidden] { display:none !important; }
+  #atlasPanel { background:var(--background); font-size:12px; color:var(--muted-foreground); }
+  .atlasBar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 14px; background:var(--card); }
+  #atlasPanel :is(button,select) { color:var(--foreground); background:var(--card); border:1px solid var(--border); border-radius:6px; height:30px; padding:0 9px; font-weight:500; }
+  #atlasPanel button:enabled:hover { background:var(--secondary); }
+  #atlasPanel button:disabled { opacity:.42; cursor:default; }
+  #atlasPanel :is(#atlasPlus,#atlasMinus) { width:30px; font-size:16px; }
+  #polarPlot { display:block; width:100%; height:auto; cursor:grab; touch-action:none; user-select:none; }
+  #polarPlot:active { cursor:grabbing !important; }
+  #atlasTip { position:absolute; z-index:5; pointer-events:none; background:var(--card); border:1px solid var(--border); padding:8px 12px; border-radius:8px; color:var(--foreground); line-height:1.6; max-width:290px; }
+  #atlasNotes { padding:12px 14px; line-height:1.65; background:var(--card); border-top:1px solid var(--border); }
+  .moonSymbol { display:inline-block; flex-shrink:0; width:10px; height:10px; border-radius:50%;
+    background:var(--family); box-shadow:0 0 0 1px rgb(128 128 128 / 35%); }
+  .moonSymbol.extra { border-radius:1px; }
+  .spanLegend { display:flex; align-items:center; gap:14px; }
+  #spanKey { flex-shrink:0; color:var(--primary); }
+  #spanKey g { color:var(--muted-foreground); }
+  @media (max-width:520px) {
+    .spanLegend { gap:8px; }
+    #spanKey { width:86px; }
+  }
+  #atlasNotes strong { color:var(--foreground); font-weight:600; }
+  #atlasPanel .atlasButtons { display:flex; align-items:center; gap:6px; margin-left:auto; }
+  main.atlas-open > section { min-height:0; align-self:start; position:sticky; top:8px; }
+  @media (max-width:1023px), (max-height:750px) {
+    main.atlas-open > section { position:static; }
+  }
+  @media (max-width:630px) {
+    .atlasBar { padding:9px; gap:6px; }
+    #atlasPanel :is(button,select) { padding:0 5px; }
+    #atlasPanel .atlasButtons { margin-left:0; }
+  }
+  .insp-link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+  .insp-link:hover { opacity: 0.85; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+
+  <!-- Header -->
+  <header class="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
+            __HEADER_TITLE__
+          </h1>
+          <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium">
+            __BADGE_TEXT__
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          __SUBTITLE_HTML__
+        </p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <nav class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)] text-xs font-medium" aria-label="Switch planet atlas">
+          __NAV_LINKS__
+        </nav>
+        <button id="btnTheme" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition" aria-label="Toggle light or dark theme">
+          Light
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="atlas-open flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 min-h-0">
+
+    <!-- Left Viewport Column -->
+    <section class="flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div id="atlasPanel">
+        <div class="atlasBar border-b border-[var(--border)]">
+          <select id="atlasMode" aria-label="Orbital elements and reference plane">
+            __MODE_OPTIONS__
+          </select>
+          <select id="atlasGroup" aria-label="Zoom to a family"><option value="">Fit family…</option></select>
+          <label class="flex items-center gap-1"><input id="atlasSpans" type="checkbox" checked> Spans</label>
+          <div class="atlasButtons">
+            <button id="atlasMinus" aria-label="Zoom atlas out">−</button>
+            <button id="atlasPlus" aria-label="Zoom atlas in">+</button>
+            <button id="atlasReset">Reset</button>
+            <button id="atlasSave">Save SVG</button>
+          </div>
+        </div>
+        <div class="relative">
+          <svg id="polarPlot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 628" role="img" aria-label="Polar plot of semi-major axis versus inclination" aria-describedby="atlasNotes"></svg>
+          <div id="atlasTip" hidden></div>
+        </div>
+        <div id="atlasNotes">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <strong id="atlasCount"></strong>
+            <span>Scroll or pinch to zoom · Drag to pan · Select to inspect</span>
+          </div>
+          <div class="spanLegend">
+            <svg id="spanKey" width="110" height="48" viewBox="0 0 110 48" role="img" aria-label="Periapsis q, semi-major axis a, apoapsis Q">
+              <path d="M5 23 H102" stroke="currentColor" stroke-width="2"/>
+              <circle cx="54" cy="23" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+              <g font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="currentColor" text-anchor="middle">
+                <text x="6" y="41">q</text><text x="54" y="9">a</text><text x="102" y="41">Q</text>
+              </g>
+            </svg>
+            <div>
+              <strong>q</strong>&nbsp;periapsis · <strong>a</strong>&nbsp;semi-major&nbsp;axis · <strong>Q</strong>&nbsp;apoapsis<br>
+              Radius shows <i>a</i> (1 Gm = 1 million km); angle shows inclination.
+              Spans show <i>a</i>(1 ± <i>e</i>), not long-term extrema.
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 mt-2">
+            <strong>● Known</strong><strong id="legendExtra">■ Other public</strong>
+            <span>Color shows family. Marker area reflects diameter, capped for large moons.</span>
+          </div>
+          __FOOTER_NOTE__
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar -->
+    <aside class="flex flex-col gap-3 min-h-0">
+
+      <!-- Selected Moon Inspector -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="inspSwatch" class="moonSymbol" hidden></span>
+              <h2 id="inspName" class="text-sm font-semibold text-[var(--foreground)] truncate">Select a moon</h2>
+              <span id="inspBadge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium"></span>
+            </div>
+            <div id="inspGroup" class="text-xs text-[var(--muted-foreground)] mt-1">Click any moon in the plot or catalog list to inspect its orbit.</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btnFocusSel" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)]">Frame</button>
+            <button id="btnClearSel" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">&times;</button>
+          </div>
+        </div>
+
+        <!-- Optional note & source links callout -->
+        <div id="inspLinkBox" class="hidden mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)] space-y-1.5"></div>
+
+        <!-- Orbital Elements Grid -->
+        <div id="inspGrid" class="mt-3 grid grid-cols-3 gap-2"></div>
+
+        <!-- Observation coverage and catalog metadata -->
+        <div id="inspMeta" class="hidden mt-3 pt-2.5 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1"></div>
+      </div>
+
+      <!-- Layer Filters -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Layers &amp; Families</h3>
+          <div class="flex gap-1.5">
+            <button id="btnLayerAll" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]">All</button>
+            <button id="btnLayerExtra" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)]">Extras Only</button>
+          </div>
+        </div>
+        <p id="layerSubtext" class="text-xs text-[var(--muted-foreground)] mb-2">■ other public candidates and ● known moons share family colors.</p>
+        <div id="layerChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Searchable Moon Catalog -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col flex-1 min-h-[240px] max-h-[420px]">
+        <div class="flex items-center gap-2 mb-2">
+          <input id="txtSearch" type="text" placeholder="Search __N_TOTAL__ moons..." class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          <div id="catFilterWrap" class="inline-flex rounded-md border border-[var(--border)] p-0.5 bg-[var(--background)] shrink-0">
+            <button data-cat="all" class="cat-btn text-xs px-2 py-1 rounded tab-active">All</button>
+            <button data-cat="extra" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">Other</button>
+            <button data-cat="known" class="cat-btn text-xs px-2 py-1 rounded tab-inactive">Known</button>
+          </div>
+        </div>
+        <div id="moonList" class="flex-1 overflow-y-auto scroll-thin divide-y divide-[var(--border)] pr-1"></div>
+      </div>
+
+    </aside>
+  </main>
+
+<script>
+(() => {
+  const CONFIG = __ATLAS_CONFIG__;
+  const RAW = __MOONS_DATA__;
+  __POLAR_ENGINE_JS__
+})();
+</script>
+</body>
+</html>
