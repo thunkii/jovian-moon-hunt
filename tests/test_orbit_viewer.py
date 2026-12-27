@@ -1,4 +1,5 @@
 """Public, offline checks for stage 6 and the checked-in explorer."""
+import csv
 import json
 import subprocess
 import sys
@@ -54,13 +55,27 @@ class OrbitViewerTest(unittest.TestCase):
             if "sg" in m:
                 self.assertEqual(m["g"], "Ananke", m["n"])
                 sg_counts[m["sg"]] = sg_counts.get(m["sg"], 0) + 1
-        self.assertEqual(sg_counts, {"Core Ananke": 18, "Hermippe": 8})
+        self.assertEqual(sg_counts, {"Core Ananke": 18, "Hermippe": 8, "Euporie": 7})
         for nm in ("Ananke", "Iocaste", "JMRD263"):
             self.assertEqual(all_rows[nm]["sg"], "Core Ananke", nm)
         for nm in ("Hermippe", "JMRD257", "j4c0371", "j4c1201"):
             self.assertEqual(all_rows[nm]["sg"], "Hermippe", nm)
-        for nm in ("JMRD256", "JMRD301", "Helike"):
+        for nm in ("Euporie", "Orthosie", "S/2003 J 18", "S/2016 J 1", "S/2017 J 10", "JMRD256", "JMRD301"):
+            self.assertEqual(all_rows[nm]["sg"], "Euporie", nm)
+        for nm in ("S/2017 J 9", "Helike"):
             self.assertNotIn("sg", all_rows[nm], nm)
+
+    def test_subgroups_agree_across_catalog_and_viewer(self):
+        catalog = REPO_ROOT / "catalog"
+        expected = {m["n"]: m["sg"] for rows in self.payload.values() for m in rows if m.get("sg")}
+        for stem in ("multi_opp_moons_catalog", "mean_elements_1000yr"):
+            data = json.loads((catalog / (stem + ".json")).read_text())
+            with (catalog / (stem + ".csv")).open(newline="") as f:
+                for rows in (data["moons"], csv.DictReader(f)):
+                    tags = {m["name"]: m["subgroup"] for m in rows if m["subgroup"]}
+                    self.assertEqual(tags, expected, stem)
+            if "counts" in data:
+                self.assertEqual(data["counts"]["by_subgroup"]["Euporie"], 7)
 
     def test_catalog_and_sources_files(self):
         cat_dir = REPO_ROOT / "catalog"

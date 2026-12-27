@@ -79,7 +79,7 @@
   #atlasPanel :is(#atlasPlus,#atlasMinus) { width:30px; font-size:16px; }
   #polarPlot { display:block; width:100%; height:auto; cursor:grab; touch-action:none; user-select:none; }
   #polarPlot:active { cursor:grabbing !important; }
-  #atlasTip { position:absolute; z-index:5; pointer-events:none; background:var(--card); border:1px solid var(--border); padding:8px 12px; border-radius:8px; color:var(--foreground); line-height:1.6; }
+  #atlasTip { width:max-content; max-width:calc(100% - 8px); position:absolute; z-index:5; pointer-events:none; background:var(--card); border:1px solid var(--border); padding:8px 12px; border-radius:8px; color:var(--foreground); line-height:1.6; }
   #atlasNotes { padding:12px 14px; line-height:1.65; background:var(--card); border-top:1px solid var(--border); }
   .moonSymbol { display:inline-block; flex-shrink:0; width:10px; height:10px; border-radius:50%;
     background:var(--family); box-shadow:0 0 0 1px rgb(128 128 128 / 35%); }
@@ -237,8 +237,8 @@
         </div>
 
         <!-- Floating Hover Tooltip -->
-        <div id="hoverTip" class="hidden absolute z-20 pointer-events-none rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 shadow-lg max-w-[260px]">
-          <div id="tipTitle" class="text-xs font-semibold text-[var(--foreground)]"></div>
+        <div id="hoverTip" class="hidden absolute z-20 pointer-events-none rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 shadow-lg w-max max-w-[calc(100%-8px)]">
+          <div id="tipTitle" class="truncate text-xs font-semibold text-[var(--foreground)]"></div>
           <div id="tipSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></div>
           <div id="tipDiameter" class="text-xs text-[var(--foreground)] mt-0.5"></div>
           <div id="tipElem" class="text-xs font-mono text-[var(--foreground)] mt-1"></div>

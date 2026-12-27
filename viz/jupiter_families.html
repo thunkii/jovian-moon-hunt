@@ -88,8 +88,11 @@ button:hover,select:hover {border-color:var(--accent)}
 .fit-controls input {width:62px; font-size:13px; padding:4px 5px}
 .fit-controls button {padding:4px; font-size:12px; color:var(--accent); border-color:transparent}
 .fit-controls button:hover {text-decoration:underline}
-#tip {position:fixed; z-index:5; pointer-events:none; border:1px solid var(--line); color:var(--ink); background:var(--surface); box-shadow:0 5px 24px #08172c25; padding:9px 13px; border-radius:9px; font-size:12px; max-width:min(290px,94vw); white-space:pre-line}
-#tip::first-line {font-size:14px; font-weight:650}
+#tip {position:fixed; z-index:5; pointer-events:none; border:1px solid var(--line); color:var(--ink); background:var(--surface); box-shadow:0 5px 24px #08172c25; padding:9px 13px; border-radius:9px; font-size:12px; width:max-content; max-width:calc(100vw - 12px)}
+#tip .row {flex-wrap:nowrap; white-space:nowrap; margin-bottom:3px}
+#tipName {font-size:14px; overflow:hidden; text-overflow:ellipsis}
+#tipRank {color:var(--muted); font-size:12px; flex:none}
+#tipDetails {white-space:pre-line}
 #notice {padding:24px 0}
 #hint {font-size:13px; margin:12px 0; color:var(--muted)}
 details {margin-top:16px; background:var(--surface); padding:14px 18px; border:1px solid var(--line); border-radius:10px}
@@ -140,13 +143,16 @@ footer {margin:16px 0}
   </section>
   <details><summary>Data, fit convention &amp; limitations</summary>
     <p>Based on K Ly’s Jovian size and V-shape plots. This page reads the <a href="../catalog/mean_elements_1000yr.json">mean-elements catalog</a> when opened. Counts and fits change with the catalog and source filters. The five families exclude regular satellites, other progrades and objects without multi-opposition means.</p>
-    <p><b>Samples.</b> Core Ananke and Hermippe use the catalog subgroup field. The Euporie region is an exploratory slice of Ananke with mean inclination below 146°, not a formal assignment. All three are also included in Ananke. Carme’s two panels use the same moons with different fit intervals. CSV rows are per panel, so a moon can appear more than once.</p>
+    <p><b>Samples.</b> Core Ananke, Hermippe and Euporie use the catalog subgroup field. All three are also included in Ananke. Carme’s two panels use the same moons with different fit intervals. CSV rows are per panel, so a moon can appear more than once.</p>
     <p><b>Size–frequency.</b> Diameter D is in km, from measured radii where available and otherwise estimated from H<sub>V</sub> assuming geometric albedo 0.04. Rank 1 is the largest. For ties in the rounded catalog, successive ranks are plotted at the same D; the highest rank there is N(≥D). To match the reference, we fit log(rank) = b − q<sub>c</sub> log(D) by unweighted least squares using all ranks inside the inclusive limits. Blank maximum means no upper cutoff. The dashed line spans the fitted points; dotted marks show the chosen limits. Fitting requires at least three points and two distinct diameters.</p>
     <p><b>Interpretation.</b> The ± value is the formal slope standard error, not a population uncertainty. Cumulative ranks are correlated, some samples are tiny, and the fits do not correct for survey selection, linkage efficiency or uncertain diameters. These are descriptive slopes, not completeness estimates.</p>
     <p><b>V-shapes.</b> The three projections compare 1/D with 1,000-year mean semimajor axis (au), eccentricity and inclination to Jupiter’s instantaneous orbital plane. These numerical means are proxies, not formal proper elements. A V-shaped pattern alone does not establish Yarkovsky drift.</p>
   </details>
   <footer>Jovian Moon Hunt &nbsp;·&nbsp; <a href="https://github.com/thunkii/jovian-moon-hunt/blob/main/catalog/MEAN_ELEMENTS_1000YR.md">Integration &amp; photometry notes</a></footer>
 </main>
-<div id="tip" role="tooltip" hidden></div>
+<div id="tip" role="tooltip" hidden>
+  <div class="row"><strong id="tipName"></strong><span id="tipRank"></span></div>
+  <div id="tipDetails"></div>
+</div>
 </body>
 </html>

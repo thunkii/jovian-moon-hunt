@@ -48,10 +48,13 @@ class JupiterFamilyPlotsTest(unittest.TestCase):
             assert.equal(group(rows, name).length, cat.moons.filter(m => m.group === name).length);
           }
           for (const [moon, family] of [['Ananke','Core Ananke'], ['Hermippe','Hermippe'],
-                                       ['Euporie','Euporie region']]) {
+                                       ['Euporie','Euporie']]) {
             assert.ok(member(byName(moon), 'Ananke') && member(byName(moon), family));
           }
-          assert.ok(!member(byName('Helike'), 'Euporie region'));
+          assert.ok(!member(byName('Helike'), 'Euporie'));
+          // Subgroup membership comes from the catalog, not an inclination cut.
+          assert.ok(!member({...byName('Euporie'), subgroup: null}, 'Euporie'));
+          assert.ok(member({...byName('JMRD301'), i: 146.5}, 'Euporie'));
           for (const m of rows) {
             const source = cat.moons.find(r => r.name === m.name);
             assert.ok(Math.abs(m.a * 149.5978707 - source.a_mean_mkm) < 1e-10);

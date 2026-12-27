@@ -12,14 +12,13 @@ const families = [
   {name: 'Ananke', color: 'gold', windows: [[3, 6]]},
   {name: 'Core Ananke', color: 'orange', windows: [[3, 6]]},
   {name: 'Hermippe', color: 'olive', windows: [[1.5, Infinity]]},
-  {name: 'Euporie region', color: 'green', windows: [[1.5, Infinity]]},
+  {name: 'Euporie', color: 'green', windows: [[1.5, Infinity]]},
   {name: 'Carme', color: 'red', windows: [[3.5, 6], [2.2, 3.5]]},
   {name: 'Pasiphae', color: 'slate', windows: [[2.8, 3.3]]},
 ];
 
 function member(m, family) {
-  if (family === 'Euporie region') return m.group === 'Ananke' && m.i < 146;
-  if (family === 'Core Ananke' || family === 'Hermippe') {
+  if (family === 'Euporie' || family === 'Core Ananke' || family === 'Hermippe') {
     return m.group === 'Ananke' && m.subgroup === family;
   }
   return m.group === family;
@@ -189,7 +188,7 @@ function start() {
 
   function describe(m) {
     const provenance = m.diameterSource === 'measured' ? 'measured' : 'estimated';
-    return `${m.name} · ${m.source} · ${m.subgroup || m.group}\n` +
+    return `${m.source} · ${m.subgroup || m.group}\n` +
       `D ${m.d} km (${provenance}) · 1/D ${m.inv.toFixed(3)} km⁻¹\n` +
       `a ${m.a.toFixed(5)} au · e ${m.e.toFixed(4)} · i ${m.i.toFixed(2)}°`;
   }
@@ -198,7 +197,7 @@ function start() {
     pinned = m;
     $('inspect').classList.toggle('pinned', !!m);
     $('moon').value = m ? m.name : '';
-    $('detail').textContent = m ? describe(m).replaceAll('\n', '   /   ') :
+    $('detail').textContent = m ? `${m.name} · ` + describe(m).replaceAll('\n', '   /   ') :
       'Select a point to follow a moon across plots. Select a family title to zoom.';
     highlight(m);
   }
@@ -230,10 +229,15 @@ function start() {
       if (!m) return hideTip();
       highlight(m);
       const tip = $('tip');
-      tip.textContent = describe(m) + `\nRank ${m.rank} of ${panel.ranked.length}`;
+      $('tipName').textContent = m.name;
+      $('tipRank').textContent = `Rank ${m.rank} of ${panel.ranked.length}`;
+      $('tipDetails').textContent = describe(m);
       tip.hidden = false;
-      tip.style.left = `${Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 6)}px`;
-      tip.style.top = `${event.clientY + tip.offsetHeight + 20 < innerHeight ? event.clientY + 14 : event.clientY - tip.offsetHeight - 12}px`;
+      const x = event.clientX, y = event.clientY;
+      const left = x + tip.offsetWidth + 20 <= innerWidth ? x + 14 : x - tip.offsetWidth - 14;
+      const top = y + tip.offsetHeight + 20 <= innerHeight ? y + 14 : y - tip.offsetHeight - 14;
+      tip.style.left = `${Math.max(6, left)}px`;
+      tip.style.top = `${Math.max(6, top)}px`;
     };
     plot.onpointerleave = hideTip;
     plot.onclick = event => {
