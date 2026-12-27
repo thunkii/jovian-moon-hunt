@@ -30,13 +30,13 @@
 
 | Planet | Name | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | Opp | Obs | Arc (d) | RMS | Links |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Saturn | `S-D9FEAB` | Norse | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 4 | 13 | 6025 | 0.223″ | [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-d9feab/) |
-| Saturn | `S-1567BD` | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 4 | 23 | 6436 | 0.316″ | [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-1567bd/) |
+| Saturn | `S-D9FEAB` | Norse | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 4 | 13 | 6025 | 0.223″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-d9feab/) |
+| Saturn | `S-1567BD` | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 4 | 23 | 6436 | 0.316″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-1567bd/) |
 | Saturn | `S8632a` | Norse | 17.297 | 0.1039 | 150.33 | 150.51 | 849.3 | 16.06 | 4.08 | 4 | 24 | 6854 | 0.390″ | [MPML #42410 (J. Mifflin)](https://groups.io/g/mpml/message/42410) · [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-2004-2023) |
-| Uranus | `u24108b` | Caliban | 7.841 | 0.1421 | 142.62 | 142.58 | 663.4 | 14.71 | 7.59 | 2 | 10 | 5937 | 0.092″ | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24112b` | Caliban | 7.978 | 0.2982 | 144.22 | 144.90 | 680.7 | 14.51 | 8.33 | 4 | 14 | 7384 | 0.137″ | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24112c` | Other Retrograde | 9.938 | 0.3867 | 163.32 | 162.97 | 946.5 | 14.81 | 7.25 | 4 | 13 | 7384 | 0.165″ | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24116a` | Other Retrograde | 17.695 | 0.4413 | 164.39 | 164.54 | 2248.8 | 14.51 | 8.33 | 5 | 18 | 7417 | 0.140″ | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24108b` | Caliban | 7.841 | 0.1421 | 142.62 | 142.58 | 663.4 | 14.71 | 7.59 | 2 | 10 | 5937 | 0.092″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24112b` | Caliban | 7.978 | 0.2982 | 144.22 | 144.90 | 680.7 | 14.51 | 8.33 | 4 | 14 | 7384 | 0.137″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24112c` | Other Retrograde | 9.938 | 0.3867 | 163.32 | 162.97 | 946.5 | 14.81 | 7.25 | 4 | 13 | 7384 | 0.165″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24116a` | Other Retrograde | 17.695 | 0.4413 | 164.39 | 164.54 | 2248.8 | 14.51 | 8.33 | 5 | 18 | 7417 | 0.140″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
 
 ## Saturn (`271`)
 

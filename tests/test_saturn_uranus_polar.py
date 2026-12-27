@@ -360,6 +360,57 @@ class SaturnUranusPolarTest(unittest.TestCase):
                 self.assertEqual(cm["n_opp"], ex["n_opp"])
                 self.assertIn(ex["name"], md_path.read_text(encoding="utf-8"))
 
+    def test_jupiter_extra_links_and_outer_astrometry(self):
+        from jovian_moons.mpc import parse_mpc80_file
+
+        jup = (REPO / "viz/jupiter_jmrd_3d_orbits.html").read_text(encoding="utf-8")
+        self.assertIn(".insp-link", jup)
+        self.assertIn("m.links && m.links.length", jup)
+        jup_raw = json.loads(jup.split("const RAW = ")[1].split(";\n", 1)[0])
+        local_only = {"S229424", "j4c0371", "j1c0071"}
+        self.assertEqual(len(jup_raw["extra"]), 19)
+        for m in jup_raw["extra"]:
+            if m["n"] in local_only:
+                self.assertNotIn("links", m, m["n"])
+                self.assertIn("See SOURCES.md.", m.get("note", ""), m["n"])
+            else:
+                self.assertTrue(m.get("links"), f"Missing links for {m['n']}")
+                self.assertTrue(all(ln["url"].startswith("https://") for ln in m["links"]), m["n"])
+                self.assertNotIn("See SOURCES.md", m.get("note", ""), m["n"])
+
+        # Outer extra candidate Skydex links
+        _, sat_raw, _ = extract_payload(SAT_HTML)
+        sat_by = {m["n"]: m for m in sat_raw["extra"]}
+        for nm in ("S-1567BD", "S-D9FEAB"):
+            urls = {ln["url"] for ln in sat_by[nm]["links"]}
+            self.assertIn("https://skydex.org/jupiter-saturn-itf-2003-2026", urls)
+            self.assertTrue(any("sso.fullnode.pro/n-sats/" in u for u in urls))
+
+        _, ura_raw, _ = extract_payload(URA_HTML)
+        for m in ura_raw["extra"]:
+            urls = {ln["url"] for ln in m["links"]}
+            self.assertIn("https://skydex.org/uranus-subaru-2008-2024", urls)
+            self.assertIn("https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8", urls)
+
+        # Raw 80-column MPC astrometry file for Saturn (3) + Uranus (4) extra candidates
+        astro = REPO / "data/astrometry/outer_extra_moons.txt"
+        self.assertTrue(astro.is_file(), f"Missing {astro}")
+        for i, ln in enumerate(astro.read_text(encoding="utf-8").splitlines(), 1):
+            if ln:
+                self.assertEqual(len(ln), 80, f"Line {i} len={len(ln)}")
+        parsed = parse_mpc80_file(astro)
+        expected_counts = {
+            "S8632a": 24,
+            "S-1567BD": 23,
+            "S-D9FEAB": 13,
+            "u24108b": 10,
+            "u24112b": 14,
+            "u24112c": 13,
+            "u24116a": 18,
+        }
+        self.assertEqual({k: len(v) for k, v in parsed.items()}, expected_counts)
+        self.assertEqual(sum(len(v) for v in parsed.values()), 115)
+
 
 if __name__ == "__main__":
     unittest.main()

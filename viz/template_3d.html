@@ -105,6 +105,8 @@
     #atlasPanel :is(button,select) { padding:0 5px; }
     #atlasPanel .atlasButtons { margin-left:0; }
   }
+  .insp-link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+  .insp-link:hover { opacity: 0.85; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
@@ -319,8 +321,8 @@
           </div>
         </div>
 
-        <!-- Optional note callout -->
-        <div id="inspLinkBox" class="hidden mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)]"></div>
+        <!-- Optional note & source links callout -->
+        <div id="inspLinkBox" class="hidden mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)] space-y-1.5"></div>
 
         <!-- Orbital Elements Grid -->
         <div id="inspGrid" class="mt-3 grid grid-cols-3 gap-2"></div>
@@ -1134,8 +1136,27 @@
     const notes = [];
     if (m.fixed_e != null) notes.push(`Eccentricity fixed at ${m.fixed_e.toFixed(2)}, not measured.`);
     if (m.note) notes.push(m.note);
-    lk.textContent = notes.join(" ");
-    lk.classList.toggle("hidden", !notes.length);
+    lk.innerHTML = "";
+    if (notes.length) {
+      const p = document.createElement("div");
+      p.textContent = notes.join(" ");
+      lk.appendChild(p);
+    }
+    if (m.links && m.links.length) {
+      const row = document.createElement("div");
+      row.className = "flex flex-wrap gap-x-3 gap-y-1";
+      for (const ln of m.links) {
+        const a = document.createElement("a");
+        a.href = ln.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "insp-link font-medium";
+        a.textContent = ln.label;
+        row.appendChild(a);
+      }
+      lk.appendChild(row);
+    }
+    lk.classList.toggle("hidden", !lk.childNodes.length);
 
     const cells = [
       [mean ? "Mean a (Mkm)" : "a (Mkm)", orbit.a.toFixed(3)],

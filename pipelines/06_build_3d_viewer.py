@@ -2,11 +2,75 @@
 """Stage 6: Build the Jupiter 3D explorer and polar orbital atlas."""
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from jovian_moons.config import ORBITS_DIR, REPO_ROOT, VIZ_DIR
+
+EXTRA_LINKS = {
+    "as09c2b": [
+        {"label": "Skydex (J. Mifflin)", "url": "https://skydex.org/jupiter-itf-2011-2026"},
+        {"label": "MoonSearch MLJ01 (A. Sibilev)", "url": "https://sso.fullnode.pro/n-sats/mlj01/"},
+    ],
+    "j3c139b": [
+        {"label": "Skydex (J. Mifflin)", "url": "https://skydex.org/jupiter-itf-2011-2026"},
+    ],
+    "j17E09a": [
+        {"label": "Skydex (J. Mifflin)", "url": "https://skydex.org/jupiter-itf-2011-2026"},
+    ],
+    "j17W29a": [
+        {"label": "Skydex (J. Mifflin)", "url": "https://skydex.org/jupiter-itf-2011-2026"},
+    ],
+    "K705622": [
+        {"label": "Skydex (A. Sibilev)", "url": "https://skydex.org/jupiter-saturn-itf-2003-2026"},
+        {"label": "MoonSearch J-B6419F", "url": "https://sso.fullnode.pro/n-sats/j-b6419f/"},
+    ],
+    "as07c2b": [
+        {"label": "Skydex (A. Sibilev)", "url": "https://skydex.org/jupiter-saturn-itf-2003-2026"},
+        {"label": "MoonSearch MLJ03", "url": "https://sso.fullnode.pro/n-sats/mlj03/"},
+    ],
+    "j17W59b": [
+        {"label": "Skydex (A. Sibilev)", "url": "https://skydex.org/jupiter-irregulars-itf-2003-2026"},
+        {"label": "MoonSearch J-FE07F9", "url": "https://sso.fullnode.pro/n-sats/j-fe07f9/"},
+    ],
+    "J0c6a": [
+        {"label": "Skydex (A. Sibilev)", "url": "https://skydex.org/jupiter-irregulars-itf-2003-2026"},
+        {"label": "MoonSearch JW-174BF7", "url": "https://sso.fullnode.pro/n-sats/jw-174bf7/"},
+    ],
+    "as03c1b": [
+        {"label": "Skydex (A. Sibilev)", "url": "https://skydex.org/jupiter-irregulars-itf-2003-2026"},
+        {"label": "MoonSearch J-A4CE1C", "url": "https://sso.fullnode.pro/n-sats/j-a4ce1c/"},
+    ],
+    "j005c3": [
+        {"label": "Skydex (MoonSearch III)", "url": "https://skydex.org/moonsearch-iii-jupiter-2003-2026"},
+        {"label": "MoonSearch JD-E853F0683D", "url": "https://sso.fullnode.pro/n-sats/jd-e853f0683d/"},
+    ],
+    "j4c1201": [
+        {"label": "Skydex (MoonSearch III)", "url": "https://skydex.org/moonsearch-iii-jupiter-2003-2026"},
+        {"label": "MoonSearch JW-2D4E47", "url": "https://sso.fullnode.pro/n-sats/jw-2d4e47/"},
+    ],
+    "j17E21a": [
+        {"label": "Skydex (MoonSearch III)", "url": "https://skydex.org/moonsearch-iii-jupiter-2003-2026"},
+        {"label": "MoonSearch JW-56EA46", "url": "https://sso.fullnode.pro/n-sats/jw-56ea46/"},
+    ],
+    "j4c3seb": [
+        {"label": "Skydex (MoonSearch III)", "url": "https://skydex.org/moonsearch-iii-jupiter-2003-2026"},
+        {"label": "MoonSearch J-C1C88A", "url": "https://sso.fullnode.pro/n-sats/j-c1c88a/"},
+    ],
+    "j1c0091": [
+        {"label": "Skydex (MoonSearch III)", "url": "https://skydex.org/moonsearch-iii-jupiter-2003-2026"},
+        {"label": "MoonSearch JD-30932A4A89-B", "url": "https://sso.fullnode.pro/n-sats/jd-30932a4a89-b/"},
+    ],
+    "as02c2b": [
+        {"label": "Skydex (MoonSearch III)", "url": "https://skydex.org/moonsearch-iii-jupiter-2003-2026"},
+        {"label": "MoonSearch J-F303DF", "url": "https://sso.fullnode.pro/n-sats/j-f303df/"},
+    ],
+    "j005c5": [
+        {"label": "Skydex JML001 (M. Lee)", "url": "https://skydex.org/u1-jovian-link"},
+    ],
+}
 
 JUPITER_PROVISIONALS = {
     "Metis": ["S/1979 J 3"],
@@ -146,8 +210,15 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
                 row["alias"] = alias_str
         if x.get("fixed_e") is not None:
             row["fixed_e"] = x["fixed_e"]
+        links = EXTRA_LINKS.get(name)
+        if links:
+            row["links"] = links
         if x.get("note"):
-            row["note"] = x["note"]
+            note = x["note"]
+            if links:
+                note = re.sub(r"\s*See SOURCES\.md\.?\s*$", "", note)
+            if note:
+                row["note"] = note
         mean = atlas["means"].get(name)
         if mean and row["my"]:
             row["mean"] = dict(a=mean["a_mean_mkm"], e=mean["e_mean"], i=mean["i_ecl_mean_deg"],
@@ -181,8 +252,15 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
         alias_str = _merge_aliases(name, alias_parts)
         if alias_str:
             row["alias"] = alias_str
+        links = EXTRA_LINKS.get(name)
+        if links:
+            row["links"] = links
         if x.get("note"):
-            row["note"] = x["note"]
+            note = x["note"]
+            if links:
+                note = re.sub(r"\s*See SOURCES\.md\.?\s*$", "", note)
+            if note:
+                row["note"] = note
         mean = atlas["means"].get(name)
         if mean:
             row["mean"] = dict(a=mean["a_mean_mkm"], e=mean["e_mean"], i=mean["i_ecl_mean_deg"],

@@ -23,12 +23,12 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 | `j17W59b` | `J-FE07F9` | Carme | 7 | 43 | 8381.7 | 2003-02–2026-01 | 0.272″ | 17.28 | [Skydex](https://skydex.org/jupiter-irregulars-itf-2003-2026) · [MoonSearch `J-FE07F9`](https://sso.fullnode.pro/n-sats/j-fe07f9/) |
 | `J0c6a` | `JW-174BF7` | Carme | 6 | 27 | 8390.9 | 2002-01–2024-12 | 0.276″ | 17.41 | [Skydex](https://skydex.org/jupiter-irregulars-itf-2003-2026) · [MoonSearch `JW-174BF7`](https://sso.fullnode.pro/n-sats/jw-174bf7/) |
 | `as03c1b` | `J-A4CE1C` | Carme | 6 | 22 | 7950.2 | 2003-02–2024-12 | 0.265″ | 17.36 | [Skydex](https://skydex.org/jupiter-irregulars-itf-2003-2026) · [MoonSearch `J-A4CE1C`](https://sso.fullnode.pro/n-sats/j-a4ce1c/) |
-| `j005c3` | `JD-E853F0683D` | Carme | 3 | 19 | 3609.3 | 2011-10–2021-09 | 0.160″ | 17.00 | [MoonSearch `JD-E853F0683D`](https://sso.fullnode.pro/n-sats/jd-e853f0683d/) |
-| `j4c1201` | `JW-2D4E47` | Ananke (Hermippe) | 4 | 15 | 3223.9 | 2016-02–2024-12 | 0.178″ | 17.70 | [MoonSearch `JW-2D4E47`](https://sso.fullnode.pro/n-sats/jw-2d4e47/) |
-| `j17E21a` | `JW-56EA46` | Carme | 6 | 45 | 7952.1 | 2003-02–2024-12 | 0.344″ | 17.13 | [MoonSearch `JW-56EA46`](https://sso.fullnode.pro/n-sats/jw-56ea46/) |
-| `j4c3seb` | `J-C1C88A` | Carme | 4 | 18 | 8381.8 | 2003-02–2026-01 | 0.242″ | 17.64 | [MoonSearch `J-C1C88A`](https://sso.fullnode.pro/n-sats/j-c1c88a/) |
-| `j1c0091` | `JD-30932A4A89-B` | Carme | 6 | 37 | 7207.0 | 2005-03–2024-12 | 0.241″ | 17.08 | [MoonSearch `JD-30932A4A89-B`](https://sso.fullnode.pro/n-sats/jd-30932a4a89-b/) |
-| `as02c2b` | `J-F303DF` | Carme | 7 | 22 | 8364.8 | 2003-02–2026-01 | 0.308″ | 17.42 | [MoonSearch `J-F303DF`](https://sso.fullnode.pro/n-sats/j-f303df/) |
+| `j005c3` | `JD-E853F0683D` | Carme | 3 | 19 | 3609.3 | 2011-10–2021-09 | 0.160″ | 17.00 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `JD-E853F0683D`](https://sso.fullnode.pro/n-sats/jd-e853f0683d/) |
+| `j4c1201` | `JW-2D4E47` | Ananke (Hermippe) | 4 | 15 | 3223.9 | 2016-02–2024-12 | 0.178″ | 17.70 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `JW-2D4E47`](https://sso.fullnode.pro/n-sats/jw-2d4e47/) |
+| `j17E21a` | `JW-56EA46` | Carme | 6 | 45 | 7952.1 | 2003-02–2024-12 | 0.344″ | 17.13 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `JW-56EA46`](https://sso.fullnode.pro/n-sats/jw-56ea46/) |
+| `j4c3seb` | `J-C1C88A` | Carme | 4 | 18 | 8381.8 | 2003-02–2026-01 | 0.242″ | 17.64 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `J-C1C88A`](https://sso.fullnode.pro/n-sats/j-c1c88a/) |
+| `j1c0091` | `JD-30932A4A89-B` | Carme | 6 | 37 | 7207.0 | 2005-03–2024-12 | 0.241″ | 17.08 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `JD-30932A4A89-B`](https://sso.fullnode.pro/n-sats/jd-30932a4a89-b/) |
+| `as02c2b` | `J-F303DF` | Carme | 7 | 22 | 8364.8 | 2003-02–2026-01 | 0.308″ | 17.42 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `J-F303DF`](https://sso.fullnode.pro/n-sats/j-f303df/) |
 | `j005c5` | `JML001` (formerly `U1`) | Carme | 8 | 41 | 7128.7 | 2003-02–2022-09 | 0.212″ | 17.57 | [Skydex `JML001`](https://skydex.org/u1-jovian-link) |
 | `S229424` | `JMRDS12` / `j1c142b` / `j3131c5` | Carme | 4 | 33 | 5613.8 | 2010-09–2026-01 | 0.535″ | 17.62 | This project (ITF + 2011 CFHT; pending review) |
 | `j4c0371` | `j3c115a` / `j2055c2` | Ananke (Hermippe) | 4 | 17 | 5646.7 | 2010-07–2025-12 | 0.434″ | 17.30 | This project (ITF + 2010 CFHT; pending review) |
@@ -60,7 +60,7 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
   - **`as03c1b`** (`J-A4CE1C`, Carme group) — https://sso.fullnode.pro/n-sats/j-a4ce1c/ — ITF tracklets: `as03c1b`, `j3c017b`, `j4c4sep`, plus 9 archival CFHT/DECam positions (2003, 2010, 2018).
 
 ### 4. Anton Sibilev — *MoonSearch III* (Dec 26, 2026)
-- **MoonSearch index:** https://sso.fullnode.pro/n-sats/
+- **Post:** https://skydex.org/moonsearch-iii-jupiter-2003-2026 · **MoonSearch index:** https://sso.fullnode.pro/n-sats/
 - **Jovian candidates:**
   - **`j005c3`** (`JD-E853F0683D`, Carme group) — https://sso.fullnode.pro/n-sats/jd-e853f0683d/ — ITF tracklets: `j005c3` (`2011`), `C3za1Lm` (`2017`), `j2c1161` (`2021`), plus 6 archival 2017 positions (`3` oppositions, `19` obs).
   - **`j4c1201`** (`JW-2D4E47`, Ananke group / Hermippe subgroup) — https://sso.fullnode.pro/n-sats/jw-2d4e47/ — ITF tracklets: `j4c1201` (`2021`), `j1c009a` (`2024`), plus 7 archival 2016–2017 Subaru (`T09`) positions (`4` oppositions, `15` obs).
@@ -100,17 +100,17 @@ The following archival precovery/recovery extensions of previously 2-opposition 
 
 ## Companion Outer-Planet Candidates (Saturn & Uranus)
 
-Seven externally published multi-opposition irregular moon candidates for Saturn (`3`) and Uranus (`4`) are plotted in the companion 2D polar atlases ([`viz/saturn_moons_polar.html`](viz/saturn_moons_polar.html), [`viz/uranus_moons_polar.html`](viz/uranus_moons_polar.html)), with fit elements, 2025-01-01 osculating elements, and 1,000-year N-body mean elements (`2025–3025`) stored in [`data/orbits/outer_extra_moons.json`](data/orbits/outer_extra_moons.json). The combined `293`-moon outer-planet irregular catalog (Saturn, Uranus, Neptune) is in [`catalog/outer_irregular_moons.csv`](catalog/outer_irregular_moons.csv), [`catalog/outer_irregular_moons.json`](catalog/outer_irregular_moons.json), and [`catalog/OUTER_IRREGULAR_MOONS.md`](catalog/OUTER_IRREGULAR_MOONS.md).
+Seven externally published multi-opposition irregular moon candidates for Saturn (`3`) and Uranus (`4`) are plotted in the companion 2D polar atlases ([`viz/saturn_moons_polar.html`](viz/saturn_moons_polar.html), [`viz/uranus_moons_polar.html`](viz/uranus_moons_polar.html)), with raw 80-column MPC astrometry in [`data/astrometry/outer_extra_moons.txt`](data/astrometry/outer_extra_moons.txt) (`115` records across 7 blocks) and fit elements, 2025-01-01 osculating elements, and 1,000-year N-body mean elements (`2025–3025`) stored in [`data/orbits/outer_extra_moons.json`](data/orbits/outer_extra_moons.json). The combined `293`-moon outer-planet irregular catalog (Saturn, Uranus, Neptune) is in [`catalog/outer_irregular_moons.csv`](catalog/outer_irregular_moons.csv), [`catalog/outer_irregular_moons.json`](catalog/outer_irregular_moons.json), and [`catalog/OUTER_IRREGULAR_MOONS.md`](catalog/OUTER_IRREGULAR_MOONS.md).
 
 | Planet | Name | Aliases | Group | Opp | Obs | Arc (d) | Date Span | 2D RMS | `H_V` | Primary Public Source(s) |
 |---|---|---|---|---:|---:|---:|---|---:|---:|---|
 | Saturn | `S8632a` | `S5212b`, `S63277`, `T12873c`, `w525891` | Norse | 4 | 24 | 6854 | 2004-12–2023-09 | 0.390″ | 16.06 | [MPML #42410 (J. Mifflin)](https://groups.io/g/mpml/message/42410) · [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-2004-2023) |
-| Saturn | `S-1567BD` | `S5606a`, `S64576`, `T12889`, `Sb285811`, `Sc284810`, `Sq0956kn` | Gallic | 4 | 23 | 6436 | 2006-01–2023-08 | 0.316″ | 16.35 | [MoonSearch `S-1567BD` (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-1567bd/) |
-| Saturn | `S-D9FEAB` | `w525905`, `Sz145312`, `Sk245417`, `Sl246422` | Norse | 4 | 13 | 6025 | 2007-03–2023-09 | 0.223″ | 16.64 | [MoonSearch `S-D9FEAB` (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-d9feab/) |
-| Uranus | `u24108b` | `D101` | Caliban | 2 | 10 | 5937 | 2008-09–2024-12 | 0.092″ | 14.71 | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24112b` | — | Caliban | 4 | 14 | 7384 | 2004-09–2024-12 | 0.137″ | 14.51 | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24112c` | — | Other Retrograde | 4 | 13 | 7384 | 2004-09–2024-12 | 0.165″ | 14.81 | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
-| Uranus | `u24116a` | — | Other Retrograde | 5 | 18 | 7417 | 2004-09–2025-01 | 0.140″ | 14.51 | [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Saturn | `S-1567BD` | `S5606a`, `S64576`, `T12889`, `Sb285811`, `Sc284810`, `Sq0956kn` | Gallic | 4 | 23 | 6436 | 2006-01–2023-08 | 0.316″ | 16.35 | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [MoonSearch `S-1567BD`](https://sso.fullnode.pro/n-sats/s-1567bd/) |
+| Saturn | `S-D9FEAB` | `w525905`, `Sz145312`, `Sk245417`, `Sl246422` | Norse | 4 | 13 | 6025 | 2007-03–2023-09 | 0.223″ | 16.64 | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [MoonSearch `S-D9FEAB`](https://sso.fullnode.pro/n-sats/s-d9feab/) |
+| Uranus | `u24108b` | `D101` | Caliban | 2 | 10 | 5937 | 2008-09–2024-12 | 0.092″ | 14.71 | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24112b` | — | Caliban | 4 | 14 | 7384 | 2004-09–2024-12 | 0.137″ | 14.51 | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24112c` | — | Other Retrograde | 4 | 13 | 7384 | 2004-09–2024-12 | 0.165″ | 14.81 | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
+| Uranus | `u24116a` | — | Other Retrograde | 5 | 18 | 7417 | 2004-09–2025-01 | 0.140″ | 14.51 | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
 
 Published satellite mean elements and physical parameters for **Saturn** (`292`), **Uranus** (`29`), and **Neptune** (`16`) come from the [JPL SSD planetary satellite tables](https://ssd.jpl.nasa.gov/sats/elem/) ([physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/)) and Scott Sheppard’s satellite pages ([Saturn](https://sites.google.com/carnegiescience.edu/sheppard/moons/saturnmoons), [Uranus](https://sites.google.com/carnegiescience.edu/sheppard/moons/uranusmoons), [Neptune](https://sites.google.com/carnegiescience.edu/sheppard/moons/neptunemoons)).
 

@@ -123,6 +123,10 @@
       "note": "Prograde Gallic-group candidate from Anton Sibilev (MoonSearch III / fullnode.pro; 21 ITF + 2 CFHT archive stacks).",
       "links": [
         {
+          "label": "Skydex (A. Sibilev)",
+          "url": "https://skydex.org/jupiter-saturn-itf-2003-2026"
+        },
+        {
           "label": "fullnode.pro (A. Sibilev)",
           "url": "https://sso.fullnode.pro/n-sats/s-1567bd/"
         }
@@ -182,6 +186,10 @@
       "note": "Retrograde Norse-group candidate from Anton Sibilev (MoonSearch III / fullnode.pro; 12 ITF + 1 CFHT archive stack).",
       "links": [
         {
+          "label": "Skydex (A. Sibilev)",
+          "url": "https://skydex.org/jupiter-saturn-itf-2003-2026"
+        },
+        {
           "label": "fullnode.pro (A. Sibilev)",
           "url": "https://sso.fullnode.pro/n-sats/s-d9feab/"
         }
@@ -240,6 +248,10 @@
       "note": "Caliban-group candidate linked by James Mifflin (2 oppositions: 2008 Subaru + 2024 Subaru; 0.092″ radial RMS).",
       "links": [
         {
+          "label": "Skydex (J. Mifflin)",
+          "url": "https://skydex.org/uranus-subaru-2008-2024"
+        },
+        {
           "label": "Google Drive (J. Mifflin)",
           "url": "https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8"
         }
@@ -293,6 +305,10 @@
       "rms_2d_arcsec": 0.137,
       "note": "Caliban-group candidate linked by James Mifflin (4 oppositions: 2004–2024 incl. CFHT MegaPrime 2004; 0.137″ radial RMS).",
       "links": [
+        {
+          "label": "Skydex (J. Mifflin)",
+          "url": "https://skydex.org/uranus-subaru-2008-2024"
+        },
         {
           "label": "Google Drive (J. Mifflin)",
           "url": "https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8"
@@ -348,6 +364,10 @@
       "note": "Retrograde candidate linked by James Mifflin (4 oppositions: 2004–2024; 0.165″ radial RMS; alternative linkages remain open).",
       "links": [
         {
+          "label": "Skydex (J. Mifflin)",
+          "url": "https://skydex.org/uranus-subaru-2008-2024"
+        },
+        {
           "label": "Google Drive (J. Mifflin)",
           "url": "https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8"
         }
@@ -401,6 +421,10 @@
       "rms_2d_arcsec": 0.14,
       "note": "Distant retrograde candidate linked by James Mifflin (5 oppositions: 2004–2025 incl. July 2005 VLT FORS2 S/N 6.4 recovery and Gemini North Jan 2025).",
       "links": [
+        {
+          "label": "Skydex (J. Mifflin)",
+          "url": "https://skydex.org/uranus-subaru-2008-2024"
+        },
         {
           "label": "Google Drive (J. Mifflin)",
           "url": "https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8"
