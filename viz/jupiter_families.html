@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jovian moon families · Size and orbital distributions</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f3f6fa; --surface:white; --ink:#12253d; --muted:#52667e; --line:#d7e0ea; --grid:#e1e8ef;
+  --accent:#036a79; --soft:#e0f3f4; --fit:#d91c89;
+  --blue:#2862d7; --cyan:#008b9c; --gold:#a36f00; --orange:#da6205; --olive:#818000;
+  --green:#138153; --red:#d4364d; --slate:#556780;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    color-scheme:dark;
+    --bg:#080f1c; --surface:#101c2d; --ink:#eff6ff; --muted:#a3b5cb; --line:#2a3b52; --grid:#25364a;
+    --accent:#61e1ec; --soft:#143642; --fit:#ff82d0;
+    --blue:#77aaff; --cyan:#3ed6dc; --gold:#f0bf47; --orange:#ffa756; --olive:#c3d662;
+    --green:#56d898; --red:#ff748a; --slate:#bccce2;
+  }
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-variant-numeric:tabular-nums}
+header {border-bottom:1px solid var(--line); background:var(--surface)}
+main,nav {width:min(1480px,95%); margin:auto}
+nav,.row,.tools,.tabs,.filters,.chart-head,.fit-controls,.key {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
+nav,.row,.chart-head,.fit-controls {justify-content:space-between}
+nav {padding:12px 0; font-size:13px}
+nav a:first-child {display:flex; gap:10px; align-items:center; color:var(--ink); font-weight:650}
+a {color:var(--accent); text-underline-offset:3px}
+nav a {text-decoration:none}
+nav a:hover {text-decoration:underline}
+main {padding:24px 0 48px}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(24px,2.5vw,32px); letter-spacing:-.035em; line-height:1.25}
+h2 {font-size:17px; letter-spacing:-.025em; display:flex; align-items:center; gap:8px}
+small,.muted,.key,footer,details {color:var(--muted); font-size:13px}
+#summary {margin-top:4px}
+button,input,select {accent-color:var(--accent); font:inherit; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:7px 10px; min-width:0}
+button,select,summary,label {cursor:pointer}
+button,select {font-size:13px; font-weight:550}
+button:hover,select:hover {border-color:var(--accent)}
+:focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+.tabs {background:var(--surface); padding:4px; gap:2px; border-radius:10px; border:1px solid var(--line)}
+.tabs button {border-color:transparent; background:none; color:var(--muted); display:flex; align-items:center; gap:7px}
+.tabs button[aria-pressed=true] {color:var(--accent); background:var(--soft)}
+.tools {margin:20px 0 12px; gap:12px}
+.filters {font-size:13px; gap:14px}
+.filters label {display:flex; align-items:center; gap:5px}
+.filters input {margin:0; width:15px; height:15px}
+#download {margin-left:auto}
+#inspect {display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px; min-height:48px; margin-bottom:14px; padding:8px 0; border-block:1px solid var(--line)}
+#inspect select {max-width:100%; padding:5px 8px}
+#inspect.pinned {position:sticky; top:0; background:var(--bg); z-index:2}
+#detail {flex:1; font-size:13px; color:var(--muted)}
+.key {gap:6px; font-size:12px}
+.key i {width:22px; border-top:2px dashed var(--fit)}
+#plots {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+#plots.v {grid-template-columns:1fr}
+#plots.focus:not(.v) {grid-template-columns:repeat(auto-fit,minmax(min(470px,100%),1fr)); max-width:1180px; margin:auto}
+#plots.focus:not(.v):has(:only-child.chart) {max-width:850px}
+.chart {min-width:0; background:var(--surface); border-radius:13px; border:1px solid var(--line); padding:15px 16px 11px; box-shadow:0 2px 4px #16294504}
+.chart h2::before {content:''; width:10px; height:10px; border-radius:50%; background:var(--family)}
+.chart-head small {font-size:12px; font-weight:450; letter-spacing:0}
+.zoom {background:transparent; padding:0; border:none; color:inherit; font:inherit; letter-spacing:inherit}
+.zoom:hover {color:var(--accent); text-decoration:underline}
+.stat {white-space:nowrap; font-size:14px; font-weight:600}
+.stat sub {line-height:0}
+.stat small {margin-left:5px}
+.warning {font-size:12px; color:var(--muted); font-weight:500}
+.graphs {display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:4px 0}
+.v .graphs {grid-template-columns:repeat(3,minmax(0,1fr))}
+.plot {min-width:0; position:relative}
+.plot svg {display:block; width:100%; overflow:visible; touch-action:pan-y}
+.plot text {fill:var(--muted); font-size:11px}
+.plot .axis {font-size:12px; fill:var(--ink)}
+.grid {stroke:var(--grid); stroke-dasharray:3 3}
+.axis-line {stroke:var(--line)}
+.series,.fit,.bound {fill:none; stroke:var(--family); stroke-width:1.6}
+.fit,.bound {stroke:var(--fit); stroke-width:2.6; stroke-dasharray:7 4; pointer-events:none}
+.fit-under {stroke:var(--surface); stroke-width:4; stroke-dasharray:7 4; pointer-events:none}
+.bound {stroke-width:1.3; stroke-dasharray:2 4; opacity:.8}
+.point {fill:var(--family); stroke:var(--surface); stroke-width:.8; cursor:pointer}
+.point.active {stroke:var(--ink); stroke-width:2; fill:var(--surface); r:5px}
+.fit-controls {gap:6px; padding-top:10px; border-top:1px solid var(--grid); color:var(--muted); font-size:12px}
+.fit-controls input {width:62px; font-size:13px; padding:4px 5px}
+.fit-controls button {padding:4px; font-size:12px; color:var(--accent); border-color:transparent}
+.fit-controls button:hover {text-decoration:underline}
+#tip {position:fixed; z-index:5; pointer-events:none; border:1px solid var(--line); color:var(--ink); background:var(--surface); box-shadow:0 5px 24px #08172c25; padding:9px 13px; border-radius:9px; font-size:12px; max-width:min(290px,94vw); white-space:pre-line}
+#tip::first-line {font-size:14px; font-weight:650}
+#notice {padding:24px 0}
+#hint {font-size:13px; margin:12px 0; color:var(--muted)}
+details {margin-top:16px; background:var(--surface); padding:14px 18px; border:1px solid var(--line); border-radius:10px}
+summary {color:var(--ink); font-weight:600}
+details p {max-width:96ch; margin-top:10px}
+footer {margin:16px 0}
+[hidden] {display:none!important}
+@media(max-width:1120px) {#plots {grid-template-columns:repeat(2,minmax(0,1fr))}.chart {padding:12px}}
+@media(max-width:880px) {.v .graphs {grid-template-columns:minmax(0,1fr)}.key {display:none}.tools {gap:8px}.filters {order:3; width:100%}}
+@media(max-width:700px) {
+  #plots {grid-template-columns:1fr}main {padding-top:16px}.tools {margin-top:12px}
+  .filters {gap:10px; font-size:12px}#detail {flex-basis:100%}.tabs button {padding:7px 8px}
+  .chart-head {gap:5px}.fit-controls {justify-content:flex-start}.fit-controls button {margin-left:auto}
+  h2 {font-size:16px}#summary {font-size:12px}.tools select {max-width:47%}
+}
+@media print {nav,.tools,.tabs,.fit-controls button,#inspect select,footer {display:none} .chart {break-inside:avoid} }
+</style>
+<script defer src="jupiter_families.js"></script>
+</head>
+<body>
+<header><nav>
+  <a href="./"><svg width="30" height="25" viewBox="0 0 30 25" fill="none" aria-hidden="true"><circle cx="15" cy="12.5" r="8" fill="var(--accent)"/><ellipse cx="15" cy="12.5" rx="15" ry="4.7" transform="rotate(-32 15 12.5)" stroke="var(--accent)"/><circle cx="24" cy="3" r="2" fill="var(--gold)"/></svg>Moon atlases</a>
+  <a href="jupiter_jmrd_3d_orbits.html#atlas">Jupiter polar atlas ↗</a>
+</nav></header>
+<main>
+  <div class="row">
+    <div><h1>Jovian moon families</h1><p class="muted" id="summary">Multi-opposition irregular satellites</p></div>
+    <div class="tabs" role="group" aria-label="Plot type">
+      <button id="sizes" aria-pressed="true"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M1 2 L6 4 L8 10 L17 14" stroke="currentColor" stroke-width="2" fill="none"/></svg>Size–frequency</button>
+      <button id="orbits" aria-pressed="false"><svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="3" r="2"/><circle cx="6" cy="8" r="2"/><circle cx="9" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="3" r="2"/></svg>V-shapes</button>
+    </div>
+  </div>
+  <div id="notice" role="status">Loading the mean-elements catalog…</div>
+  <label id="local" hidden>Open <code>catalog/mean_elements_1000yr.json</code> <input type="file" accept=".json" id="choose"></label>
+  <section id="app" hidden>
+    <div class="tools">
+      <select id="family" aria-label="Show family"><option value="">All families</option></select>
+      <div class="filters" id="filters" role="group" aria-label="Catalog populations"></div>
+      <button id="download">Export CSV ↓</button>
+    </div>
+    <div id="inspect">
+      <select id="moon" aria-label="Highlight a moon"></select>
+      <div id="detail" aria-live="polite"></div>
+      <div class="key" id="legend"><i></i> Power-law fit · ± formal SE</div>
+    </div>
+    <div id="plots"></div>
+    <p id="hint"></p>
+  </section>
+  <details><summary>Data, fit convention &amp; limitations</summary>
+    <p>Based on K Ly’s Jovian size and V-shape plots. This page reads the <a href="../catalog/mean_elements_1000yr.json">mean-elements catalog</a> when opened. Counts and fits change with the catalog and source filters. The five families exclude regular satellites, other progrades and objects without multi-opposition means.</p>
+    <p><b>Samples.</b> Core Ananke and Hermippe use the catalog subgroup field. The Euporie region is an exploratory slice of Ananke with mean inclination below 146°, not a formal assignment. All three are also included in Ananke. Carme’s two panels use the same moons with different fit intervals. CSV rows are per panel, so a moon can appear more than once.</p>
+    <p><b>Size–frequency.</b> Diameter D is in km, from measured radii where available and otherwise estimated from H<sub>V</sub> assuming geometric albedo 0.04. Rank 1 is the largest. For ties in the rounded catalog, successive ranks are plotted at the same D; the highest rank there is N(≥D). To match the reference, we fit log(rank) = b − q<sub>c</sub> log(D) by unweighted least squares using all ranks inside the inclusive limits. Blank maximum means no upper cutoff. The dashed line spans the fitted points; dotted marks show the chosen limits. Fitting requires at least three points and two distinct diameters.</p>
+    <p><b>Interpretation.</b> The ± value is the formal slope standard error, not a population uncertainty. Cumulative ranks are correlated, some samples are tiny, and the fits do not correct for survey selection, linkage efficiency or uncertain diameters. These are descriptive slopes, not completeness estimates.</p>
+    <p><b>V-shapes.</b> The three projections compare 1/D with 1,000-year mean semimajor axis (au), eccentricity and inclination to Jupiter’s instantaneous orbital plane. These numerical means are proxies, not formal proper elements. A V-shaped pattern alone does not establish Yarkovsky drift.</p>
+  </details>
+  <footer>Jovian Moon Hunt &nbsp;·&nbsp; <a href="https://github.com/thunkii/jovian-moon-hunt/blob/main/catalog/MEAN_ELEMENTS_1000YR.md">Integration &amp; photometry notes</a></footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+</body>
+</html>

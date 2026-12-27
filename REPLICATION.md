@@ -107,6 +107,12 @@ The output HTML embeds the data and `viz/orbital_atlas.js`. The 3D panel uses Ca
 The supplement is a snapshot of derived quantities, not an astrometry archive. Rebuilding the HTML does not refit known moons or rerun the integrations. If replacing the input solutions, supply a corresponding supplement with `--atlas`; fetching Horizons alone does not refresh those fits or means.
 
 
+### Jovian family size distributions and V-shapes
+
+Open `viz/jupiter_families.html` and select `catalog/mean_elements_1000yr.json` when prompted, or serve the repository root with `python -m http.server --bind 127.0.0.1` and visit [the plots](http://127.0.0.1:8000/viz/jupiter_families.html). Over HTTP the page reads the catalog on load, including on GitHub Pages. **No separate plot build:** update the mean-elements JSON and reload. The page never fetches external observations.
+
+The panels follow K Ly’s plots. They use the five named irregular families with integrated means; the Ananke subsets overlap their parent. Core Ananke and Hermippe use `subgroup`; “Euporie region” is an exploratory cut at mean `i_jorb < 146°` within Ananke, not a catalog classification. Carme has two independent fit windows. The plot uses descending diameter ranks (ties keep consecutive ranks), then unweighted log–log regression inside the inclusive diameter limits. The displayed `q_c` is minus the slope; the formal standard error does not account for correlated counts, size errors or selection biases. The V panels use inverse diameter against `a_mean_mkm / 149.5978707`, `e_mean` and `i_jorb_mean_deg`, not a measurement of thermal drift. Exported rows are per visible panel, **not** a unique moon list.
+
 ### Obtain ephemerides of known moons
 
 ```bash
