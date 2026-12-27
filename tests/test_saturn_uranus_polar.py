@@ -37,7 +37,7 @@ def extract_jupiter_family_colors():
 class SaturnUranusPolarTest(unittest.TestCase):
     def test_atlas_counts_and_schema(self):
         cases = [
-            (SAT_HTML, 292, 3, {"S8632a", "S-1567BD", "S-D9FEAB"}, 30.9, 40, 14),
+            (SAT_HTML, 292, 3, {"S8632a", "S5606a", "w525905"}, 30.9, 40, 14),
             (URA_HTML, 29, 4, {"u24108b", "u24112b", "u24112c", "u24116a"}, 33.4, 35, 32),
             (NEP_HTML, 16, 0, set(), 57.5, 80, 32),
         ]
@@ -88,10 +88,12 @@ class SaturnUranusPolarTest(unittest.TestCase):
         by_name = {m["n"]: m for m in raw["known"] + raw["extra"]}
         self.assertEqual(by_name["S8632a"]["g"], "Norse")
         self.assertTrue(149 <= by_name["S8632a"]["i"] <= 152)
-        self.assertEqual(by_name["S-1567BD"]["g"], "Gallic")
-        self.assertTrue(35 <= by_name["S-1567BD"]["i"] <= 40)
-        self.assertEqual(by_name["S-D9FEAB"]["g"], "Norse")
-        self.assertTrue(159 <= by_name["S-D9FEAB"]["i"] <= 163)
+        self.assertEqual(by_name["S5606a"]["g"], "Gallic")
+        self.assertIn("S-1567BD", by_name["S5606a"]["alias"])
+        self.assertTrue(35 <= by_name["S5606a"]["i"] <= 40)
+        self.assertEqual(by_name["w525905"]["g"], "Norse")
+        self.assertIn("S-D9FEAB", by_name["w525905"]["alias"])
+        self.assertTrue(159 <= by_name["w525905"]["i"] <= 163)
         self.assertEqual(by_name["S/2004 S 24"]["g"], "Other Prograde")
         self.assertEqual(by_name["Phoebe"]["g"], "Norse")
         self.assertEqual(by_name["Titan"]["g"], "Major")
@@ -442,7 +444,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
         # Outer extra candidate Skydex links
         _, sat_raw, _ = extract_payload(SAT_HTML)
         sat_by = {m["n"]: m for m in sat_raw["extra"]}
-        for nm in ("S-1567BD", "S-D9FEAB"):
+        for nm in ("S5606a", "w525905"):
             urls = {ln["url"] for ln in sat_by[nm]["links"]}
             self.assertIn("https://skydex.org/jupiter-saturn-itf-2003-2026", urls)
             self.assertTrue(any("sso.fullnode.pro/n-sats/" in u for u in urls))
@@ -462,8 +464,8 @@ class SaturnUranusPolarTest(unittest.TestCase):
         parsed = parse_mpc80_file(astro)
         expected_counts = {
             "S8632a": 24,
-            "S-1567BD": 23,
-            "S-D9FEAB": 13,
+            "S5606a": 23,
+            "w525905": 13,
             "u24108b": 10,
             "u24112b": 14,
             "u24112c": 13,

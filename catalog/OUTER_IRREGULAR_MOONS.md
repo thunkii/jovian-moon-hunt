@@ -31,8 +31,8 @@
 
 | Planet | Name | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | Opp | Obs | Arc (d) | RMS | Links |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Saturn | `S-D9FEAB` | Norse | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 4 | 13 | 6025 | 0.223″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-d9feab/) |
-| Saturn | `S-1567BD` | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 4 | 23 | 6436 | 0.316″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-1567bd/) |
+| Saturn | `w525905` | Norse | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 4 | 13 | 6025 | 0.223″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-d9feab/) |
+| Saturn | `S5606a` | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 4 | 23 | 6436 | 0.316″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [fullnode.pro (A. Sibilev)](https://sso.fullnode.pro/n-sats/s-1567bd/) |
 | Saturn | `S8632a` | Norse | 17.297 | 0.1039 | 150.33 | 150.51 | 849.3 | 16.06 | 4.08 | 4 | 24 | 6854 | 0.390″ | [MPML #42410 (J. Mifflin)](https://groups.io/g/mpml/message/42410) · [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-2004-2023) |
 | Uranus | `u24108b` | Caliban | 7.841 | 0.2091 | 143.67 | 143.67 | 663.4 | 14.71 | 7.59 | 2 | 10 | 5937 | 0.092″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
 | Uranus | `u24112b` | Caliban | 7.978 | 0.2230 | 143.47 | 143.47 | 680.8 | 14.51 | 8.33 | 4 | 14 | 7384 | 0.137″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
@@ -92,7 +92,7 @@
 | `S/2020 S 14` | published | Norse | 16.186 | 0.3130 | 161.70 | 161.86 | 768.9 | 16.70 | 2.00 | SAT455 |
 | `S/2019 S 27` | published | Norse | 16.267 | 0.4200 | 162.10 | 162.27 | 774.6 | 16.60 | 3.00 | SAT455 |
 | `Albiorix` | published | Gallic | 16.329 | 0.4820 | 36.80 | 36.73 | 779.1 | 11.59 | 32.00 | SAT456 |
-| `S-D9FEAB` | extra public | Norse | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 1,000-yr N-body |
+| `w525905` | extra public | Norse | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 1,000-yr N-body |
 | `S/2019 S 2` | published | Norse | 16.560 | 0.2790 | 173.30 | 173.78 | 795.7 | 17.61 | 2.00 | SAT457 |
 | `S/2020 S 15` | published | Gallic | 16.729 | 0.4620 | 37.10 | 37.03 | 807.8 | 16.70 | 2.00 | SAT455 |
 | `S/2023 S 14` | published | Norse | 16.853 | 0.4970 | 171.60 | 171.97 | 816.9 | 16.80 | 2.00 | SAT455 |
@@ -107,7 +107,7 @@
 | `S/2023 S 53` | published | Norse | 17.181 | 0.1030 | 171.20 | 171.56 | 840.8 | 16.80 | 2.00 | SAT459 |
 | `S/2023 S 58` | published | Norse | 17.206 | 0.0930 | 169.60 | 169.90 | 842.7 | 16.87 | 2.81 | SAT459 |
 | `S/2023 S 20` | published | Norse | 17.261 | 0.4420 | 136.50 | 136.56 | 846.8 | 16.70 | 2.00 | SAT455 |
-| `S-1567BD` | extra public | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 1,000-yr N-body |
+| `S5606a` | extra public | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 1,000-yr N-body |
 | `S8632a` | extra public | Norse | 17.297 | 0.1039 | 150.33 | 150.51 | 849.3 | 16.06 | 4.08 | 1,000-yr N-body |
 | `S/2019 S 29` | published | Gallic | 17.354 | 0.4410 | 37.70 | 37.63 | 853.6 | 16.73 | 3.00 | SAT455 |
 | `S/2023 S 18` | published | Gallic | 17.382 | 0.4480 | 36.70 | 36.63 | 855.7 | 16.80 | 2.00 | SAT455 |

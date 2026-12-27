@@ -1475,7 +1475,7 @@
     },
     {
       "planet": "Saturn",
-      "name": "S-D9FEAB",
+      "name": "w525905",
       "source": "extra_public",
       "group": "Norse",
       "subgroup": "",
@@ -1499,7 +1499,7 @@
       "date_start": "2007-03-21",
       "date_end": "2023-09-18",
       "rms_2d_arcsec": 0.223,
-      "aliases": "w525905, Sz145312, Sk245417, Sl246422",
+      "aliases": "S-D9FEAB, Sz145312, Sk245417, Sl246422",
       "source_urls": "https://skydex.org/jupiter-saturn-itf-2003-2026; https://sso.fullnode.pro/n-sats/s-d9feab/",
       "links": [
         {
@@ -1940,7 +1940,7 @@
     },
     {
       "planet": "Saturn",
-      "name": "S-1567BD",
+      "name": "S5606a",
       "source": "extra_public",
       "group": "Gallic",
       "subgroup": "",
@@ -1964,7 +1964,7 @@
       "date_start": "2006-01-05",
       "date_end": "2023-08-20",
       "rms_2d_arcsec": 0.316,
-      "aliases": "S5606a, S64576, T12889, Sb285811, Sc284810, Sq0956kn",
+      "aliases": "S-1567BD, S64576, T12889, Sb285811, Sc284810, Sq0956kn",
       "source_urls": "https://skydex.org/jupiter-saturn-itf-2003-2026; https://sso.fullnode.pro/n-sats/s-1567bd/",
       "links": [
         {
