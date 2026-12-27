@@ -478,6 +478,17 @@ def check_callout_overlaps(name, moons, config):
             print(f"  [OK] {name} small={small}: {len(boxes)} labels, 0 overlaps")
 
 
+def norse_subgroup(i_ecl_deg):
+    """Ashton et al. (2025, PSJ, 10.3847/PSJ/ae1d62) Norse inclination cuts."""
+    if i_ecl_deg > 172.0:
+        return "Phoebe"
+    if i_ecl_deg >= 157.0:
+        return "Mundilfari"
+    if i_ecl_deg > 151.7:
+        return "Kari"
+    return None
+
+
 def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
     SAT_ORB_POLE = orb_pole_ecl(2.489, 113.665)
     SAT_SPIN_RA, SAT_SPIN_DEC = 40.589, 83.537  # IAU Saturn north pole
@@ -513,12 +524,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             grp, sg = "Inner", None
         elif r["i_deg"] >= 90:
             grp = "Norse"
-            if sh and sh["color"] == "ff6600":
-                sg = "Skathi"
-            elif sh and sh["color"] == "aa0000":
-                sg = "Narvi"
-            else:
-                sg = None
+            sg = norse_subgroup(r["i_deg"])
         else:
             if r["a_mkm"] > 21.0:
                 grp, sg = "Other Prograde", None
@@ -616,6 +622,12 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
                 note=rf["note"],
             )
             row["alias"] = merge_designations(nm, alias_items + rf.get("itf_tracklets", []))
+            if grp == "Norse":
+                sg_refit = norse_subgroup(em["i_ecl_mean_deg"])
+                if sg_refit:
+                    row["sg"] = sg_refit
+                else:
+                    row.pop("sg", None)
         known.append(row)
 
     # Extra public candidates (3) from tracked data/orbits/outer_extra_moons.json
@@ -634,6 +646,10 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             ep=jd_to_iso_date(c["epoch_jdtdb"]),
             note=c["note"], links=c["links"],
         )
+        if c["group"] == "Norse":
+            sg = norse_subgroup(em["i_ecl_mean_deg"])
+            if sg is not None:
+                row["sg"] = sg
         extra.append(row)
 
     config = dict(
@@ -653,7 +669,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             "Inner": ["#929292", "#858585"],
         },
         spanOpacity={"Norse": 0.085, "Inuit": 0.24, "Gallic": 0.28, "Other Prograde": 0.55, "Major": 0.25, "Inner": 0.25},
-        subgroups={"Inuit": ["Kiviuq", "Paaliaq", "Siarnaq"], "Norse": ["Skathi", "Narvi"]},
+        subgroups={"Inuit": ["Kiviuq", "Paaliaq", "Siarnaq"], "Norse": ["Kari", "Mundilfari", "Phoebe"]},
         anchors=[
             dict(name="Phoebe", ox=12, oy=-28, mobile=True),
             dict(name="Siarnaq", ox=40, oy=-74, mobile=True),
@@ -1065,7 +1081,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         f"- **Totals:** `{counts_by_planet['Saturn']['total']}` Saturn (`{counts_by_planet['Saturn']['published']}` published + `{counts_by_planet['Saturn']['extra_public']}` extra public) · "
         f"`{counts_by_planet['Uranus']['total']}` Uranus (`{counts_by_planet['Uranus']['published']}` published + `{counts_by_planet['Uranus']['extra_public']}` extra public) · "
         f"`{counts_by_planet['Neptune']['total']}` Neptune (`{counts_by_planet['Neptune']['published']}` published + `{counts_by_planet['Neptune']['extra_public']}` extra public). Regular moons (`Major` / `Inner`) are excluded.",
-        f"- **Published moons (`{total_pub}`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane.",
+        f"- **Published moons (`{total_pub}`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`, with low-`i` ≤ 151.7° unassigned) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)).",
         f"- **Extra public candidates (`{total_ext}`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; {intervals}) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).",
         "- **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)",
         "- **Locally extended published Saturn moons (`2`):** `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).",

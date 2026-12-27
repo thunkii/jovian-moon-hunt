@@ -84,16 +84,34 @@ class SaturnUranusPolarTest(unittest.TestCase):
                     self.assertIn(" to ", m["span"])
 
     def test_saturn_extra_families_and_groups(self):
-        _, raw, _ = extract_payload(SAT_HTML)
+        cfg, raw, _ = extract_payload(SAT_HTML)
         by_name = {m["n"]: m for m in raw["known"] + raw["extra"]}
+        self.assertEqual(cfg["subgroups"]["Norse"], ["Kari", "Mundilfari", "Phoebe"])
+        for m in raw["known"] + raw["extra"]:
+            self.assertNotIn(m.get("sg"), ("Skathi", "Narvi"), m["n"])
         self.assertEqual(by_name["S8632a"]["g"], "Norse")
+        self.assertNotIn("sg", by_name["S8632a"])
         self.assertTrue(149 <= by_name["S8632a"]["i"] <= 152)
+        self.assertTrue(by_name["S8632a"]["note"].startswith("Public candidate S8632a"))
         self.assertEqual(by_name["S5606a"]["g"], "Gallic")
         self.assertIn("S-1567BD", by_name["S5606a"]["alias"])
         self.assertTrue(35 <= by_name["S5606a"]["i"] <= 40)
+        self.assertEqual(by_name["S5606a"]["note"], "Public candidate S-1567BD (MoonSearch; Anton Sibilev).")
+        self.assertIn("MoonSearch S-1567BD", [ln["label"] for ln in by_name["S5606a"]["links"]])
         self.assertEqual(by_name["w525905"]["g"], "Norse")
+        self.assertEqual(by_name["w525905"]["sg"], "Mundilfari")
         self.assertIn("S-D9FEAB", by_name["w525905"]["alias"])
         self.assertTrue(159 <= by_name["w525905"]["i"] <= 163)
+        self.assertEqual(by_name["w525905"]["note"], "Public candidate S-D9FEAB (MoonSearch; Anton Sibilev).")
+        self.assertIn("MoonSearch S-D9FEAB", [ln["label"] for ln in by_name["w525905"]["links"]])
+        for nm in ("Phoebe", "Ymir"):
+            self.assertEqual(by_name[nm]["sg"], "Phoebe", nm)
+        for nm in ("Mundilfari", "S/2006 S 22", "S/2019 S 21", "S/2023 S 48", "w525905"):
+            self.assertEqual(by_name[nm]["sg"], "Mundilfari", nm)
+        for nm in ("Kari", "S/2019 S 19"):
+            self.assertEqual(by_name[nm]["sg"], "Kari", nm)
+        for nm in ("Skathi", "Hyrrokkin", "Narvi", "Bestla", "S8632a"):
+            self.assertNotIn("sg", by_name[nm], nm)
         self.assertEqual(by_name["S/2004 S 24"]["g"], "Other Prograde")
         self.assertEqual(by_name["Phoebe"]["g"], "Norse")
         self.assertEqual(by_name["Titan"]["g"], "Major")
