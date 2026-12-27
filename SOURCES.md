@@ -114,3 +114,8 @@ Seven externally published multi-opposition irregular moon candidates for Saturn
 
 Published satellite mean elements and physical parameters for **Saturn** (`292`), **Uranus** (`29`), and **Neptune** (`16`) come from the [JPL SSD planetary satellite tables](https://ssd.jpl.nasa.gov/sats/elem/) ([physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/)) and Scott Sheppard’s satellite pages ([Saturn](https://sites.google.com/carnegiescience.edu/sheppard/moons/saturnmoons), [Uranus](https://sites.google.com/carnegiescience.edu/sheppard/moons/uranusmoons), [Neptune](https://sites.google.com/carnegiescience.edu/sheppard/moons/neptunemoons)).
 
+### Locally Extended Published Saturn Moons (ITF Precovery Refits)
+Two published short-arc Saturn irregulars were extended to 4 oppositions (`18.8 yr`, `2004–2023`) by linking unassociated MPC ITF tracklets, refit in `DOP853`, and integrated for 1,000 years (`2025–3025`) under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](data/orbits/outer_extra_moons.json). Combined 80-column MPC astrometry is in [`data/astrometry/saturn_published_extensions.txt`](data/astrometry/saturn_published_extensions.txt) (`46` records across 2 blocks):
+- **`S/2023 S 48`** (`SK23S480`, Norse; `1 → 4` oppositions, `9 → 18` obs, `2004-12-12–2023-10-17`, `0.465″` 2D RMS) — linked ITF tracklets: `S8543a` (`2004-12`, `568`), `w52591n` (`2007-03`, `568`), `Sd385118` (`2021-07`, `T14`).
+- **`S/2019 S 32`** (`SK19S320`, Inuit / Siarnaq; `2 → 4` oppositions, `14 → 28` obs, `2004-12-12–2023-10-18`, `0.589″` 2D RMS) — linked ITF tracklets: `S8637b` (`2004-12`, `568`), `S5212c` (`2005-01`, `568`), `T09655` (`2007-01-17` only, `568`; the 6 zig-zagging `2007-01-16` RA lines are excluded), `T525880` (`2007-03`, `568`).
+

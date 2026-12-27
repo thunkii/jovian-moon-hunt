@@ -486,6 +486,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
     satobs_targets = ["SK20S490", "SK23S560", "SK23S580", "SK23S590", "SK23S600", "SK23S610", "SK23S620", "SK23S630", "SK04S070"]
     satobs_mags = load_satobs_mags(satobs_targets)
     sat_provs = load_satobs_provisionals("S")
+    refits = {c["name"]: c for c in outer_extras.get("saturn_refits", [])}
 
     known = []
     for r in jpl_sat:
@@ -594,6 +595,27 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             row["alias"] = alias
         if sh and sh["year"]:
             row["year"] = sh["year"]
+        rf = refits.get(nm)
+        if rf:
+            em = rf["mean"]
+            row.update(
+                a=round(em["a_mean_mkm"], 4),
+                e=round(em["e_mean"], 4),
+                i=round(em["i_ecl_mean_deg"], 2),
+                porb=round(em["i_porb_mean_deg"], 2),
+                ecl=round(em["i_ecl_mean_deg"], 2),
+                P=round(em["P_mean_days"], 2),
+                fit=1,
+                nobs=rf["n_obs"],
+                opp=rf["n_opp"],
+                arc=rf["arc_days"],
+                span=f"{rf['date_start']} to {rf['date_end']}",
+                rms=rf["rms_2d_arcsec"],
+                ep=jd_to_iso_date(rf["epoch_jdtdb"]),
+                eph="1,000-yr N-body refit",
+                note=rf["note"],
+            )
+            row["alias"] = merge_designations(nm, alias_items + rf.get("itf_tracklets", []))
         known.append(row)
 
     # Extra public candidates (3) from tracked data/orbits/outer_extra_moons.json
@@ -919,6 +941,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
     cat_dir = REPO / "catalog"
     cat_dir.mkdir(parents=True, exist_ok=True)
     extra_lookup = {}
+    refit_lookup = {("Saturn", c["name"]): c for c in outer_extras.get("saturn_refits", [])}
     spans = {}
     for pk in ("saturn", "uranus", "neptune"):
         if outer_extras[pk]:
@@ -945,6 +968,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
 
         for m in irrs:
             is_extra = bool(m.get("x"))
+            is_refit = bool(m.get("fit"))
             a = float(m["a"])
             e = float(m["e"])
             q = round(a * (1.0 - e), 5)
@@ -956,7 +980,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
                 "source": "extra_public" if is_extra else "published",
                 "group": m["g"],
                 "subgroup": m.get("sg", ""),
-                "element_type": f"nbody_{spans[planet]}yr_mean" if is_extra else "jpl_ssd_mean",
+                "element_type": f"nbody_{spans[planet]}yr_mean" if (is_extra or is_refit) else "jpl_ssd_mean",
                 "epoch": m.get("ep", ""),
                 "ephemeris": "" if is_extra else m.get("eph", ""),
                 "a_mkm": a,
@@ -979,10 +1003,11 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
                 "aliases": m.get("alias", ""),
                 "source_urls": "; ".join(ln["url"] for ln in links),
             }
-            if is_extra:
-                ex = extra_lookup[(planet, m["n"])]
+            if is_extra or is_refit:
+                ex = extra_lookup[(planet, m["n"])] if is_extra else refit_lookup[(planet, m["n"])]
                 em = ex["mean"]
-                rec["links"] = links
+                if is_extra:
+                    rec["links"] = links
                 rec["note"] = ex.get("note", "")
                 rec["epoch_2025"] = ex["epoch_2025"]
                 rec["mean_extrema"] = {
@@ -1043,6 +1068,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         f"- **Published moons (`{total_pub}`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane.",
         f"- **Extra public candidates (`{total_ext}`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; {intervals}) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).",
         "- **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)",
+        "- **Locally extended published Saturn moons (`2`):** `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).",
         "",
         "## Planet & Family Summary",
         "",

@@ -4,6 +4,7 @@
 - **Published moons (`286`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane.
 - **Extra public candidates (`7`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; Saturn: `1,000` years; Uranus: `100,000` years) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).
 - **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)
+- **Locally extended published Saturn moons (`2`):** `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).
 
 ## Planet & Family Summary
 
@@ -13,7 +14,7 @@
 | Saturn | ↳ Kiviuq | 23 | 11.205–12.134 | 0.255–0.386 | 44.70–50.80 | 13.09–17.61 | 2.0–16.0 |
 | Saturn | ↳ Paaliaq | 1 | 14.998–14.998 | 0.378–0.378 | 48.50–48.50 | 12.40–12.40 | 22.0–22.0 |
 | Saturn | ↳ Siarnaq | 15 | 17.497–18.578 | 0.084–0.308 | 43.80–48.70 | 11.10–17.61 | 2.0–40.0 |
-| Saturn | Norse | 212 | 11.656–27.259 | 0.022–0.909 | 136.50–177.70 | 12.84–17.61 | 2.0–213.0 |
+| Saturn | Norse | 212 | 11.656–27.259 | 0.026–0.909 | 136.50–177.70 | 12.84–17.61 | 2.0–213.0 |
 | Saturn | ↳ Narvi | 3 | 19.285–23.391 | 0.441–0.625 | 138.30–153.30 | 14.89–16.73 | 3.0–7.0 |
 | Saturn | ↳ Skathi | 12 | 15.575–23.161 | 0.087–0.539 | 149.90–160.40 | 14.60–16.73 | 3.0–8.0 |
 | Saturn | Gallic | 19 | 16.329–19.570 | 0.441–0.565 | 34.60–40.10 | 11.59–17.61 | 2.0–32.0 |
@@ -132,7 +133,7 @@
 | `S/2020 S 2` | published | Norse | 17.869 | 0.1520 | 170.70 | 171.04 | 891.9 | 17.61 | 2.00 | SAT457 |
 | `Siarnaq` | published | Inuit (Siarnaq) | 17.881 | 0.3080 | 47.80 | 47.75 | 892.7 | 11.10 | 40.00 | SAT456 |
 | `S/2019 S 4` | published | Norse | 17.952 | 0.4080 | 170.10 | 170.41 | 898.1 | 17.61 | 2.00 | SAT457 |
-| `S/2019 S 32` | published | Inuit (Siarnaq) | 17.960 | 0.2760 | 46.20 | 46.15 | 898.7 | 15.70 | 4.00 | SAT455 |
+| `S/2019 S 32` | published | Inuit (Siarnaq) | 17.970 | 0.2740 | 46.78 | 46.66 | 899.4 | 15.70 | 4.00 | 1,000-yr N-body refit |
 | `S/2020 S 20` | published | Norse | 17.997 | 0.1330 | 169.80 | 170.11 | 901.5 | 16.73 | 3.00 | SAT455 |
 | `S/2020 S 3` | published | Inuit (Siarnaq) | 18.057 | 0.1420 | 46.00 | 45.95 | 905.8 | 17.61 | 2.00 | SAT457 |
 | `S/2023 S 61` | published | Norse | 18.068 | 0.5570 | 158.00 | 158.13 | 906.8 | 16.59 | 3.20 | SAT459 |
@@ -198,7 +199,6 @@
 | `S/2019 S 36` | published | Norse | 19.903 | 0.1610 | 166.90 | 167.13 | 1048.4 | 16.80 | 2.00 | SAT455 |
 | `S/2006 S 13` | published | Norse | 19.953 | 0.3130 | 162.00 | 162.17 | 1052.3 | 17.61 | 2.00 | SAT457 |
 | `S/2019 S 37` | published | Norse | 19.997 | 0.4040 | 149.90 | 149.99 | 1055.8 | 16.70 | 2.00 | SAT455 |
-| `S/2023 S 48` | published | Norse | 20.029 | 0.0220 | 169.70 | 170.00 | 1058.3 | 16.60 | 3.00 | SAT455 |
 | `S/2023 S 29` | published | Norse | 20.042 | 0.1410 | 172.20 | 172.61 | 1059.4 | 16.70 | 2.00 | SAT455 |
 | `S/2023 S 59` | published | Norse | 20.064 | 0.4670 | 169.50 | 169.80 | 1061.0 | 16.92 | 2.74 | SAT459 |
 | `S/2007 S 9` | published | Norse | 20.175 | 0.3600 | 159.30 | 159.44 | 1069.8 | 17.61 | 2.00 | SAT457 |
@@ -207,6 +207,7 @@
 | `Farbauti` | published | Norse (Skathi) | 20.291 | 0.2490 | 156.20 | 156.32 | 1079.1 | 15.62 | 5.00 | SAT456 |
 | `Thrymr` | published | Norse | 20.331 | 0.4670 | 175.00 | 175.66 | 1082.2 | 14.89 | 7.00 | SAT456 |
 | `Bestla` | published | Norse (Narvi) | 20.338 | 0.4860 | 138.30 | 138.36 | 1082.9 | 14.89 | 7.00 | SAT456 |
+| `S/2023 S 48` | published | Norse | 20.347 | 0.1032 | 169.57 | 169.46 | 1083.6 | 16.60 | 3.00 | 1,000-yr N-body refit |
 | `S/2019 S 9` | published | Norse | 20.360 | 0.4330 | 159.50 | 159.65 | 1084.6 | 17.61 | 2.00 | SAT457 |
 | `S/2023 S 32` | published | Norse | 20.454 | 0.0370 | 169.80 | 170.11 | 1092.2 | 17.20 | 2.00 | SAT455 |
 | `S/2004 S 46` | published | Norse | 20.514 | 0.2490 | 177.20 | 178.72 | 1097.0 | 17.61 | 2.00 | SAT457 |

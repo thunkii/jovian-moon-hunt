@@ -339,6 +339,13 @@ class SaturnUranusPolarTest(unittest.TestCase):
                 self.assertRegex(m["ep"], r"^\d{4}-\d{2}-\d{2}$", f"{m['n']} bad ep={m['ep']}")
                 if m["g"] in ("Major", "Inner"):
                     self.assertNotIn("nobs", m, m["n"])
+                elif m.get("fit"):
+                    self.assertEqual(cfg["slug"], "saturn")
+                    self.assertIn(m["n"], ("S/2023 S 48", "S/2019 S 32"))
+                    self.assertEqual(m["opp"], 4, m["n"])
+                    self.assertGreater(m["arc"], 6800, m["n"])
+                    self.assertTrue(m["span"].startswith("2004-12-12"), m["n"])
+                    self.assertTrue(math.isfinite(m["rms"]) and m["rms"] < 0.7, m["n"])
                 else:
                     self.assertGreater(m["nobs"], 0, m["n"])
                     self.assertGreaterEqual(m["opp"], 1, m["n"])
@@ -464,6 +471,31 @@ class SaturnUranusPolarTest(unittest.TestCase):
         }
         self.assertEqual({k: len(v) for k, v in parsed.items()}, expected_counts)
         self.assertEqual(sum(len(v) for v in parsed.values()), 115)
+
+        # Clean Saturn published-moon ITF extension astrometry (no 2007-01-16 zigzag lines)
+        ext_sat = REPO / "data/astrometry/saturn_published_extensions.txt"
+        self.assertTrue(ext_sat.is_file(), f"Missing {ext_sat}")
+        for i, ln in enumerate(ext_sat.read_text(encoding="utf-8").splitlines(), 1):
+            if ln:
+                self.assertEqual(len(ln), 80, f"Line {i} len={len(ln)}")
+                self.assertNotIn("2007 01 16", ln)
+        parsed_sat = parse_mpc80_file(ext_sat)
+        self.assertEqual({k: len(v) for k, v in parsed_sat.items()}, {"SK23S480": 18, "SK19S320": 28})
+
+        # Confirm both refits appear properly in catalog/outer_irregular_moons.{json,csv}
+        cat_json = json.loads((REPO / "catalog/outer_irregular_moons.json").read_text(encoding="utf-8"))
+        extras_json = json.loads((REPO / "data/orbits/outer_extra_moons.json").read_text(encoding="utf-8"))
+        refits_by_name = {r["name"]: r for r in extras_json["saturn_refits"]}
+        cat_by = {(m["planet"], m["name"]): m for m in cat_json["moons"]}
+        for nm, exp_nobs in (("S/2023 S 48", 18), ("S/2019 S 32", 28)):
+            cm = cat_by[("Saturn", nm)]
+            rf = refits_by_name[nm]
+            self.assertEqual(cm["source"], "published")
+            self.assertEqual(cm["element_type"], "nbody_1000yr_mean")
+            self.assertEqual(cm["n_opp"], 4)
+            self.assertEqual(cm["n_obs"], exp_nobs)
+            self.assertAlmostEqual(cm["rms_2d_arcsec"], rf["rms_2d_arcsec"], places=4)
+            self.assertAlmostEqual(cm["a_mkm"], rf["mean"]["a_mean_mkm"], places=3)
 
 
 if __name__ == "__main__":

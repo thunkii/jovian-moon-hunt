@@ -447,5 +447,97 @@
       ]
     }
   ],
-  "neptune": []
+  "neptune": [],
+  "saturn_refits": [
+    {
+      "name": "S/2023 S 48",
+      "packed": "SK23S480",
+      "group": "Norse",
+      "itf_tracklets": [
+        "S8543a",
+        "w52591n",
+        "Sd385118"
+      ],
+      "n_obs": 18,
+      "n_opp": 4,
+      "arc_days": 6882.9,
+      "date_start": "2004-12-12",
+      "date_end": "2023-10-17",
+      "rms_2d_arcsec": 0.4651,
+      "epoch_jdtdb": 2460676.5,
+      "epoch_2025": {
+        "a_mkm": 20.07518878935171,
+        "e": 0.10963421476427981,
+        "i_deg": 169.04924732756152,
+        "om_deg": 359.5409964844653,
+        "w_deg": 54.86895766387736,
+        "M_deg": 219.13605166313823,
+        "P_days": 1061.9487853699486
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 20.346898693750518,
+        "e_mean": 0.10317927389632388,
+        "i_ecl_mean_deg": 169.56731761822553,
+        "i_porb_mean_deg": 169.45785929183015,
+        "P_mean_days": 1083.6208550199208,
+        "a_min_mkm": 19.989436226392918,
+        "a_max_mkm": 20.74696394148618,
+        "e_min": 0.05942232400745152,
+        "e_max": 0.15465194310755634,
+        "i_ecl_min_deg": 166.32801641864037,
+        "i_ecl_max_deg": 172.4749196799964,
+        "i_porb_min_deg": 168.7626006098777,
+        "i_porb_max_deg": 169.99625149514955,
+        "n_samples": 36526
+      },
+      "note": "Extended from 1 to 4 oppositions (2004–2023) with MPC ITF tracklets S8543a, w52591n, and Sd385118 (1,000-yr N-body refit)."
+    },
+    {
+      "name": "S/2019 S 32",
+      "packed": "SK19S320",
+      "group": "Inuit",
+      "itf_tracklets": [
+        "S8637b",
+        "S5212c",
+        "T09655",
+        "T525880"
+      ],
+      "n_obs": 28,
+      "n_opp": 4,
+      "arc_days": 6883.9,
+      "date_start": "2004-12-12",
+      "date_end": "2023-10-18",
+      "rms_2d_arcsec": 0.5887,
+      "epoch_jdtdb": 2460676.5,
+      "epoch_2025": {
+        "a_mkm": 17.825134735930714,
+        "e": 0.37402892184044545,
+        "i_deg": 47.08552817124617,
+        "om_deg": 190.30772282373488,
+        "w_deg": 298.9867122487762,
+        "M_deg": 71.30004322608805,
+        "P_days": 888.5121014476341
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 17.96973177834262,
+        "e_mean": 0.2740020936257063,
+        "i_ecl_mean_deg": 46.776603471786984,
+        "i_porb_mean_deg": 46.65761783999888,
+        "P_mean_days": 899.3644141821247,
+        "a_min_mkm": 17.638702611750244,
+        "a_max_mkm": 18.325359068007433,
+        "e_min": 0.09478700144475238,
+        "e_max": 0.5008899222672358,
+        "i_ecl_min_deg": 38.959578577117455,
+        "i_ecl_max_deg": 52.24490943521778,
+        "i_porb_min_deg": 41.293382274500374,
+        "i_porb_max_deg": 50.21555024150476,
+        "n_samples": 36526
+      },
+      "note": "Extended from 2 to 4 oppositions (2004–2023) with MPC ITF tracklets S8637b, S5212c, T09655 (2007-01-17 only), and T525880 (1,000-yr N-body refit).",
+      "subgroup": "Siarnaq"
+    }
+  ]
 }
