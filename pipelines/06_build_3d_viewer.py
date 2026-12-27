@@ -6,7 +6,87 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from jovian_moons.config import ORBITS_DIR, VIZ_DIR
+from jovian_moons.config import ORBITS_DIR, REPO_ROOT, VIZ_DIR
+
+JUPITER_PROVISIONALS = {
+    "Metis": ["S/1979 J 3"],
+    "Adrastea": ["S/1979 J 1"],
+    "Thebe": ["S/1979 J 2"],
+    "Callirrhoe": ["S/1999 J 1"],
+    "Themisto": ["S/1975 J 1", "S/2000 J 1"],
+    "Megaclite": ["S/2000 J 8"],
+    "Taygete": ["S/2000 J 9"],
+    "Chaldene": ["S/2000 J 10"],
+    "Harpalyke": ["S/2000 J 5"],
+    "Kalyke": ["S/2000 J 2"],
+    "Iocaste": ["S/2000 J 3"],
+    "Erinome": ["S/2000 J 4"],
+    "Isonoe": ["S/2000 J 6"],
+    "Praxidike": ["S/2000 J 7"],
+    "Autonoe": ["S/2001 J 1"],
+    "Thyone": ["S/2001 J 2"],
+    "Hermippe": ["S/2001 J 3"],
+    "Aitne": ["S/2001 J 11"],
+    "Eurydome": ["S/2001 J 4"],
+    "Euanthe": ["S/2001 J 7"],
+    "Euporie": ["S/2001 J 10"],
+    "Orthosie": ["S/2001 J 9"],
+    "Sponde": ["S/2001 J 5"],
+    "Kale": ["S/2001 J 8"],
+    "Pasithee": ["S/2001 J 6"],
+    "Hegemone": ["S/2003 J 8"],
+    "Mneme": ["S/2003 J 21"],
+    "Aoede": ["S/2003 J 7"],
+    "Thelxinoe": ["S/2003 J 22"],
+    "Arche": ["S/2002 J 1"],
+    "Kallichore": ["S/2003 J 11"],
+    "Helike": ["S/2003 J 6"],
+    "Carpo": ["S/2003 J 20"],
+    "Eukelade": ["S/2003 J 1"],
+    "Cyllene": ["S/2003 J 13"],
+    "Kore": ["S/2003 J 14"],
+    "Herse": ["S/2003 J 17"],
+    "Dia": ["S/2000 J 11"],
+    "Eirene": ["S/2003 J 5"],
+    "Philophrosyne": ["S/2003 J 15"],
+    "Eupheme": ["S/2003 J 3"],
+    "Valetudo": ["S/2016 J 2"],
+    "Pandia": ["S/2017 J 4"],
+    "Ersa": ["S/2018 J 1"],
+}
+
+
+def to_roman(n):
+    vals = [
+        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+    ]
+    out = []
+    for v, s in vals:
+        while n >= v:
+            out.append(s)
+            n -= v
+    return "".join(out)
+
+
+def _merge_aliases(name, items):
+    import re
+    seen = {name.strip().lower()}
+    out = []
+    for raw in items:
+        if not raw:
+            continue
+        for tok in re.split(r"\s*,\s*|\s+/\s+", str(raw)):
+            t = tok.strip()
+            if not t or "@" in t:
+                continue
+            if re.match(r"^(J\d{3}S|SK\d{2}J\d{2}0)$", t):
+                continue
+            k = t.lower()
+            if k not in seen:
+                seen.add(k)
+                out.append(t)
+    return ", ".join(out)
 
 
 def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer_atlas.json"):
@@ -15,6 +95,12 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
     atlas = json.loads(Path(atlas_path).read_text())
     if atlas["epoch_jdtdb"] != 2460676.5 or atlas["span_years"] != 1000:
         raise ValueError("Expected 2025-01-01 TDB elements and 1000-year means")
+    cat_aliases = {}
+    cat_path = REPO_ROOT / "catalog/multi_opp_moons_catalog.json"
+    if cat_path.is_file():
+        for cm in json.loads(cat_path.read_text(encoding="utf-8")).get("moons", []):
+            if cm.get("aliases"):
+                cat_aliases[cm["name"]] = cm["aliases"]
 
     def compact(x, candidate):
         name = x["name"]
@@ -40,8 +126,24 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
             row["fit"] = fit["kind"]
         if x.get("radius_km"):
             row["r"] = x["radius_km"]
-        if x.get("merged_from"):
-            row["alias"] = x["merged_from"]
+        if candidate:
+            if x.get("merged_from"):
+                row["alias"] = x["merged_from"]
+            desig_items = ([x["merged_from"]] if x.get("merged_from") else []) + cat_aliases.get(name, [])
+            desig_str = _merge_aliases(name, desig_items)
+            if desig_str and desig_str != row.get("alias"):
+                row["desig"] = desig_str
+        else:
+            alias_items = []
+            if x.get("cid"):
+                cid = int(x["cid"])
+                if 501 <= cid <= 599:
+                    alias_items.append(f"Jupiter {to_roman(cid - 500)}")
+            alias_items += JUPITER_PROVISIONALS.get(name, [])
+            alias_items += cat_aliases.get(name, [])
+            alias_str = _merge_aliases(name, alias_items)
+            if alias_str:
+                row["alias"] = alias_str
         if x.get("fixed_e") is not None:
             row["fixed_e"] = x["fixed_e"]
         if x.get("note"):
@@ -74,9 +176,11 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
             "rms": x["rms_2d_arcsec"], "H": x["H_V"], "span": span, "ep": "2025-01-01",
         }
         alias_parts = [x["public_id"]] if x.get("public_id") else []
-        alias_parts += [a for a in x.get("aliases", []) if a != name and a not in alias_parts]
-        if alias_parts:
-            row["alias"] = ", ".join(alias_parts)
+        alias_parts += list(x.get("aliases", []))
+        alias_parts += cat_aliases.get(name, [])
+        alias_str = _merge_aliases(name, alias_parts)
+        if alias_str:
+            row["alias"] = alias_str
         if x.get("note"):
             row["note"] = x["note"]
         mean = atlas["means"].get(name)

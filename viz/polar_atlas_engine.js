@@ -578,7 +578,6 @@
 
     lk.innerHTML = "";
     const noteParts = [];
-    if (m.alias) noteParts.push(`Also designated ${m.alias}.`);
     if (m.note) noteParts.push(m.note);
     if (noteParts.length) {
       const p = document.createElement("div");
@@ -624,7 +623,6 @@
         ["Observational arc", arc],
         ["Date span", m.span || "—"],
         ["Obs / 2D RMS", `${m.nobs} obs · ${m.rms != null ? m.rms.toFixed(3) + "″" : "—"}`],
-        ["Mean frame", "1,000 yr N-body (2025–3025)"],
       );
     } else {
       if (m.eph) rows.push(["JPL ephemeris", `${m.eph} (${m.frame})`]);
@@ -632,9 +630,13 @@
       if (m.year) rows.push(["Discovery year", String(m.year)]);
     }
     rows.push(["Abs. mag H<sub>V</sub>", m.H != null ? m.H.toFixed(2) : "—"]);
-    mt.innerHTML = rows.map(([label, value]) => `
+    let htmlRows = rows.map(([label, value]) => `
       <div class="flex flex-wrap justify-between gap-x-2"><span>${label}</span><span class="font-mono text-[var(--foreground)]">${escapeText(value)}</span></div>
     `).join("");
+    if (m.alias) {
+      htmlRows += `<div class="flex justify-between items-baseline gap-x-3"><span class="shrink-0">Other designations</span><span class="font-mono text-[var(--foreground)] text-right">${escapeText(m.alias)}</span></div>`;
+    }
+    mt.innerHTML = htmlRows;
     mt.classList.remove("hidden");
   }
 

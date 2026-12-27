@@ -46,7 +46,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  #stageWrap { position:relative; min-height:480px; }
+  #stageWrap { position:relative; height:clamp(380px, 58vh, 540px); min-height:360px; }
   canvas { display: block; touch-action: none; position:absolute; inset:0; }
   .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
   .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -148,7 +148,7 @@
   <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 min-h-0">
 
     <!-- Left Viewport Column -->
-    <section class="flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-h-[560px]">
+    <section class="flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden self-start">
       <!-- Polar atlas: the same selection, layers and catalog as the 3D stage. -->
       <div id="atlasPanel" hidden>
         <div class="atlasBar border-b border-[var(--border)]">
@@ -200,7 +200,7 @@
         </div>
       </div>
       <!-- Canvas Stage -->
-      <div id="stageWrap" class="relative flex-1 min-h-[480px] overflow-hidden select-none">
+      <div id="stageWrap" class="relative overflow-hidden select-none">
         <canvas id="mainCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
 
         <!-- Camera Presets (3D only) -->
@@ -419,6 +419,8 @@
   function isLightTheme() {
     return document.documentElement.classList.contains("light");
   }
+  const escapeText = (s) =>
+    String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
   function getPalette() {
     const light = isLightTheme();
@@ -513,7 +515,7 @@
     dist: 68.0,
     target: [0, 0, 0],
     targetAnim: null,
-    selected: MOONS.find(m => m.n === "JMRD263") || MOONS[0],
+    selected: null,
     hovered: null,
     showJmrdLabels: true,
     showExtraLabels: true,
@@ -928,7 +930,7 @@
     if (state.view === "2d") return atlas.draw();
     const rect = stageWrap.getBoundingClientRect();
     canvasW = Math.max(300, Math.floor(rect.width));
-    canvasH = Math.max(420, Math.floor(rect.height));
+    canvasH = Math.max(320, Math.floor(rect.height));
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = canvasW * dpr;
     canvas.height = canvasH * dpr;
@@ -1110,7 +1112,7 @@
 
     if (!m) {
       sw.hidden = true;
-      nm.textContent = "No moon selected";
+      nm.textContent = "Select a moon";
       bg.textContent = "";
       gp.textContent = "Click any moon in the viewport or catalog list to inspect its orbit.";
       lk.classList.add("hidden");
@@ -1130,7 +1132,6 @@
     gp.textContent = `${m.sg ? `${m.g} · ${subgroupLabel(m)}` : `${m.g} group`} · ${sense} · ${diameterLabel(m).replaceAll(" ", "\u00a0")}`;
 
     const notes = [];
-    if (m.alias) notes.push(`Also designated ${m.alias}. Shared observations counted once.`);
     if (m.fixed_e != null) notes.push(`Eccentricity fixed at ${m.fixed_e.toFixed(2)}, not measured.`);
     if (m.note) notes.push(m.note);
     lk.textContent = notes.join(" ");
@@ -1156,27 +1157,34 @@
       </div>
     `).join("");
 
-    mt.classList.toggle("hidden", !m.ep);
-    if (!m.ep) return;
+    const desigText = m.desig || m.alias || "";
+    mt.classList.toggle("hidden", !m.ep && !desigText);
+    if (!m.ep && !desigText) return;
 
     const rows = [];
-    if (m.nobs != null) {
-      const epoch = m.j || m.x || m.fit ? "Fit epoch" : "Orbit epoch";
-      const arc = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
-      const rms = m.rms != null ? `${m.rms.toFixed(3)}″` : "no local fit";
-      rows.push(
-        [`${epoch} / oppositions`, `${m.ep} / ${m.opp ?? "—"}`],
-        ["Observational arc", arc],
-        ["Date span", m.span],
-        ["Obs / 2D RMS", `${m.nobs} obs · ${rms}`],
-      );
-    } else {
-      rows.push(["Orbit epoch", m.ep], ["Local astrometry", "Not available"]);
+    if (m.ep) {
+      if (m.nobs != null) {
+        const epoch = m.j || m.x || m.fit ? "Fit epoch" : "Orbit epoch";
+        const arc = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
+        const rms = m.rms != null ? `${m.rms.toFixed(3)}″` : "no local fit";
+        rows.push(
+          [`${epoch} / oppositions`, `${m.ep} / ${m.opp ?? "—"}`],
+          ["Observational arc", arc],
+          ["Date span", m.span],
+          ["Obs / 2D RMS", `${m.nobs} obs · ${rms}`],
+        );
+      } else {
+        rows.push(["Orbit epoch", m.ep], ["Local astrometry", "Not available"]);
+      }
+      rows.push(["Est. abs. mag H<sub>V</sub>", m.H != null ? m.H.toFixed(2) : "—"]);
     }
-    rows.push(["Est. abs. mag H<sub>V</sub>", m.H != null ? m.H.toFixed(2) : "—"]);
-    mt.innerHTML = rows.map(([label, value]) => `
+    let htmlRows = rows.map(([label, value]) => `
       <div class="flex flex-wrap justify-between gap-x-2"><span>${label}</span><span class="font-mono text-[var(--foreground)]">${value}</span></div>
     `).join("");
+    if (desigText) {
+      htmlRows += `<div class="flex justify-between items-baseline gap-x-3"><span class="shrink-0">Other designations</span><span class="font-mono text-[var(--foreground)] text-right">${escapeText(desigText)}</span></div>`;
+    }
+    mt.innerHTML = htmlRows;
   }
 
   function symbolClass(candidate, longArc, extra) {
@@ -1214,7 +1222,7 @@
       if (state.catFilter === "jmrd" && !m.j) return false;
       if (state.catFilter === "extra" && !m.x) return false;
       if (state.catFilter === "known" && (m.j || m.x)) return false;
-      if (q && ![m.n, m.g, m.sg, m.alias, m.note].some(s => s && s.toLowerCase().includes(q))) return false;
+      if (q && ![m.n, m.g, m.sg, m.alias, m.desig, m.note].some(s => s && s.toLowerCase().includes(q))) return false;
       return true;
     });
 

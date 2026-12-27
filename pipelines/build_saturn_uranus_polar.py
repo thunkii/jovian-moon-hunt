@@ -33,6 +33,55 @@ def norm_key(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
+def to_roman(n):
+    vals = [
+        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+    ]
+    out = []
+    for v, s in vals:
+        while n >= v:
+            out.append(s)
+            n -= v
+    return "".join(out)
+
+
+def format_provisional(s):
+    m = re.match(r"^S/(\d{4})\s*([JSUN])\s*(\d+)$", s.strip())
+    if m:
+        return f"S/{m.group(1)} {m.group(2)} {int(m.group(3))}"
+    return s.strip()
+
+
+def merge_designations(name, items):
+    seen = {norm_key(name)}
+    out = []
+    for raw in items:
+        if not raw:
+            continue
+        t = format_provisional(str(raw))
+        k = norm_key(t)
+        if k and k not in seen:
+            seen.add(k)
+            out.append(t)
+    return ", ".join(out) or None
+
+
+def load_satobs_provisionals(planet_char):
+    prov = {}
+    pat = re.compile(rf"^{planet_char}(\d{{3}})S([IJK])(\d{{2}}){planet_char}(\d{{2}})0$")
+    with gzip.open(REPO / "work/other_tracklets/SatObs.txt.gz", "rt", errors="replace") as f:
+        for line in f:
+            if len(line) < 12:
+                continue
+            m = pat.match(line[:12])
+            if m:
+                num, cent, yy, idx = m.groups()
+                yr = {"I": 18, "J": 19, "K": 20}[cent] * 100 + int(yy)
+                prov.setdefault(int(num), set()).add(f"S/{yr} {planet_char} {int(idx)}")
+    return prov
+
+
 def format_jpl_name(raw):
     # S2023_S_59 -> S/2023 S 59 ; S2023_U1 -> S/2023 U 1 ; S2002_N5 -> S/2002 N 5
     m = re.match(r"^S(\d{4})_([SUN])_?(\d+)$", raw)
@@ -356,21 +405,25 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec):
 
     satobs_targets = ["SK20S490", "SK23S560", "SK23S580", "SK23S590", "SK23S600", "SK23S610", "SK23S620", "SK23S630", "SK04S070"]
     satobs_mags = load_satobs_mags(satobs_targets)
+    sat_provs = load_satobs_provisionals("S")
 
     known = []
     for r in jpl_sat:
         nm = r["name"]
         k = norm_key(nm)
         sh = shep_sat.get(k)
-        # Fallback for S/2023 S 56 / S/2009 S 2
-        alias = None
+        alias_items = []
+        code_n = int(r["code"]) if str(r["code"]).isdigit() else 0
+        if 601 <= code_n <= 699:
+            alias_items.append(f"Saturn {to_roman(code_n - 600)}")
         if nm == "S/2009 S 2":
             sh = shep_sat.get(norm_key("S/2009 S 1"))
-            alias = "S/2009 S 1"
+            alias_items.append("S/2009 S 1")
         elif sh and sh["names"]:
-            others = [x for x in sh["names"] if norm_key(x) != k]
-            if others:
-                alias = ", ".join(others)
+            alias_items.extend(sh["names"])
+        if 601 <= code_n <= 699:
+            alias_items.extend(sorted(sat_provs.get(code_n - 600, set())))
+        alias = merge_designations(nm, alias_items)
 
         # Group & subgroup classification
         if nm in MAJOR:
@@ -496,12 +549,6 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec):
         subgroups={"Inuit": ["Kiviuq", "Paaliaq", "Siarnaq"], "Norse": ["Skathi", "Narvi"]},
         anchors=[
             dict(name="Phoebe", ox=12, oy=-28, mobile=True),
-            dict(name="Skathi", ox=34, oy=-66, mobile=False),
-            dict(name="Mundilfari", ox=-20, oy=-124, mobile=True),
-            dict(name="Kari", ox=-64, oy=10, mobile=False),
-            dict(name="Ymir", ox=-48, oy=-12, mobile=False),
-            dict(name="Kiviuq", ox=26, oy=-26, mobile=False),
-            dict(name="Paaliaq", ox=42, oy=-40, mobile=False),
             dict(name="Siarnaq", ox=40, oy=-74, mobile=True),
             dict(name="Albiorix", ox=56, oy=-10, mobile=True),
             dict(name="S/2004 S 24", ox=44, oy=-16, mobile=False),
@@ -521,11 +568,15 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec):
         nm = r["name"]
         k = norm_key(nm)
         sh = shep_ura.get(k)
-        alias = None
+        alias_items = []
+        code_n = int(r["code"]) if str(r["code"]).isdigit() else 0
+        if 701 <= code_n <= 799:
+            alias_items.append(f"Uranus {to_roman(code_n - 700)}")
+        elif nm == "S/2025 U 1":
+            alias_items.append("Uranus XXVIII")
         if sh and sh["names"]:
-            others = [x for x in sh["names"] if norm_key(x) != k]
-            if others:
-                alias = ", ".join(others)
+            alias_items.extend(sh["names"])
+        alias = merge_designations(nm, alias_items)
 
         if nm in MAJOR:
             grp = "Major"
@@ -611,13 +662,8 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec):
         spanOpacity={"Caliban": 0.36, "Other Retrograde": 0.34, "Margaret": 0.55, "Major": 0.25, "Inner": 0.25},
         subgroups={},
         anchors=[
-            dict(name="Francisco", ox=24, oy=-30, mobile=False),
             dict(name="Caliban", ox=34, oy=-46, mobile=True),
-            dict(name="Trinculo", ox=-28, oy=32, mobile=False),
             dict(name="Sycorax", ox=-48, oy=-68, mobile=True),
-            dict(name="Prospero", ox=-18, oy=-94, mobile=False),
-            dict(name="Setebos", ox=-54, oy=-24, mobile=False),
-            dict(name="Ferdinand", ox=-32, oy=26, mobile=True),
             dict(name="Margaret", ox=42, oy=-44, mobile=True),
         ],
     )
@@ -635,11 +681,13 @@ def build_neptune(jpl_nep, phys, shep_nep):
         nm = r["name"]
         k = norm_key(nm)
         sh = shep_nep.get(k)
-        alias = None
+        alias_items = []
+        code_n = int(r["code"]) if str(r["code"]).isdigit() else 0
+        if 801 <= code_n <= 899:
+            alias_items.append(f"Neptune {to_roman(code_n - 800)}")
         if sh and sh["names"]:
-            others = [x for x in sh["names"] if norm_key(x) != k]
-            if others:
-                alias = ", ".join(others)
+            alias_items.extend(sh["names"])
+        alias = merge_designations(nm, alias_items)
 
         if nm == "Triton":
             grp = "Major"
@@ -711,12 +759,8 @@ def build_neptune(jpl_nep, phys, shep_nep):
         anchors=[
             dict(name="Nereid", ox=24, oy=-32, mobile=True),
             dict(name="Halimede", ox=-24, oy=-34, mobile=True),
-            dict(name="Sao", ox=-10, oy=-48, mobile=True),
-            dict(name="S/2002 N 5", ox=32, oy=-24, mobile=False),
-            dict(name="Laomedeia", ox=28, oy=26, mobile=False),
-            dict(name="Psamathe", ox=-32, oy=-66, mobile=False),
+            dict(name="Sao", ox=26, oy=-40, mobile=True),
             dict(name="Neso", ox=-48, oy=-26, mobile=True),
-            dict(name="S/2021 N 1", ox=-36, oy=30, mobile=False),
         ],
     )
     return dict(extra=[], known=known), config

@@ -246,10 +246,46 @@ class SaturnUranusPolarTest(unittest.TestCase):
         ):
             self.assertIn(target, idx)
         jup = (REPO / "viz/jupiter_jmrd_3d_orbits.html").read_text(encoding="utf-8")
-        for target in ("saturn_moons_polar.html", "uranus_moons_polar.html", "neptune_moons_polar.html", "SOURCES.md", 'id="btnTheme"', ":root.light"):
+        for target in (
+            "saturn_moons_polar.html",
+            "uranus_moons_polar.html",
+            "neptune_moons_polar.html",
+            "SOURCES.md",
+            'id="btnTheme"',
+            ":root.light",
+            "selected: null,",
+            "Other designations",
+        ):
             self.assertIn(target, jup)
+        self.assertNotIn("Also designated", jup)
+        self.assertNotIn('MOONS.find(m => m.n === "JMRD263")', jup)
+        jup_raw = json.loads(jup.split("const RAW = ")[1].split(";\n", 1)[0])
+        jup_by = {m["n"]: m for m in jup_raw["known"] + jup_raw["jmrd"] + jup_raw["extra"]}
+        self.assertIn("Jupiter LXIX", jup_by["S/2017 J 8"]["alias"])
+        self.assertIn("Jupiter LIII", jup_by["Dia"]["alias"])
+        self.assertIn("S/2000 J 11", jup_by["Dia"]["alias"])
+        self.assertIn("j1c041a", jup_by["JMRD263"].get("desig", "") or jup_by["JMRD263"].get("alias", ""))
         for p in (SAT_HTML, URA_HTML, NEP_HTML):
-            self.assertIn('`Diameter ${m.measured ? "" : "≈ "}${m.diameter} km`', p.read_text(encoding="utf-8"))
+            ptxt = p.read_text(encoding="utf-8")
+            self.assertIn('`Diameter ${m.measured ? "" : "≈ "}${m.diameter} km`', ptxt)
+            self.assertIn("Other designations", ptxt)
+            self.assertNotIn("Mean frame", ptxt)
+            self.assertNotIn("Also designated", ptxt)
+        # Verify <= 1 anchor per family and enriched designations on SUN
+        sat_cfg, sat_raw, _ = extract_payload(SAT_HTML)
+        ura_cfg, ura_raw, _ = extract_payload(URA_HTML)
+        nep_cfg, nep_raw, _ = extract_payload(NEP_HTML)
+        for cfg, raw in ((sat_cfg, sat_raw), (ura_cfg, ura_raw), (nep_cfg, nep_raw)):
+            by_name = {m["n"]: m for m in raw["known"] + raw["extra"]}
+            anchor_groups = [by_name[a["name"]]["g"] for a in cfg["anchors"]]
+            self.assertEqual(len(anchor_groups), len(set(anchor_groups)), f"Multiple anchors in same family for {cfg['slug']}")
+        self.assertIn("Saturn IX", {m["n"]: m for m in sat_raw["known"]}["Phoebe"]["alias"])
+        ura_by = {m["n"]: m for m in ura_raw["known"] + ura_raw["extra"]}
+        self.assertIn("Uranus XVI", ura_by["Caliban"]["alias"])
+        self.assertIn("S/1997 U 1", ura_by["Caliban"]["alias"])
+        self.assertIn("Uranus XXVIII", ura_by["S/2025 U 1"]["alias"])
+        self.assertEqual(ura_by["u24108b"]["alias"], "D101")
+        self.assertIn("Neptune I", {m["n"]: m for m in nep_raw["known"]}["Triton"]["alias"])
 
     def test_outer_irregular_catalog_files(self):
         import csv
