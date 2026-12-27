@@ -86,11 +86,12 @@ class SaturnUranusPolarTest(unittest.TestCase):
     def test_saturn_extra_families_and_groups(self):
         cfg, raw, _ = extract_payload(SAT_HTML)
         by_name = {m["n"]: m for m in raw["known"] + raw["extra"]}
-        self.assertEqual(cfg["subgroups"]["Norse"], ["Kari", "Mundilfari", "Phoebe"])
+        self.assertEqual(cfg["subgroups"]["Norse"], ["Narvi", "Skathi", "Kari", "Mundilfari", "Phoebe"])
         for m in raw["known"] + raw["extra"]:
-            self.assertNotIn(m.get("sg"), ("Skathi", "Narvi"), m["n"])
+            if m["g"] == "Norse":
+                self.assertIn(m.get("sg"), {"Narvi", "Skathi", "Kari", "Mundilfari", "Phoebe"}, m["n"])
         self.assertEqual(by_name["S8632a"]["g"], "Norse")
-        self.assertNotIn("sg", by_name["S8632a"])
+        self.assertEqual(by_name["S8632a"]["sg"], "Skathi")
         self.assertTrue(149 <= by_name["S8632a"]["i"] <= 152)
         self.assertTrue(by_name["S8632a"]["note"].startswith("Public candidate S8632a"))
         self.assertEqual(by_name["S5606a"]["g"], "Gallic")
@@ -110,8 +111,10 @@ class SaturnUranusPolarTest(unittest.TestCase):
             self.assertEqual(by_name[nm]["sg"], "Mundilfari", nm)
         for nm in ("Kari", "S/2019 S 19"):
             self.assertEqual(by_name[nm]["sg"], "Kari", nm)
-        for nm in ("Skathi", "Hyrrokkin", "Narvi", "Bestla", "S8632a"):
-            self.assertNotIn("sg", by_name[nm], nm)
+        for nm in ("Skathi", "Hyrrokkin", "S/2020 S 17", "S8632a"):
+            self.assertEqual(by_name[nm]["sg"], "Skathi", nm)
+        for nm in ("Narvi", "Bestla", "S/2019 S 11", "S/2023 S 52"):
+            self.assertEqual(by_name[nm]["sg"], "Narvi", nm)
         self.assertEqual(by_name["S/2004 S 24"]["g"], "Other Prograde")
         self.assertEqual(by_name["Phoebe"]["g"], "Norse")
         self.assertEqual(by_name["Titan"]["g"], "Major")

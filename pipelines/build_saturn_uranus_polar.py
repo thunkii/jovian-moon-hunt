@@ -479,14 +479,16 @@ def check_callout_overlaps(name, moons, config):
 
 
 def norse_subgroup(i_ecl_deg):
-    """Ashton et al. (2025, PSJ, 10.3847/PSJ/ae1d62) Norse inclination cuts."""
+    """Ashton et al. (2025, PSJ, 10.3847/PSJ/ae1d62) Norse cuts, with low-i split at 148°."""
     if i_ecl_deg > 172.0:
         return "Phoebe"
     if i_ecl_deg >= 157.0:
         return "Mundilfari"
     if i_ecl_deg > 151.7:
         return "Kari"
-    return None
+    if i_ecl_deg >= 148.0:
+        return "Skathi"
+    return "Narvi"
 
 
 def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
@@ -669,7 +671,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             "Inner": ["#929292", "#858585"],
         },
         spanOpacity={"Norse": 0.085, "Inuit": 0.24, "Gallic": 0.28, "Other Prograde": 0.55, "Major": 0.25, "Inner": 0.25},
-        subgroups={"Inuit": ["Kiviuq", "Paaliaq", "Siarnaq"], "Norse": ["Kari", "Mundilfari", "Phoebe"]},
+        subgroups={"Inuit": ["Kiviuq", "Paaliaq", "Siarnaq"], "Norse": ["Narvi", "Skathi", "Kari", "Mundilfari", "Phoebe"]},
         anchors=[
             dict(name="Phoebe", ox=12, oy=-28, mobile=True),
             dict(name="Siarnaq", ox=40, oy=-74, mobile=True),
@@ -1081,7 +1083,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         f"- **Totals:** `{counts_by_planet['Saturn']['total']}` Saturn (`{counts_by_planet['Saturn']['published']}` published + `{counts_by_planet['Saturn']['extra_public']}` extra public) · "
         f"`{counts_by_planet['Uranus']['total']}` Uranus (`{counts_by_planet['Uranus']['published']}` published + `{counts_by_planet['Uranus']['extra_public']}` extra public) · "
         f"`{counts_by_planet['Neptune']['total']}` Neptune (`{counts_by_planet['Neptune']['published']}` published + `{counts_by_planet['Neptune']['extra_public']}` extra public). Regular moons (`Major` / `Inner`) are excluded.",
-        f"- **Published moons (`{total_pub}`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`, with low-`i` ≤ 151.7° unassigned) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)).",
+        f"- **Published moons (`{total_pub}`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)), with the low-`i` ≤ 151.7° tail split at 148° into `Narvi` and `Skathi`.",
         f"- **Extra public candidates (`{total_ext}`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; {intervals}) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).",
         "- **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)",
         "- **Locally extended published Saturn moons (`2`):** `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).",

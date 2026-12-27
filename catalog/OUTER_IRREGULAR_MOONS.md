@@ -1,7 +1,7 @@
 # Outer-Planet Irregular Moon Catalog — Saturn, Uranus & Neptune (`293` Moons)
 
 - **Totals:** `271` Saturn (`268` published + `3` extra public) · `14` Uranus (`10` published + `4` extra public) · `8` Neptune (`8` published + `0` extra public). Regular moons (`Major` / `Inner`) are excluded.
-- **Published moons (`286`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`, with low-`i` ≤ 151.7° unassigned) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)).
+- **Published moons (`286`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)), with the low-`i` ≤ 151.7° tail split at 148° into `Narvi` and `Skathi`.
 - **Extra public candidates (`7`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; Saturn: `1,000` years; Uranus: `100,000` years) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).
 - **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)
 - **Locally extended published Saturn moons (`2`):** `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).
@@ -17,7 +17,9 @@
 | Saturn | Norse | 212 | 11.656–27.259 | 0.026–0.909 | 136.50–177.70 | 12.84–17.61 | 2.0–213.0 |
 | Saturn | ↳ Kari | 16 | 14.026–25.212 | 0.105–0.665 | 151.80–156.20 | 14.89–17.61 | 2.0–7.0 |
 | Saturn | ↳ Mundilfari | 148 | 11.656–27.259 | 0.026–0.633 | 157.10–172.00 | 14.89–17.61 | 2.0–7.0 |
+| Saturn | ↳ Narvi | 9 | 17.261–24.709 | 0.124–0.564 | 136.50–146.20 | 14.89–17.61 | 2.0–7.0 |
 | Saturn | ↳ Phoebe | 32 | 12.929–26.797 | 0.098–0.517 | 172.10–177.70 | 12.84–17.61 | 2.0–213.0 |
+| Saturn | ↳ Skathi | 7 | 12.823–19.997 | 0.104–0.909 | 148.90–151.60 | 14.60–17.00 | 2.0–8.0 |
 | Saturn | Gallic | 19 | 16.329–19.570 | 0.441–0.565 | 34.60–40.10 | 11.59–17.61 | 2.0–32.0 |
 | Saturn | Other Prograde | 1 | 23.338–23.338 | 0.071–0.071 | 37.40–37.40 | 16.73–16.73 | 3.0–3.0 |
 | Uranus | Other Retrograde | 8 | 4.276–20.421 | 0.144–0.579 | 146.80–169.20 | 8.23–14.81 | 7.2–150.0 |
@@ -68,7 +70,7 @@
 | `S/2023 S 50` | published | Norse (Mundilfari) | 11.656 | 0.2630 | 166.10 | 166.32 | 469.8 | 16.90 | 2.00 | SAT455 |
 | `S/2023 S 6` | published | Inuit (Kiviuq) | 11.953 | 0.3360 | 47.40 | 47.35 | 487.9 | 16.40 | 3.00 | SAT455 |
 | `S/2023 S 7` | published | Inuit (Kiviuq) | 12.134 | 0.2840 | 44.70 | 44.65 | 499.0 | 15.90 | 4.00 | SAT455 |
-| `S/2023 S 38` | published | Norse | 12.823 | 0.9090 | 149.20 | 149.29 | 546.3 | 17.00 | 2.00 | SAT455 |
+| `S/2023 S 38` | published | Norse (Skathi) | 12.823 | 0.9090 | 149.20 | 149.29 | 546.3 | 17.00 | 2.00 | SAT455 |
 | `Phoebe` | published | Norse (Phoebe) | 12.929 | 0.1640 | 175.20 | 175.20 | 550.3 | — | 213.00 | SAT441 |
 | `S/2023 S 9` | published | Norse (Phoebe) | 13.168 | 0.1410 | 172.20 | 172.61 | 564.1 | 16.70 | 2.00 | SAT455 |
 | `S/2006 S 20` | published | Norse (Phoebe) | 13.194 | 0.2060 | 173.10 | 173.56 | 565.8 | 16.73 | 3.00 | SAT457 |
@@ -82,7 +84,7 @@
 | `S/2006 S 22` | published | Norse (Mundilfari) | 15.110 | 0.2460 | 172.00 | 172.39 | 693.4 | 16.73 | 3.00 | SAT455 |
 | `S/2023 S 13` | published | Norse (Mundilfari) | 15.193 | 0.1790 | 168.50 | 168.77 | 699.2 | 16.60 | 3.00 | SAT455 |
 | `S/2023 S 10` | published | Norse (Mundilfari) | 15.500 | 0.3020 | 163.00 | 163.18 | 720.5 | 16.70 | 2.00 | SAT455 |
-| `Skathi` | published | Norse | 15.575 | 0.2810 | 151.60 | 151.70 | 725.7 | 14.60 | 8.00 | SAT456 |
+| `Skathi` | published | Norse (Skathi) | 15.575 | 0.2810 | 151.60 | 151.70 | 725.7 | 14.60 | 8.00 | SAT456 |
 | `S/2023 S 12` | published | Norse (Mundilfari) | 15.806 | 0.6010 | 168.80 | 169.08 | 741.9 | 16.90 | 2.00 | SAT455 |
 | `S/2007 S 5` | published | Norse (Mundilfari) | 15.836 | 0.1040 | 158.40 | 158.54 | 744.0 | 17.61 | 2.00 | SAT457 |
 | `S/2007 S 7` | published | Norse (Mundilfari) | 15.932 | 0.2170 | 169.30 | 169.59 | 750.8 | 17.61 | 2.00 | SAT457 |
@@ -104,12 +106,12 @@
 | `S/2007 S 8` | published | Gallic | 17.049 | 0.4900 | 36.20 | 36.13 | 831.2 | 17.61 | 2.00 | SAT457 |
 | `S/2004 S 29` | published | Gallic | 17.064 | 0.4850 | 38.60 | 38.53 | 832.3 | 16.10 | 4.00 | SAT456 |
 | `S/2019 S 3` | published | Norse (Mundilfari) | 17.077 | 0.2480 | 166.90 | 167.13 | 833.2 | 17.61 | 2.00 | SAT457 |
-| `S/2020 S 17` | published | Norse | 17.094 | 0.3780 | 148.90 | 148.99 | 834.4 | 16.73 | 3.00 | SAT455 |
+| `S/2020 S 17` | published | Norse (Skathi) | 17.094 | 0.3780 | 148.90 | 148.99 | 834.4 | 16.73 | 3.00 | SAT455 |
 | `S/2023 S 53` | published | Norse (Mundilfari) | 17.181 | 0.1030 | 171.20 | 171.56 | 840.8 | 16.80 | 2.00 | SAT459 |
 | `S/2023 S 58` | published | Norse (Mundilfari) | 17.206 | 0.0930 | 169.60 | 169.90 | 842.7 | 16.87 | 2.81 | SAT459 |
-| `S/2023 S 20` | published | Norse | 17.261 | 0.4420 | 136.50 | 136.56 | 846.8 | 16.70 | 2.00 | SAT455 |
+| `S/2023 S 20` | published | Norse (Narvi) | 17.261 | 0.4420 | 136.50 | 136.56 | 846.8 | 16.70 | 2.00 | SAT455 |
 | `S5606a` | extra public | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 1,000-yr N-body |
-| `S8632a` | extra public | Norse | 17.297 | 0.1039 | 150.33 | 150.51 | 849.3 | 16.06 | 4.08 | 1,000-yr N-body |
+| `S8632a` | extra public | Norse (Skathi) | 17.297 | 0.1039 | 150.33 | 150.51 | 849.3 | 16.06 | 4.08 | 1,000-yr N-body |
 | `S/2019 S 29` | published | Gallic | 17.354 | 0.4410 | 37.70 | 37.63 | 853.6 | 16.73 | 3.00 | SAT455 |
 | `S/2023 S 18` | published | Gallic | 17.382 | 0.4480 | 36.70 | 36.63 | 855.7 | 16.80 | 2.00 | SAT455 |
 | `S/2023 S 17` | published | Gallic | 17.385 | 0.4980 | 35.90 | 35.83 | 855.9 | 17.10 | 2.00 | SAT455 |
@@ -145,12 +147,12 @@
 | `S/2006 S 24` | published | Norse (Mundilfari) | 18.211 | 0.3520 | 165.90 | 166.12 | 917.6 | 17.61 | 2.00 | SAT455 |
 | `Tarvos` | published | Gallic | 18.217 | 0.5220 | 37.80 | 37.73 | 918.0 | 13.23 | 15.00 | SAT456 |
 | `S/2020 S 4` | published | Gallic | 18.236 | 0.4960 | 40.10 | 40.04 | 919.5 | 17.61 | 2.00 | SAT457 |
-| `S/2023 S 30` | published | Norse | 18.238 | 0.4930 | 142.40 | 142.47 | 919.7 | 16.70 | 2.00 | SAT455 |
+| `S/2023 S 30` | published | Norse (Narvi) | 18.238 | 0.4930 | 142.40 | 142.47 | 919.7 | 16.70 | 2.00 | SAT455 |
 | `S/2004 S 42` | published | Norse (Mundilfari) | 18.241 | 0.1580 | 165.70 | 165.91 | 919.9 | 17.61 | 2.00 | SAT457 |
 | `S/2023 S 15` | published | Norse (Mundilfari) | 18.241 | 0.5490 | 161.90 | 162.07 | 919.9 | 16.80 | 2.00 | SAT455 |
 | `S/2004 S 58` | published | Inuit (Siarnaq) | 18.255 | 0.2490 | 45.70 | 45.65 | 920.8 | 16.10 | 4.00 | SAT455 |
 | `S/2006 S 23` | published | Inuit (Siarnaq) | 18.270 | 0.1900 | 43.80 | 43.74 | 921.9 | 16.73 | 3.00 | SAT455 |
-| `Hyrrokkin` | published | Norse | 18.341 | 0.3360 | 149.90 | 149.99 | 927.5 | 14.60 | 8.00 | SAT456 |
+| `Hyrrokkin` | published | Norse (Skathi) | 18.341 | 0.3360 | 149.90 | 149.99 | 927.5 | 14.60 | 8.00 | SAT456 |
 | `S/2023 S 24` | published | Norse (Mundilfari) | 18.352 | 0.3740 | 169.70 | 170.00 | 928.2 | 16.70 | 2.00 | SAT455 |
 | `Greip` | published | Norse (Phoebe) | 18.380 | 0.3170 | 174.20 | 174.76 | 930.4 | 15.22 | 6.00 | SAT456 |
 | `S/2020 S 5` | published | Inuit (Siarnaq) | 18.391 | 0.2200 | 48.20 | 48.15 | 931.2 | 17.61 | 2.00 | SAT457 |
@@ -178,7 +180,7 @@
 | `Gridr` | published | Norse (Mundilfari) | 19.251 | 0.1870 | 163.90 | 164.09 | 997.3 | 16.10 | 4.00 | SAT456 |
 | `Bergelmir` | published | Norse (Mundilfari) | 19.268 | 0.1450 | 158.80 | 158.94 | 998.6 | 15.22 | 6.00 | SAT456 |
 | `Jarnsaxa` | published | Norse (Mundilfari) | 19.273 | 0.2180 | 163.00 | 163.18 | 999.1 | 15.22 | 6.00 | SAT456 |
-| `Narvi` | published | Norse | 19.285 | 0.4410 | 142.20 | 142.27 | 999.9 | 14.89 | 7.00 | SAT456 |
+| `Narvi` | published | Norse (Narvi) | 19.285 | 0.4410 | 142.20 | 142.27 | 999.9 | 14.89 | 7.00 | SAT456 |
 | `S/2023 S 44` | published | Norse (Mundilfari) | 19.292 | 0.4340 | 167.40 | 167.64 | 1000.5 | 16.60 | 3.00 | SAT455 |
 | `Suttungr` | published | Norse (Phoebe) | 19.392 | 0.1160 | 175.70 | 176.49 | 1008.2 | 14.89 | 7.00 | SAT456 |
 | `S/2020 S 22` | published | Norse (Mundilfari) | 19.443 | 0.0590 | 161.30 | 161.46 | 1012.2 | 16.73 | 3.00 | SAT455 |
@@ -192,14 +194,14 @@
 | `S/2006 S 11` | published | Norse (Phoebe) | 19.712 | 0.1430 | 174.10 | 174.65 | 1033.4 | 17.61 | 2.00 | SAT457 |
 | `S/2004 S 12` | published | Norse (Mundilfari) | 19.801 | 0.3370 | 164.70 | 164.90 | 1040.4 | 16.10 | 4.00 | SAT457 |
 | `S/2020 S 23` | published | Norse (Mundilfari) | 19.802 | 0.0890 | 165.00 | 165.20 | 1040.4 | 16.73 | 3.00 | SAT455 |
-| `S/2023 S 27` | published | Norse | 19.820 | 0.6520 | 151.10 | 151.20 | 1041.9 | 16.50 | 3.00 | SAT455 |
+| `S/2023 S 27` | published | Norse (Skathi) | 19.820 | 0.6520 | 151.10 | 151.20 | 1041.9 | 16.50 | 3.00 | SAT455 |
 | `Eggther` | published | Norse (Mundilfari) | 19.845 | 0.1570 | 165.00 | 165.20 | 1043.8 | 16.10 | 4.00 | SAT456 |
 | `S/2023 S 28` | published | Norse (Mundilfari) | 19.881 | 0.5750 | 168.70 | 168.97 | 1046.6 | 16.90 | 2.00 | SAT455 |
 | `S/2023 S 37` | published | Norse (Phoebe) | 19.890 | 0.2150 | 172.30 | 172.71 | 1047.4 | 16.90 | 2.00 | SAT455 |
 | `S/2023 S 26` | published | Norse (Mundilfari) | 19.894 | 0.3060 | 163.90 | 164.09 | 1047.8 | 16.90 | 2.00 | SAT455 |
 | `S/2019 S 36` | published | Norse (Mundilfari) | 19.903 | 0.1610 | 166.90 | 167.13 | 1048.4 | 16.80 | 2.00 | SAT455 |
 | `S/2006 S 13` | published | Norse (Mundilfari) | 19.953 | 0.3130 | 162.00 | 162.17 | 1052.3 | 17.61 | 2.00 | SAT457 |
-| `S/2019 S 37` | published | Norse | 19.997 | 0.4040 | 149.90 | 149.99 | 1055.8 | 16.70 | 2.00 | SAT455 |
+| `S/2019 S 37` | published | Norse (Skathi) | 19.997 | 0.4040 | 149.90 | 149.99 | 1055.8 | 16.70 | 2.00 | SAT455 |
 | `S/2023 S 29` | published | Norse (Phoebe) | 20.042 | 0.1410 | 172.20 | 172.61 | 1059.4 | 16.70 | 2.00 | SAT455 |
 | `S/2023 S 59` | published | Norse (Mundilfari) | 20.064 | 0.4670 | 169.50 | 169.80 | 1061.0 | 16.92 | 2.74 | SAT459 |
 | `S/2007 S 9` | published | Norse (Mundilfari) | 20.175 | 0.3600 | 159.30 | 159.44 | 1069.8 | 17.61 | 2.00 | SAT457 |
@@ -207,7 +209,7 @@
 | `S/2019 S 8` | published | Norse (Phoebe) | 20.287 | 0.3110 | 172.80 | 173.24 | 1078.9 | 17.61 | 2.00 | SAT457 |
 | `Farbauti` | published | Norse (Kari) | 20.291 | 0.2490 | 156.20 | 156.32 | 1079.1 | 15.62 | 5.00 | SAT456 |
 | `Thrymr` | published | Norse (Phoebe) | 20.331 | 0.4670 | 175.00 | 175.66 | 1082.2 | 14.89 | 7.00 | SAT456 |
-| `Bestla` | published | Norse | 20.338 | 0.4860 | 138.30 | 138.36 | 1082.9 | 14.89 | 7.00 | SAT456 |
+| `Bestla` | published | Norse (Narvi) | 20.338 | 0.4860 | 138.30 | 138.36 | 1082.9 | 14.89 | 7.00 | SAT456 |
 | `S/2023 S 48` | published | Norse (Mundilfari) | 20.347 | 0.1032 | 169.57 | 169.46 | 1083.6 | 16.60 | 3.00 | 1,000-yr N-body refit |
 | `S/2019 S 9` | published | Norse (Mundilfari) | 20.360 | 0.4330 | 159.50 | 159.65 | 1084.6 | 17.61 | 2.00 | SAT457 |
 | `S/2023 S 32` | published | Norse (Mundilfari) | 20.454 | 0.0370 | 169.80 | 170.11 | 1092.2 | 17.20 | 2.00 | SAT455 |
@@ -215,7 +217,7 @@
 | `S/2023 S 57` | published | Norse (Mundilfari) | 20.536 | 0.2450 | 168.00 | 168.26 | 1098.8 | 17.20 | 2.00 | SAT459 |
 | `Angrboda` | published | Norse (Phoebe) | 20.591 | 0.2160 | 177.70 | 180.00 | 1103.2 | 16.73 | 3.00 | SAT456 |
 | `S/2020 S 24` | published | Norse (Mundilfari) | 20.618 | 0.2300 | 159.60 | 159.75 | 1105.4 | 16.80 | 2.00 | SAT455 |
-| `S/2019 S 11` | published | Norse | 20.664 | 0.5130 | 144.60 | 144.68 | 1109.1 | 17.61 | 2.00 | SAT457 |
+| `S/2019 S 11` | published | Norse (Narvi) | 20.664 | 0.5130 | 144.60 | 144.68 | 1109.1 | 17.61 | 2.00 | SAT457 |
 | `Aegir` | published | Norse (Mundilfari) | 20.664 | 0.2550 | 166.10 | 166.32 | 1109.1 | 15.22 | 6.00 | SAT456 |
 | `S/2019 S 10` | published | Norse (Mundilfari) | 20.700 | 0.2480 | 163.90 | 164.09 | 1112.0 | 17.61 | 2.00 | SAT457 |
 | `Beli` | published | Norse (Mundilfari) | 20.704 | 0.0870 | 158.90 | 159.04 | 1112.3 | 16.73 | 3.00 | SAT456 |
@@ -237,14 +239,14 @@
 | `S/2004 S 7` | published | Norse (Mundilfari) | 21.328 | 0.5110 | 164.80 | 165.00 | 1162.9 | 15.60 | 5.00 | SAT457 |
 | `S/2006 S 3` | published | Norse (Kari) | 21.353 | 0.4320 | 156.10 | 156.22 | 1165.0 | 15.62 | 5.00 | SAT457 |
 | `S/2005 S 5` | published | Norse (Mundilfari) | 21.365 | 0.5880 | 169.50 | 169.80 | 1166.0 | 17.61 | 2.00 | SAT457 |
-| `S/2020 S 47` | published | Norse | 21.397 | 0.5640 | 146.10 | 146.18 | 1168.6 | 16.70 | 2.00 | SAT459 |
+| `S/2020 S 47` | published | Norse (Narvi) | 21.397 | 0.5640 | 146.10 | 146.18 | 1168.6 | 16.70 | 2.00 | SAT459 |
 | `Skrymir` | published | Norse (Phoebe) | 21.447 | 0.4370 | 175.60 | 176.37 | 1172.7 | 16.10 | 4.00 | SAT456 |
 | `S/2023 S 33` | published | Norse (Kari) | 21.622 | 0.6650 | 155.80 | 155.92 | 1187.1 | 16.80 | 2.00 | SAT455 |
 | `S/2006 S 16` | published | Norse (Mundilfari) | 21.721 | 0.2040 | 164.10 | 164.29 | 1195.1 | 17.61 | 2.00 | SAT457 |
 | `S/2023 S 49` | published | Norse (Mundilfari) | 21.767 | 0.0260 | 171.70 | 172.08 | 1199.0 | 16.70 | 2.00 | SAT455 |
 | `S/2020 S 30` | published | Norse (Kari) | 21.791 | 0.6010 | 154.20 | 154.31 | 1201.0 | 16.70 | 2.00 | SAT455 |
 | `S/2006 S 15` | published | Norse (Mundilfari) | 21.800 | 0.1170 | 161.10 | 161.26 | 1201.7 | 17.61 | 2.00 | SAT457 |
-| `S/2020 S 27` | published | Norse | 21.802 | 0.2550 | 145.30 | 145.38 | 1202.0 | 16.40 | 3.00 | SAT455 |
+| `S/2020 S 27` | published | Norse (Narvi) | 21.802 | 0.2550 | 145.30 | 145.38 | 1202.0 | 16.40 | 3.00 | SAT455 |
 | `S/2023 S 42` | published | Norse (Mundilfari) | 21.837 | 0.0590 | 166.70 | 166.93 | 1204.8 | 16.70 | 2.00 | SAT455 |
 | `S/2004 S 28` | published | Norse (Mundilfari) | 21.866 | 0.1590 | 167.90 | 168.16 | 1207.2 | 16.10 | 4.00 | SAT457 |
 | `S/2020 S 32` | published | Norse (Mundilfari) | 21.884 | 0.5020 | 169.10 | 169.38 | 1208.8 | 16.70 | 2.00 | SAT455 |
@@ -265,7 +267,7 @@
 | `S/2004 S 49` | published | Norse (Mundilfari) | 22.399 | 0.4530 | 159.80 | 159.95 | 1251.7 | 17.61 | 2.00 | SAT457 |
 | `S/2020 S 34` | published | Norse (Mundilfari) | 22.436 | 0.1540 | 160.60 | 160.75 | 1254.6 | 16.73 | 3.00 | SAT455 |
 | `S/2020 S 31` | published | Norse (Mundilfari) | 22.457 | 0.2380 | 163.80 | 163.99 | 1256.5 | 16.50 | 3.00 | SAT455 |
-| `S/2023 S 52` | published | Norse | 22.528 | 0.1240 | 146.20 | 146.28 | 1262.3 | 16.90 | 2.00 | SAT459 |
+| `S/2023 S 52` | published | Norse (Narvi) | 22.528 | 0.1240 | 146.20 | 146.28 | 1262.3 | 16.90 | 2.00 | SAT459 |
 | `S/2023 S 43` | published | Norse (Mundilfari) | 22.564 | 0.2640 | 170.30 | 170.62 | 1265.6 | 16.40 | 3.00 | SAT455 |
 | `S/2019 S 17` | published | Norse (Kari) | 22.723 | 0.5460 | 155.50 | 155.62 | 1279.0 | 16.73 | 3.00 | SAT457 |
 | `Surtur` | published | Norse (Mundilfari) | 22.748 | 0.4480 | 168.40 | 168.67 | 1281.1 | 15.22 | 6.00 | SAT456 |
@@ -298,7 +300,7 @@
 | `S/2004 S 34` | published | Norse (Mundilfari) | 24.146 | 0.2790 | 168.30 | 168.56 | 1400.9 | 16.73 | 3.00 | SAT456 |
 | `S/2020 S 39` | published | Norse (Mundilfari) | 24.262 | 0.3050 | 160.10 | 160.25 | 1411.1 | 16.70 | 2.00 | SAT455 |
 | `S/2019 S 41` | published | Norse (Mundilfari) | 24.494 | 0.2570 | 157.10 | 157.23 | 1431.3 | 16.90 | 2.00 | SAT455 |
-| `S/2023 S 46` | published | Norse | 24.709 | 0.3360 | 143.20 | 143.27 | 1450.3 | 16.80 | 2.00 | SAT455 |
+| `S/2023 S 46` | published | Norse (Narvi) | 24.709 | 0.3360 | 143.20 | 143.27 | 1450.3 | 16.80 | 2.00 | SAT455 |
 | `Fornjot` | published | Norse (Mundilfari) | 24.937 | 0.2130 | 170.00 | 170.31 | 1470.4 | 15.22 | 6.00 | SAT456 |
 | `S/2023 S 47` | published | Norse (Mundilfari) | 25.102 | 0.1010 | 162.50 | 162.67 | 1485.0 | 17.00 | 2.00 | SAT455 |
 | `S/2004 S 51` | published | Norse (Mundilfari) | 25.207 | 0.2010 | 171.20 | 171.56 | 1494.4 | 16.73 | 3.00 | SAT457 |
