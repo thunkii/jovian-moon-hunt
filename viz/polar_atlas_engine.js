@@ -616,20 +616,20 @@
     `).join("");
 
     const rows = [];
-    if (m.x) {
+    if (m.nobs != null) {
+      const epoch = m.x ? "Fit epoch" : "Orbit epoch";
       const arc = m.arc >= 365 ? `${(m.arc / 365.25).toFixed(1)} yr (${m.arc.toFixed(0)} d)` : `${m.arc.toFixed(1)} d`;
+      const rms = m.rms != null ? `${m.rms.toFixed(3)}″` : "no local fit";
       rows.push(
-        ["Fit epoch / opp.", `${m.ep} / ${m.opp ?? "—"}`],
+        [`${epoch} / oppositions`, `${m.ep} / ${m.opp ?? "—"}`],
         ["Observational arc", arc],
         ["Date span", m.span || "—"],
-        ["Obs / 2D RMS", `${m.nobs} obs · ${m.rms != null ? m.rms.toFixed(3) + "″" : "—"}`],
+        ["Obs / 2D RMS", `${m.nobs} obs · ${rms}`],
       );
     } else {
-      if (m.eph) rows.push(["JPL ephemeris", `${m.eph} (${m.frame})`]);
-      if (m.ep) rows.push(["Element epoch", m.ep]);
-      if (m.year) rows.push(["Discovery year", String(m.year)]);
+      rows.push(["Orbit epoch", m.ep || "—"], ["Local astrometry", "Not available"]);
     }
-    rows.push(["Abs. mag H<sub>V</sub>", m.H != null ? m.H.toFixed(2) : "—"]);
+    rows.push(["Est. abs. mag H<sub>V</sub>", m.H != null ? m.H.toFixed(2) : "—"]);
     let htmlRows = rows.map(([label, value]) => `
       <div class="flex flex-wrap justify-between gap-x-2"><span>${label}</span><span class="font-mono text-[var(--foreground)]">${escapeText(value)}</span></div>
     `).join("");

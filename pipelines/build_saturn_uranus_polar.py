@@ -82,6 +82,92 @@ def load_satobs_provisionals(planet_char):
     return prov
 
 
+def jd_to_iso_date(jd):
+    z = math.floor(jd + 0.5)
+    if z < 2299161:
+        a = z
+    else:
+        alpha = math.floor((z - 1867216.25) / 36524.25)
+        a = z + 1 + alpha - alpha // 4
+    b = a + 1524
+    c = math.floor((b - 122.1) / 365.25)
+    d = math.floor(365.25 * c)
+    e = math.floor((b - d) / 30.6001)
+    day = b - d - math.floor(30.6001 * e)
+    month = e - 1 if e < 14 else e - 13
+    year = c - 4716 if month > 2 else c - 4715
+    return f"{year:04d}-{month:02d}-{day:02d}"
+
+
+def clean_epoch_date(epoch_str):
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})", str(epoch_str).strip())
+    return m.group(1) if m else str(epoch_str).strip()
+
+
+def load_satobs_coverage():
+    """Parse SatObs.txt.gz once for Saturn (S), Uranus (U), and Neptune (N) observation coverage."""
+    from collections import defaultdict
+
+    obs_by_key = defaultdict(set)
+    pat_num = re.compile(r"^([SUN])(\d{3})S")
+    pat_prov = re.compile(r"S([IJK])(\d{2})([SUN])(\d{2}|[A-Za-z]\d)0$")
+    with gzip.open(REPO / "work/other_tracklets/SatObs.txt.gz", "rt", errors="replace") as f:
+        for idx, line in enumerate(f):
+            if len(line) < 32:
+                continue
+            hdr = line[:12]
+            if not any(ch in hdr for ch in ("S", "U", "N")):
+                continue
+            keys = set()
+            m1 = pat_num.match(hdr)
+            if m1:
+                keys.add((m1.group(1), int(m1.group(2))))
+            m2 = pat_prov.search(hdr.rstrip())
+            if m2:
+                cent, yy, p, raw_idx = m2.groups()
+                yr = {"I": 18, "J": 19, "K": 20}[cent] * 100 + int(yy)
+                if raw_idx.isdigit():
+                    num_idx = int(raw_idx)
+                else:
+                    c0 = raw_idx[0]
+                    base = (ord(c0) - ord("A") + 10) if "A" <= c0 <= "Z" else (ord(c0) - ord("a") + 36)
+                    num_idx = base * 10 + int(raw_idx[1])
+                keys.add((p, f"S/{yr} {p} {num_idx}"))
+            if not keys:
+                continue
+            try:
+                y = int(line[15:19])
+                mo = int(line[20:22])
+                d = float(line[23:32])
+            except ValueError:
+                continue
+            jd = cal_to_jd(y, mo, d)
+            dt = f"{y:04d}-{mo:02d}-{int(d):02d}"
+            item = (idx, jd, dt)
+            for k in keys:
+                obs_by_key[k].add(item)
+    return obs_by_key
+
+
+def summarize_coverage(obs_by_key, planet_char, base_code, code_str, name):
+    code_n = int(code_str) if str(code_str).isdigit() else 0
+    pts_set = set()
+    if base_code + 1 <= code_n <= base_code + 99:
+        pts_set |= obs_by_key.get((planet_char, code_n - base_code), set())
+    pts_set |= obs_by_key.get((planet_char, name), set())
+    if not pts_set:
+        return None
+    pts = sorted(pts_set, key=lambda x: x[1])
+    jds = [p[1] for p in pts]
+    n_opp = 1 + sum(1 for a, b in zip(jds, jds[1:]) if b - a > 120.0)
+    return dict(
+        nobs=len(pts),
+        opp=n_opp,
+        arc=round(jds[-1] - jds[0], 1),
+        span=f"{pts[0][2]} to {pts[-1][2]}",
+    )
+
+
 def format_jpl_name(raw):
     # S2023_S_59 -> S/2023 S 59 ; S2023_U1 -> S/2023 U 1 ; S2002_N5 -> S/2002 N 5
     m = re.match(r"^S(\d{4})_([SUN])_?(\d+)$", raw)
@@ -398,7 +484,7 @@ def check_callout_overlaps(name, moons, config):
             print(f"  [OK] {name} small={small}: {len(boxes)} labels, 0 overlaps")
 
 
-def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec):
+def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
     SAT_ORB_POLE = orb_pole_ecl(2.489, 113.665)
     SAT_SPIN_RA, SAT_SPIN_DEC = 40.589, 83.537  # IAU Saturn north pole
     MAJOR = {"Mimas", "Enceladus", "Tethys", "Dione", "Rhea", "Titan", "Hyperion", "Iapetus"}
@@ -499,8 +585,13 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec):
             a=round(r["a_mkm"], 5), e=round(r["e"], 4),
             i=i_std, porb=i_porb, ecl=i_ecl, P=round(r["P_days"], 4),
             diameter=diam, measured=measured,
-            eph=r["eph"], frame=r["frame"], ep=r["epoch_str"],
+            eph=r["eph"], frame=r["frame"], ep=clean_epoch_date(r["epoch_str"]),
         )
+        if grp not in ("Major", "Inner"):
+            cov = summarize_coverage(obs_cov, "S", 600, r["code"], nm)
+            if cov:
+                row.update(cov)
+                row["rms"] = None
         if sg:
             row["sg"] = sg
         if hv is not None:
@@ -524,7 +615,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec):
             alias=", ".join(c["aliases"]),
             arc=c["arc_days"], nobs=c["n_obs"], opp=c["n_opp"],
             rms=c["rms_2d_arcsec"], span=f"{c['date_start']} to {c['date_end']}",
-            ep=f"JD {c['epoch_jdtdb']:.1f}",
+            ep=jd_to_iso_date(c["epoch_jdtdb"]),
             note=c["note"], links=c["links"],
         )
         extra.append(row)
@@ -557,7 +648,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec):
     return dict(extra=extra, known=known), config
 
 
-def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec):
+def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov):
     URA_ORB_POLE = orb_pole_ecl(0.773, 74.006)
     URA_SPIN_RA, URA_SPIN_DEC = 77.311, 15.175  # Right-hand spin/orbit pole (matches URA184 Laplace pole; 97.77 deg obliquity)
     MAJOR = {"Miranda", "Ariel", "Umbriel", "Titania", "Oberon"}
@@ -613,8 +704,13 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec):
             a=round(r["a_mkm"], 5), e=round(r["e"], 4),
             i=i_std, porb=i_porb, ecl=i_ecl, P=round(r["P_days"], 4),
             diameter=diam, measured=measured,
-            eph=r["eph"], frame=r["frame"], ep=r["epoch_str"],
+            eph=r["eph"], frame=r["frame"], ep=clean_epoch_date(r["epoch_str"]),
         )
+        if grp not in ("Major", "Inner"):
+            cov = summarize_coverage(obs_cov, "U", 700, r["code"], nm)
+            if cov:
+                row.update(cov)
+                row["rms"] = None
         if hv is not None:
             row["H"] = hv
         if alias:
@@ -636,7 +732,7 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec):
             arc=c["arc_days"], nobs=c["n_obs"], opp=c["n_opp"],
             rms=c["rms_2d_arcsec"],
             span=f"{c['date_start']} to {c['date_end']}",
-            ep=f"JD {c['epoch_jdtdb']:.1f}",
+            ep=jd_to_iso_date(c["epoch_jdtdb"]),
             note=c["note"],
             links=c["links"],
         )
@@ -670,7 +766,7 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec):
     return dict(extra=extra, known=known), config
 
 
-def build_neptune(jpl_nep, phys, shep_nep):
+def build_neptune(jpl_nep, phys, shep_nep, obs_cov):
     NEP_ORB_POLE = orb_pole_ecl(1.770, 131.784)
     NEP_SPIN_RA, NEP_SPIN_DEC = 299.36, 43.46  # IAU Neptune north pole (28.32 deg obliquity)
     SAO_GROUP = {"Sao", "S/2002 N 5", "Laomedeia"}
@@ -728,8 +824,13 @@ def build_neptune(jpl_nep, phys, shep_nep):
             a=round(r["a_mkm"], 5), e=round(r["e"], 4),
             i=i_std, porb=i_porb, ecl=i_ecl, P=round(r["P_days"], 4),
             diameter=diam, measured=measured,
-            eph=r["eph"], frame=r["frame"], ep=r["epoch_str"],
+            eph=r["eph"], frame=r["frame"], ep=clean_epoch_date(r["epoch_str"]),
         )
+        if grp not in ("Major", "Inner"):
+            cov = summarize_coverage(obs_cov, "N", 800, r["code"], nm)
+            if cov:
+                row.update(cov)
+                row["rms"] = None
         if hv is not None:
             row["H"] = hv
         if alias:
@@ -987,6 +1088,7 @@ def main():
     shep_nep = parse_sheppard("sheppard_neptune.html")
     outer_extras = json.loads(OUTER_EXTRAS.read_text(encoding="utf-8"))
     vec = np.load(VEC_NPZ)
+    obs_cov = load_satobs_coverage()
 
     print(f"Parsed JPL SSD: {len(jpl_sat)} Saturn, {len(jpl_ura)} Uranus (dedup), {len(jpl_nep)} Neptune")
     print(f"Parsed Sheppard: {len(shep_sat)} Saturn keys, {len(shep_ura)} Uranus keys, {len(shep_nep)} Neptune keys")
@@ -1007,7 +1109,7 @@ def main():
         return "".join(parts)
 
     # SATURN
-    sat_payload, sat_cfg = build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec)
+    sat_payload, sat_cfg = build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov)
     sat_nav = nav_html("Saturn")
     sat_modes = (
         '<option value="i">Mean · Laplace / Ecliptic</option>'
@@ -1029,7 +1131,7 @@ def main():
     sat_out.write_text(sat_html, encoding="utf-8")
 
     # URANUS
-    ura_payload, ura_cfg = build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec)
+    ura_payload, ura_cfg = build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov)
     ura_nav = nav_html("Uranus")
     ura_modes = (
         '<option value="i">Mean · Laplace / Ecliptic</option>'
@@ -1051,7 +1153,7 @@ def main():
     ura_out.write_text(ura_html, encoding="utf-8")
 
     # NEPTUNE
-    nep_payload, nep_cfg = build_neptune(jpl_nep, phys, shep_nep)
+    nep_payload, nep_cfg = build_neptune(jpl_nep, phys, shep_nep, obs_cov)
     nep_nav = nav_html("Neptune")
     nep_modes = (
         '<option value="i">Mean · Equatorial / Ecliptic</option>'

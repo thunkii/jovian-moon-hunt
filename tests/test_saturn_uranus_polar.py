@@ -268,7 +268,16 @@ class SaturnUranusPolarTest(unittest.TestCase):
         for p in (SAT_HTML, URA_HTML, NEP_HTML):
             ptxt = p.read_text(encoding="utf-8")
             self.assertIn('`Diameter ${m.measured ? "" : "≈ "}${m.diameter} km`', ptxt)
-            self.assertIn("Other designations", ptxt)
+            for label in (
+                " / oppositions",
+                "Observational arc",
+                "Date span",
+                "Obs / 2D RMS",
+                "no local fit",
+                "Est. abs. mag H<sub>V</sub>",
+                "Other designations",
+            ):
+                self.assertIn(label, ptxt)
             self.assertNotIn("Mean frame", ptxt)
             self.assertNotIn("Also designated", ptxt)
         # Verify <= 1 anchor per family and enriched designations on SUN
@@ -279,6 +288,16 @@ class SaturnUranusPolarTest(unittest.TestCase):
             by_name = {m["n"]: m for m in raw["known"] + raw["extra"]}
             anchor_groups = [by_name[a["name"]]["g"] for a in cfg["anchors"]]
             self.assertEqual(len(anchor_groups), len(set(anchor_groups)), f"Multiple anchors in same family for {cfg['slug']}")
+            for m in raw["known"]:
+                self.assertRegex(m["ep"], r"^\d{4}-\d{2}-\d{2}$", f"{m['n']} bad ep={m['ep']}")
+                if m["g"] in ("Major", "Inner"):
+                    self.assertNotIn("nobs", m, m["n"])
+                else:
+                    self.assertGreater(m["nobs"], 0, m["n"])
+                    self.assertGreaterEqual(m["opp"], 1, m["n"])
+                    self.assertGreaterEqual(m["arc"], 0, m["n"])
+                    self.assertIn(" to ", m["span"], m["n"])
+                    self.assertIsNone(m["rms"], m["n"])
         self.assertIn("Saturn IX", {m["n"]: m for m in sat_raw["known"]}["Phoebe"]["alias"])
         ura_by = {m["n"]: m for m in ura_raw["known"] + ura_raw["extra"]}
         self.assertIn("Uranus XVI", ura_by["Caliban"]["alias"])
