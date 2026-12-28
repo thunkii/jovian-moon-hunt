@@ -469,7 +469,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertIn("m.links && m.links.length", jup)
         jup_raw = json.loads(jup.split("const RAW = ")[1].split(";\n", 1)[0])
         local_only = {"S229424", "j4c0371", "j1c0071"}
-        self.assertEqual(len(jup_raw["extra"]), 19)
+        self.assertEqual(len(jup_raw["extra"]), 20)
         for m in jup_raw["extra"]:
             if m["n"] in local_only:
                 self.assertNotIn("links", m, m["n"])

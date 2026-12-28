@@ -70,6 +70,9 @@ EXTRA_LINKS = {
     "j005c5": [
         {"label": "Skydex JML001 (M. Lee)", "url": "https://skydex.org/u1-jovian-link"},
     ],
+    "S039419": [
+        {"label": "Skydex (P. Friend)", "url": "https://skydex.org/jupiter-irregular-moon-candidate-2003-2011"},
+    ],
 }
 
 JUPITER_PROVISIONALS = {

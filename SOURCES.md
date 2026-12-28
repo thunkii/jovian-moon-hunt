@@ -1,14 +1,14 @@
 # External Public Moon Candidate Sources
 
-This document attributes the **16 additional multi-opposition Jovian irregular moon candidates** discovered or linked by other researchers and shared publicly, plus **three additional ITF + archival linkages** found in this project (`S229424`, `j4c0371`, `j1c0071`; pending collaborator review). They are included in:
+This document attributes the **17 additional multi-opposition Jovian irregular moon candidates** discovered or linked by other researchers and shared publicly, plus **three additional ITF + archival linkages** found in this project (`S229424`, `j4c0371`, `j1c0071`; pending collaborator review). They are included in:
 
 - **Orbit explorer (marked with squares `■`):** [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html) (both 3D Orbits and 2D Polar Atlas)
-- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt) (`563` lines, `545` records, `19` blocks, 80-column MPC format)
+- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt) (`583` lines, `564` records, `20` blocks, 80-column MPC format)
 - **Catalog & 1,000-yr mean elements:** [`catalog/`](catalog/) ([`multi_opp_moons_catalog.csv`](catalog/multi_opp_moons_catalog.csv), [`multi_opp_moons_catalog.json`](catalog/multi_opp_moons_catalog.json), [`mean_elements_1000yr.csv`](catalog/mean_elements_1000yr.csv), [`mean_elements_1000yr.json`](catalog/mean_elements_1000yr.json), [`MEAN_ELEMENTS_1000YR.md`](catalog/MEAN_ELEMENTS_1000YR.md))
 
 ---
 
-## Summary Table (19 Candidates)
+## Summary Table (20 Candidates)
 
 Local names use the earliest ITF tracklet in each linkage by observation time, excluding archival precoveries. `as09c2b` and `S229424` were previously listed as `K1054c1` and `JMRDS12`, respectively.
 
@@ -30,6 +30,7 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 | `j1c0091` | `JD-30932A4A89-B` | Carme | 6 | 37 | 7207.0 | 2005-03–2024-12 | 0.241″ | 17.08 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `JD-30932A4A89-B`](https://sso.fullnode.pro/n-sats/jd-30932a4a89-b/) |
 | `as02c2b` | `J-F303DF` | Carme | 7 | 22 | 8364.8 | 2003-02–2026-01 | 0.308″ | 17.42 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `J-F303DF`](https://sso.fullnode.pro/n-sats/j-f303df/) |
 | `j005c5` | `JML001` (formerly `U1`) | Carme | 8 | 41 | 7128.7 | 2003-02–2022-09 | 0.212″ | 17.57 | [Skydex `JML001`](https://skydex.org/u1-jovian-link) |
+| `S039419` | `S039419` (`A200001`) | Pasiphae | 4 | 19 | 5554.7 | 2003-02–2018-05 | 0.305″ | 17.73 | [Skydex (P. Friend)](https://skydex.org/jupiter-irregular-moon-candidate-2003-2011) |
 | `S229424` | `JMRDS12` / `j1c142b` / `j3131c5` | Carme | 4 | 33 | 5613.8 | 2010-09–2026-01 | 0.535″ | 17.62 | This project (ITF + 2011 CFHT; pending review) |
 | `j4c0371` | `j3c115a` / `j2055c2` | Ananke (Hermippe) | 4 | 17 | 5646.7 | 2010-07–2025-12 | 0.434″ | 17.30 | This project (ITF + 2010 CFHT; pending review) |
 | `j1c0071` | `K705616` / `j1c125a` | Carme | 4 | 12 | 2398.4 | 2018-05–2024-12 | 0.182″ | 18.00 | This project (ITF + 2018 DECam; pending review) |
@@ -74,7 +75,12 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 - **Jovian candidate:**
   - **`j005c5`** (`JML001`, formerly `U1`, Carme group) — ITF tracklets: `j005c5` (`2011-10-20/22`, `304`, 5 obs), `jw35003` (`2018-05-12/19`, `807`/`304`, 4 obs), plus 28 archival CFHT/DECam positions (`2003–2022`, `positions.csv`) and 4 held-out `2009-08-22` CFHT MegaCam (`568`) positions (`test_y.csv`; `8` oppositions, `41` obs).
 
-### 6. This project — 3 additional ITF + archival linkages (Dec 24–25, 2026, pending collaborator review)
+### 6. Paul Friend — *Possible new moon of Jupiter, followed from 2003 to 2018* (Dec 28, 2026)
+- **Post:** https://skydex.org/jupiter-irregular-moon-candidate-2003-2011 · **Data/code:** https://github.com/macrogrants/skydex/tree/main/findings/code/jupiter-irregular-moon-candidate-2003-2011
+- **Jovian candidate:**
+  - **`S039419`** (`A200001`, Pasiphae group) — 2010-09-08 CFHT ITF tracklet (`S039419`, 5 pre-Gaia `568` obs; likely from Ashton, Beaudoin & Gladman 2020), linked and recovered via shift-and-stack across `2003`, `2010`, `2011` (`T14`), and `2018` (`W84`; `4` oppositions, `19` Gaia-DR3-calibrated positions, `2003-02-25`–`2018-05-12`).
+
+### 7. This project — 3 additional ITF + archival linkages (Dec 24–25, 2026, pending collaborator review)
 - **`S229424`** (Carme group, 4 oppositions, 33 obs, 2010–2026) — ITF tracklets: `S229424` (`2010-09-08`, `675`/`568`), `JMRDS12` (`2010-10-02`, `T14`), `j1c142b` (`2024-12-02/03`, `T09`), `j3131c5` (`2026-01-19/20/21`, `269`), plus 7 archival `2011-08-05` CFHT MegaCam (`T14`) detections.
 - **`j4c0371`** (Ananke group / Hermippe subgroup, 4 oppositions, 17 obs, 2010–2025) — 8 archival `2010-07-08` CFHT MegaCam (`T14`) detections, plus ITF tracklets: `j4c0371` (`2021-09-05/06`, `568`), `j3c115a` (`2024-12-02/03`, `T09`), `j2055c2` (`2025-12-23`, `269`).
 - **`j1c0071`** (Carme group, 4 oppositions, 12 obs, 2018–2024) — 2 archival `2018-05-11/12` DECam (`W84`) per-night stack centroids (from 8 + 6 frames), plus ITF tracklets: `j1c0071` (`2021-09-05/06`, `568`), `K705616` (`2022-08-30`, `807` — confirmed distinct from `S/2017 J 12`, separated by `138.3″` on `2022-08-30`), `j1c125a` (`2024-12-02/03`, `T09`).
@@ -82,9 +88,9 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 ---
 
 ## Astrometry & Fit Notes
-- [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt) contains the combined astrometry for all 19 candidates under their local names (`563` lines, `545` non-blank 80-column MPC records across 19 blocks).
+- [`data/astrometry/extra_unpublished_moons.txt`](data/astrometry/extra_unpublished_moons.txt) contains the combined astrometry for all 20 candidates under their local names (`583` lines, `564` non-blank 80-column MPC records across 20 blocks).
 - For **`j17E09a`**, **`j17W29a`**, and **`j17W59b`**, the catalog orbits and 1,000-year mean elements also incorporate additional public MPC ITF observations overlapping those tracklets (bringing their fitted counts to `34`, `40`, and `43` observations, respectively).
-- All 19 orbits were independently refit in `JupDynamics` (`DOP853`, common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
+- All 20 orbits were independently refit in `JupDynamics` (`DOP853`, common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
 
 ## Unreviewed Archival Extensions (Published Moons)
 The following archival precovery/recovery extensions of previously 2-opposition published moons are included provisionally in [`catalog/`](catalog/) and [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html), are **unreviewed / pending manual remeasurement**, and are **excluded from the MPC ADES submission package**:

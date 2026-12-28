@@ -1,7 +1,7 @@
 {
   "epoch_start": "2025-01-01 00:00 TDB (JD 2460676.5)",
   "span_years": 1000.0,
-  "n_moons": 158,
+  "n_moons": 159,
   "integrator": {
     "regular": "4th-order Yoshida, h=0.02 d, samp=2.0 d, mutually gravitating Galileans + J2/J4 + solar tide",
     "irregular": "4th-order Yoshida, h_out=2.0 d (substeps 0.5 d <12 Mkm, 1/32 d <4 Mkm/near moon), samp=4.0 d, explicit Ganymede+Callisto + Io/Europa quad + J2/J4 + Sun/Saturn/Uranus/Neptune tides"
@@ -2469,6 +2469,44 @@
       "e_osc": 0.5399924101115794,
       "i_ecl_osc_deg": 151.6824421961754,
       "diameter_km": 2.9,
+      "diameter_src": "albedo_0.04"
+    },
+    {
+      "name": "S039419",
+      "source": "extra_unpublished",
+      "group": "Pasiphae",
+      "subgroup": null,
+      "n_opp": 4,
+      "n_obs": 19,
+      "H_V": 17.73,
+      "status": 0,
+      "a_mean_mkm": 23.2477,
+      "P_mean_days": 724.14,
+      "e_mean": 0.3461,
+      "e_min": 0.1135,
+      "e_max": 0.613,
+      "i_ecl_mean_deg": 147.66,
+      "i_ecl_min_deg": 139.24,
+      "i_ecl_max_deg": 154.9,
+      "i_jorb_mean_deg": 147.64,
+      "i_jorb_min_deg": 140.35,
+      "i_jorb_max_deg": 153.73,
+      "i_eq_mean_deg": null,
+      "i_eq_min_deg": null,
+      "i_eq_max_deg": null,
+      "q_min_mkm": 8.592,
+      "Q_max_mkm": 37.42,
+      "hk_mean": -0.7848,
+      "w_jorb_min_deg": 0.0,
+      "w_jorb_max_deg": 360.0,
+      "kozai_lib_frac": 0.449,
+      "P_node_yr": 86.8,
+      "P_peri_yr": 97.2,
+      "min_jup_mkm": 11.438,
+      "a_osc_mkm": 22.566048744083076,
+      "e_osc": 0.32749297086003554,
+      "i_ecl_osc_deg": 144.80918421603434,
+      "diameter_km": 1.89,
       "diameter_src": "albedo_0.04"
     },
     {
@@ -6044,5 +6082,5 @@
       "diameter_src": "albedo_0.04"
     }
   ],
-  "photometry_note": "H_V from catalog or fits (73), JPL SSD for regular moons (8), and median IAU H-G (G=0.15) from cleaned SatObs (77). diameter_km = 2*radius_km for 16 measured moons in known_moons_elements.json, else (1329/sqrt(0.04))*10^(-H_V/5) (albedo p_V=0.04)."
+  "photometry_note": "H_V from catalog or fits (74), JPL SSD for regular moons (8), and median IAU H-G (G=0.15) from cleaned SatObs (77). diameter_km = 2*radius_km for 16 measured moons in known_moons_elements.json, else (1329/sqrt(0.04))*10^(-H_V/5) (albedo p_V=0.04)."
 }
