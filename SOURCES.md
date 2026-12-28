@@ -30,7 +30,7 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 | `j1c0091` | `JD-30932A4A89-B` | Carme | 6 | 37 | 7207.0 | 2005-03–2024-12 | 0.241″ | 17.08 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `JD-30932A4A89-B`](https://sso.fullnode.pro/n-sats/jd-30932a4a89-b/) |
 | `as02c2b` | `J-F303DF` | Carme | 7 | 22 | 8364.8 | 2003-02–2026-01 | 0.308″ | 17.42 | [Skydex](https://skydex.org/moonsearch-iii-jupiter-2003-2026) · [MoonSearch `J-F303DF`](https://sso.fullnode.pro/n-sats/j-f303df/) |
 | `j005c5` | `JML001` (formerly `U1`) | Carme | 8 | 41 | 7128.7 | 2003-02–2022-09 | 0.212″ | 17.57 | [Skydex `JML001`](https://skydex.org/u1-jovian-link) |
-| `S039419` | `S039419` (`A200001`) | Pasiphae | 4 | 19 | 5554.7 | 2003-02–2018-05 | 0.305″ | 17.73 | [Skydex (P. Friend)](https://skydex.org/jupiter-irregular-moon-candidate-2003-2011) |
+| `S039419` | `S039419` (`j03r94a19`) | Pasiphae | 4 | 19 | 5554.7 | 2003-02–2018-05 | 0.305″ | 17.73 | [Skydex (P. Friend)](https://skydex.org/jupiter-irregular-moon-candidate-2003-2011) |
 | `S229424` | `JMRDS12` / `j1c142b` / `j3131c5` | Carme | 4 | 33 | 5613.8 | 2010-09–2026-01 | 0.535″ | 17.62 | This project (ITF + 2011 CFHT; pending review) |
 | `j4c0371` | `j3c115a` / `j2055c2` | Ananke (Hermippe) | 4 | 17 | 5646.7 | 2010-07–2025-12 | 0.434″ | 17.30 | This project (ITF + 2010 CFHT; pending review) |
 | `j1c0071` | `K705616` / `j1c125a` | Carme | 4 | 12 | 2398.4 | 2018-05–2024-12 | 0.182″ | 18.00 | This project (ITF + 2018 DECam; pending review) |
@@ -78,7 +78,7 @@ Local names use the earliest ITF tracklet in each linkage by observation time, e
 ### 6. Paul Friend — *Possible new moon of Jupiter, followed from 2003 to 2018* (Dec 28, 2026)
 - **Post:** https://skydex.org/jupiter-irregular-moon-candidate-2003-2011 · **Data/code:** https://github.com/macrogrants/skydex/tree/main/findings/code/jupiter-irregular-moon-candidate-2003-2011
 - **Jovian candidate:**
-  - **`S039419`** (`A200001`, Pasiphae group) — 2010-09-08 CFHT ITF tracklet (`S039419`, 5 pre-Gaia `568` obs; likely from Ashton, Beaudoin & Gladman 2020), linked and recovered via shift-and-stack across `2003`, `2010`, `2011` (`T14`), and `2018` (`W84`; `4` oppositions, `19` Gaia-DR3-calibrated positions, `2003-02-25`–`2018-05-12`).
+  - **`S039419`** (`j03r94a19`, Pasiphae group) — 2010-09-08 CFHT ITF tracklet (`S039419`, 5 pre-Gaia `568` obs; confirmed as `j03r94a19` in Ashton, Beaudoin & Gladman 2020, Table 3), linked and recovered via shift-and-stack across `2003`, `2010`, `2011` (`T14`), and `2018` (`W84`; `4` oppositions, `19` Gaia-DR3-calibrated positions, `2003-02-25`–`2018-05-12`).
 
 ### 7. This project — 3 additional ITF + archival linkages (Dec 24–25, 2026, pending collaborator review)
 - **`S229424`** (Carme group, 4 oppositions, 33 obs, 2010–2026) — ITF tracklets: `S229424` (`2010-09-08`, `675`/`568`), `JMRDS12` (`2010-10-02`, `T14`), `j1c142b` (`2024-12-02/03`, `T09`), `j3131c5` (`2026-01-19/20/21`, `269`), plus 7 archival `2011-08-05` CFHT MegaCam (`T14`) detections.
