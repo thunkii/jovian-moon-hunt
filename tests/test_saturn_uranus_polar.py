@@ -328,6 +328,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
         ):
             self.assertIn(target, jup)
         self.assertNotIn("Also designated", jup)
+        self.assertNotIn("Mkm", jup)
         self.assertNotIn('MOONS.find(m => m.n === "JMRD263")', jup)
         jup_raw = json.loads(jup.split("const RAW = ")[1].split(";\n", 1)[0])
         jup_by = {m["n"]: m for m in jup_raw["known"] + jup_raw["jmrd"] + jup_raw["extra"]}

@@ -219,7 +219,7 @@
         <div class="absolute top-3 right-3 text-right pointer-events-none">
           <div class="inline-block rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 shadow-sm">
             <div id="hudDate" class="text-xs font-semibold font-mono text-[var(--foreground)]">2025-01-01</div>
-            <div id="hudCam" class="text-xs text-[var(--muted-foreground)] font-mono">d = 68.0 Mkm</div>
+            <div id="hudCam" class="text-xs text-[var(--muted-foreground)] font-mono">d = 68.0 Gm</div>
           </div>
         </div>
 
@@ -368,7 +368,7 @@
 
   const MOONS = [...RAW.jmrd, ...(RAW.extra || []), ...RAW.known];
   const DEG = Math.PI / 180;
-  const HILL_R = 53.1; // Mkm
+  const HILL_R = 53.1; // Gm
   const EPOCH_MS = Date.UTC(2025, 0, 1, 0, 0, 0);
   const MAJOR_KNOWN = new Set([
     "Io", "Europa", "Ganymede", "Callisto",
@@ -625,7 +625,7 @@
         if (pl && pl.x > 10 && pl.x < W - 40 && pl.y > 10 && pl.y < H - 10) {
           ctx.fillStyle = pal.gridText;
           ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.fillText(r + " Mkm", pl.x + 3, pl.y - 3);
+          ctx.fillText(r + " Gm", pl.x + 3, pl.y - 3);
         }
       }
       ctx.setLineDash([]);
@@ -653,7 +653,7 @@
       }
     }
 
-    // 2. Hill Sphere Wireframe (R_H = 53.1 Mkm)
+    // 2. Hill Sphere Wireframe (R_H = 53.1 Gm)
     if (state.showHill && state.dist > 14) {
       ctx.strokeStyle = pal.hillLine;
       ctx.lineWidth = 1;
@@ -679,7 +679,7 @@
       if (pTop && pTop.y > 16 && pTop.y < H - 16) {
         ctx.fillStyle = pal.gridText;
         ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillText("Hill Sphere (53.1 Mkm)", pTop.x + 6, pTop.y + 4);
+        ctx.fillText("Hill Sphere (53.1 Gm)", pTop.x + 6, pTop.y + 4);
       }
     }
 
@@ -815,7 +815,7 @@
     for (const item of drawList) {
       if (item.type === "jupiter") {
         const p = item.p;
-        // Physical radius is 0.0715 Mkm; exaggerate slightly when zoomed out so Jupiter is always clear
+        // Physical radius is 0.0715 Gm; exaggerate slightly when zoomed out so Jupiter is always clear
         const rPx = Math.max(6.5, Math.min(28, 0.0715 * p.s + 5.5));
         const g = ctx.createRadialGradient(p.x - rPx * 0.3, p.y - rPx * 0.3, rPx * 0.12, p.x, p.y, rPx);
         g.addColorStop(0, "#fef3c7");
@@ -921,7 +921,7 @@
     // Update HUD
     const curDate = new Date(EPOCH_MS + state.simDays * 86400000);
     hudDate.textContent = curDate.toISOString().slice(0, 10);
-    hudCam.textContent = "d = " + state.dist.toFixed(1) + " Mkm";
+    hudCam.textContent = "d = " + state.dist.toFixed(1) + " Gm";
   }
 
   // Inlined by stage 6 inside the viewer: same catalog, filters, selection and palette.
@@ -1610,7 +1610,7 @@ const atlas = (() => {
       else details.push(`P = ${hit.P.toFixed(2)} d`);
       tipSub.textContent = details.join(" · ");
       tipDiameter.textContent = diameterLabel(hit);
-      tipElem.textContent = `a=${hit.a.toFixed(2)} Mkm  e=${hit.e.toFixed(3)}  i=${hit.i.toFixed(1)}\u00b0`;
+      tipElem.textContent = `a=${hit.a.toFixed(2)} Gm  e=${hit.e.toFixed(3)}  i=${hit.i.toFixed(1)}\u00b0`;
       hoverTip.classList.remove("hidden");
       const w = hoverTip.offsetWidth, h = hoverTip.offsetHeight;
       const tx = mx + w + 20 > canvasW ? mx - w - 14 : mx + 14;
@@ -1716,12 +1716,12 @@ const atlas = (() => {
     lk.classList.toggle("hidden", !lk.childNodes.length);
 
     const cells = [
-      [mean ? "Mean a (Mkm)" : "a (Mkm)", orbit.a.toFixed(3)],
+      [mean ? "Mean a (Gm)" : "a (Gm)", orbit.a.toFixed(3)],
       [m.fixed_e != null ? "e (fixed)" : "e", orbit.e.toFixed(4)],
       ["i (\u00b0)", orbit.i.toFixed(2) + "\u00b0"],
       ["Period", orbit.P >= 10 ? (orbit.P.toFixed(1) + " d") : (orbit.P.toFixed(2) + " d")],
-      [mean ? "a (1 − e)" : "Periapsis q", orbit.q.toFixed(2) + " Mkm"],
-      [mean ? "a (1 + e)" : "Apoapsis Q", orbit.Q.toFixed(2) + " Mkm"],
+      [mean ? "a (1 − e)" : "Periapsis q", orbit.q.toFixed(2) + " Gm"],
+      [mean ? "a (1 + e)" : "Apoapsis Q", orbit.Q.toFixed(2) + " Gm"],
     ];
     if (!mean) cells.push(
       ["Ω (°)", m.om.toFixed(1) + "°"],
@@ -1819,7 +1819,7 @@ const atlas = (() => {
       const orbit = state.view === "2d" ? atlas.values(m) : m;
       const rightTxt = state.view === "2d" && atlas.isMean() && !m.mean ? "Epoch only" : (m.j || m.x)
         ? `${m.arc >= 365 ? (m.arc / 365.25).toFixed(1) + "y" : m.arc.toFixed(0) + "d"} \u00b7 ${orbit.a.toFixed(1)}`
-        : `${orbit.a.toFixed(1)} Mkm \u00b7 ${orbit.i.toFixed(0)}\u00b0`;
+        : `${orbit.a.toFixed(1)} Gm \u00b7 ${orbit.i.toFixed(0)}\u00b0`;
       row.innerHTML = `
         <span class="flex items-center gap-2 min-w-0">
           ${shape}
