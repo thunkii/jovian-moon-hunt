@@ -1873,7 +1873,9 @@
       "n_opp_pub": 6,
       "arc_days_pub": 8355.8,
       "epoch_jdtdb": 2460676.5,
-      "aliases": [],
+      "aliases": [
+        "j31r105a28"
+      ],
       "ext_sources": [],
       "satobs_keys": [
         "SK03J160"
@@ -4944,7 +4946,8 @@
       "arc_days_pub": null,
       "epoch_jdtdb": 2460676.5,
       "aliases": [
-        "S309720"
+        "S309720",
+        "j30r97a20"
       ],
       "ext_sources": [],
       "satobs_keys": [],
@@ -4983,6 +4986,7 @@
         "JMRDS12",
         "S229424",
         "j1c142b",
+        "j22r94a24",
         "j3131c5"
       ],
       "ext_sources": [],
@@ -5718,6 +5722,7 @@
         "JMRDS06",
         "SK10J050",
         "j1c026a",
+        "j32r98a26",
         "j5w8417",
         "j5w8418"
       ],
@@ -6541,7 +6546,9 @@
       "n_opp_pub": 4,
       "arc_days_pub": 5200.2,
       "epoch_jdtdb": 2460676.5,
-      "aliases": [],
+      "aliases": [
+        "j31r113a26"
+      ],
       "ext_sources": [],
       "satobs_keys": [
         "J069S",
