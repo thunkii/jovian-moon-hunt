@@ -207,6 +207,150 @@
           "url": "https://sso.fullnode.pro/n-sats/s-d9feab/"
         }
       ]
+    },
+    {
+      "name": "Sr385319",
+      "aliases": [],
+      "group": "Norse",
+      "subgroup": "Mundilfari",
+      "epoch_jdtdb": 2460676.5,
+      "epoch_2025": {
+        "a_mkm": 17.895629355154217,
+        "e": 0.10362466413131806,
+        "i_deg": 165.3609040547699,
+        "om_deg": 128.11307762714458,
+        "w_deg": 89.40168156683018,
+        "M_deg": 65.06857535834817,
+        "P_days": 893.788124023454
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 17.804319890496632,
+        "e_mean": 0.09150503139564573,
+        "i_ecl_mean_deg": 162.8019665532604,
+        "i_porb_mean_deg": 162.7965800552439,
+        "P_mean_days": 886.9703965476845,
+        "a_min_mkm": 17.588554637905116,
+        "a_max_mkm": 18.03444788756159,
+        "e_min": 0.05853296498417238,
+        "e_max": 0.1333566465902193,
+        "i_ecl_min_deg": 159.66681552632758,
+        "i_ecl_max_deg": 165.94725851844348,
+        "i_porb_min_deg": 161.93634578012364,
+        "i_porb_max_deg": 163.51112012757335,
+        "n_samples": 36526
+      },
+      "H_V": 16.91,
+      "diameter_km": 2.75,
+      "n_obs": 17,
+      "n_opp": 6,
+      "arc_days": 6854.0,
+      "date_start": "2004-12-12",
+      "date_end": "2023-09-18",
+      "rms_2d_arcsec": 0.1877,
+      "note": "Public candidate Sr385319 (2023 CFHT ITF; 2004–2023 shift-and-stack recovery by Paul Friend).",
+      "links": [
+        {
+          "label": "Skydex (P. Friend)",
+          "url": "https://skydex.org/saturn-irregular-moon-candidate-2019-2023"
+        }
+      ]
+    },
+    {
+      "name": "Sa325214",
+      "aliases": [],
+      "group": "Norse",
+      "subgroup": "Mundilfari",
+      "epoch_jdtdb": 2460676.5,
+      "epoch_2025": {
+        "a_mkm": 20.030607118314894,
+        "e": 0.25286046048058364,
+        "i_deg": 168.94638907461268,
+        "om_deg": 73.98390425168434,
+        "w_deg": 48.96668784507822,
+        "M_deg": 58.514702592730515,
+        "P_days": 1058.4132900487566
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 20.097498183418676,
+        "e_mean": 0.26222843712986205,
+        "i_ecl_mean_deg": 166.86996162227754,
+        "i_porb_mean_deg": 167.0542086979164,
+        "P_mean_days": 1063.761348023759,
+        "a_min_mkm": 19.727609578831714,
+        "a_max_mkm": 20.56309328187452,
+        "e_min": 0.18614433621971632,
+        "e_max": 0.3463145529298196,
+        "i_ecl_min_deg": 163.08246865799634,
+        "i_ecl_max_deg": 170.64316170213942,
+        "i_porb_min_deg": 165.43557565488175,
+        "i_porb_max_deg": 168.2636405676318,
+        "n_samples": 36526
+      },
+      "H_V": 16.66,
+      "diameter_km": 3.09,
+      "n_obs": 14,
+      "n_opp": 7,
+      "arc_days": 6859.8,
+      "date_start": "2005-01-05",
+      "date_end": "2023-10-18",
+      "rms_2d_arcsec": 0.1948,
+      "note": "Public candidate Sa325214 (2020 CFHT ITF; 2005–2023 shift-and-stack recovery by Paul Friend).",
+      "links": [
+        {
+          "label": "Skydex (P. Friend)",
+          "url": "https://skydex.org/saturn-irregular-moon-candidate-b-2005-2023"
+        }
+      ]
+    },
+    {
+      "name": "Sn015721",
+      "aliases": [],
+      "group": "Norse",
+      "subgroup": "Mundilfari",
+      "epoch_jdtdb": 2460676.5,
+      "epoch_2025": {
+        "a_mkm": 22.039004259436258,
+        "e": 0.590941677125706,
+        "i_deg": 170.21321473270712,
+        "om_deg": 114.09987219538233,
+        "w_deg": 205.0818697481879,
+        "M_deg": 330.6472131947868,
+        "P_days": 1221.524181011632
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 21.759583944197193,
+        "e_mean": 0.5254611153720283,
+        "i_ecl_mean_deg": 168.74970236859562,
+        "i_porb_mean_deg": 168.97668362853324,
+        "P_mean_days": 1198.4726924279619,
+        "a_min_mkm": 21.14935247691849,
+        "a_max_mkm": 22.55688718646755,
+        "e_min": 0.39689397341712584,
+        "e_max": 0.6451867576457424,
+        "i_ecl_min_deg": 163.10503638476771,
+        "i_ecl_max_deg": 173.7485085209865,
+        "i_porb_min_deg": 165.242780550778,
+        "i_porb_max_deg": 171.63183234743786,
+        "n_samples": 36526
+      },
+      "H_V": 16.59,
+      "diameter_km": 3.2,
+      "n_obs": 9,
+      "n_opp": 5,
+      "arc_days": 6850.9,
+      "date_start": "2004-12-12",
+      "date_end": "2023-09-15",
+      "rms_2d_arcsec": 0.159,
+      "note": "Public candidate Sn015721 (2023 CFHT ITF; 2004–2023 shift-and-stack recovery by Paul Friend).",
+      "links": [
+        {
+          "label": "Skydex (P. Friend)",
+          "url": "https://skydex.org/saturn-irregular-moon-candidate-c-2004-2023"
+        }
+      ]
     }
   ],
   "uranus": [
@@ -541,6 +685,106 @@
       },
       "note": "Extended from 2 to 4 oppositions (2004–2023) with MPC ITF tracklets S8637b, S5212c, T09655 (2007-01-17 only), and T525880 (1,000-yr N-body refit).",
       "subgroup": "Siarnaq"
+    },
+    {
+      "name": "S/2023 S 7",
+      "packed": "SK23S070",
+      "group": "Inuit",
+      "subgroup": "Kiviuq",
+      "itf_tracklets": [
+        "S8562a",
+        "T09679"
+      ],
+      "n_obs": 22,
+      "n_opp": 5,
+      "arc_days": 6882.8,
+      "date_start": "2004-12-12",
+      "date_end": "2023-10-17",
+      "rms_2d_arcsec": 0.2382,
+      "epoch_jdtdb": 2460676.5,
+      "epoch_2025": {
+        "a_mkm": 11.281677708993357,
+        "e": 0.25886252541135374,
+        "i_deg": 46.57738360806458,
+        "om_deg": 279.81598220283786,
+        "w_deg": 108.21381706487215,
+        "M_deg": 247.75766646408033,
+        "P_days": 447.3780256002046
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 11.302764840896144,
+        "e_mean": 0.33051512981836956,
+        "i_ecl_mean_deg": 47.27482495397465,
+        "i_porb_mean_deg": 47.58920590344697,
+        "P_mean_days": 448.6334513798518,
+        "a_min_mkm": 11.25272974177662,
+        "a_max_mkm": 11.35443723031166,
+        "e_min": 0.15658324445410216,
+        "e_max": 0.5513544772342911,
+        "i_ecl_min_deg": 39.52043489090365,
+        "i_ecl_max_deg": 51.74342185047904,
+        "i_porb_min_deg": 41.96040936533877,
+        "i_porb_max_deg": 51.121181152127896,
+        "n_samples": 36526
+      },
+      "note": "Extended from 1 to 5 oppositions (2004–2023) with remeasured Subaru ITF tracklets S8562a, T09679 and 2019–2020 CFHT stacks by Paul Friend (1,000-yr N-body refit).",
+      "links": [
+        {
+          "label": "Skydex (P. Friend)",
+          "url": "https://skydex.org/s-2023-s-7-s-22-2004-2020-sightings"
+        }
+      ]
+    },
+    {
+      "name": "S/2023 S 22",
+      "packed": "SK23S220",
+      "group": "Inuit",
+      "subgroup": "Siarnaq",
+      "itf_tracklets": [
+        "S8642a",
+        "S8642ax"
+      ],
+      "n_obs": 17,
+      "n_opp": 3,
+      "arc_days": 6878.9,
+      "date_start": "2004-12-12",
+      "date_end": "2023-10-13",
+      "rms_2d_arcsec": 0.1412,
+      "epoch_jdtdb": 2460676.5,
+      "epoch_2025": {
+        "a_mkm": 17.570551155777085,
+        "e": 0.32577760465219174,
+        "i_deg": 47.93506137862862,
+        "om_deg": 104.06526348876459,
+        "w_deg": 256.14458884987204,
+        "M_deg": 272.56928608901706,
+        "P_days": 869.5452607656131
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 17.71058465281216,
+        "e_mean": 0.20132240013869213,
+        "i_ecl_mean_deg": 46.7291261678894,
+        "i_porb_mean_deg": 47.0477977925199,
+        "P_mean_days": 879.9754791082036,
+        "a_min_mkm": 17.411538526121,
+        "a_max_mkm": 18.008882403261847,
+        "e_min": 0.01811599951649438,
+        "e_max": 0.41373246887864046,
+        "i_ecl_min_deg": 41.033506291425674,
+        "i_ecl_max_deg": 51.3640466869788,
+        "i_porb_min_deg": 43.237116461768295,
+        "i_porb_max_deg": 49.809777807057,
+        "n_samples": 36526
+      },
+      "note": "Extended from 1 to 3 oppositions (2004–2023) with remeasured Subaru ITF tracklets S8642a, S8642ax and 2020 CFHT stacks by Paul Friend (1,000-yr N-body refit).",
+      "links": [
+        {
+          "label": "Skydex (P. Friend)",
+          "url": "https://skydex.org/s-2023-s-7-s-22-2004-2020-sightings"
+        }
+      ]
     }
   ]
 }

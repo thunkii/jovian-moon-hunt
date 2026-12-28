@@ -624,12 +624,21 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
                 note=rf["note"],
             )
             row["alias"] = merge_designations(nm, alias_items + rf.get("itf_tracklets", []))
+            if rf.get("links"):
+                row["links"] = rf["links"]
             if grp == "Norse":
                 sg_refit = norse_subgroup(em["i_ecl_mean_deg"])
                 if sg_refit:
                     row["sg"] = sg_refit
                 else:
                     row.pop("sg", None)
+            elif grp == "Inuit":
+                if em["a_mean_mkm"] < 13.5:
+                    row["sg"] = "Kiviuq"
+                elif em["a_mean_mkm"] < 16.2:
+                    row["sg"] = "Paaliaq"
+                else:
+                    row["sg"] = "Siarnaq"
         known.append(row)
 
     # Extra public candidates (3) from tracked data/orbits/outer_extra_moons.json
@@ -642,12 +651,13 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             i=round(em["i_ecl_mean_deg"], 2), porb=round(em["i_porb_mean_deg"], 2),
             ecl=round(em["i_ecl_mean_deg"], 2), P=round(em["P_mean_days"], 2),
             diameter=c["diameter_km"], measured=False, H=c["H_V"],
-            alias=", ".join(c["aliases"]),
             arc=c["arc_days"], nobs=c["n_obs"], opp=c["n_opp"],
             rms=c["rms_2d_arcsec"], span=f"{c['date_start']} to {c['date_end']}",
             ep=jd_to_iso_date(c["epoch_jdtdb"]),
             note=c["note"], links=c["links"],
         )
+        if c.get("aliases"):
+            row["alias"] = ", ".join(c["aliases"])
         if c["group"] == "Norse":
             sg = norse_subgroup(em["i_ecl_mean_deg"])
             if sg is not None:
@@ -1024,7 +1034,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
             if is_extra or is_refit:
                 ex = extra_lookup[(planet, m["n"])] if is_extra else refit_lookup[(planet, m["n"])]
                 em = ex["mean"]
-                if is_extra:
+                if links:
                     rec["links"] = links
                 rec["note"] = ex.get("note", "")
                 rec["epoch_2025"] = ex["epoch_2025"]
@@ -1086,7 +1096,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         f"- **Published moons (`{total_pub}`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)), with the low-`i` ≤ 151.7° tail split at 148° into `Narvi` and `Skathi`.",
         f"- **Extra public candidates (`{total_ext}`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; {intervals}) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).",
         "- **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)",
-        "- **Locally extended published Saturn moons (`2`):** `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).",
+        "- **Extended published Saturn moons (`4`):** Local ITF precoveries for `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`), plus Paul Friend's Skydex precoveries for `S/2023 S 7` (`1 → 5` oppositions, `22` obs, `2004-12–2023-10`, `0.238″` RMS) and `S/2023 S 22` (`1 → 3` oppositions, `17` obs, `2004-12–2023-10`, `0.141″` RMS). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).",
         "",
         "## Planet & Family Summary",
         "",
