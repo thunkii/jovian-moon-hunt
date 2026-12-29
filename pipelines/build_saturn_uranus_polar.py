@@ -545,6 +545,7 @@ INNER_ALBEDO = {
     ("Saturn", "Polydeuces"): 0.60,
     ("Saturn", "Anthe"): 0.50,
     ("Saturn", "Aegaeon"): 0.15,
+    ("Saturn", "S/2009 S 1"): 0.50,
     ("Saturn", "S/2009 S 2"): 0.50,
     ("Uranus", "Cordelia"): 0.07,
     ("Uranus", "Ophelia"): 0.07,
@@ -578,10 +579,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
         code_n = int(r["code"]) if str(r["code"]).isdigit() else 0
         if 601 <= code_n <= 699:
             alias_items.append(f"Saturn {to_roman(code_n - 600)}")
-        if nm == "S/2009 S 2":
-            sh = shep_sat.get(norm_key("S/2009 S 1"))
-            alias_items.append("S/2009 S 1")
-        elif sh and sh["names"]:
+        if sh and sh["names"]:
             alias_items.extend(sh["names"])
         if 601 <= code_n <= 699:
             alias_items.extend(sorted(sat_provs.get(code_n - 600, set())))
@@ -647,6 +645,8 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             elif nm == "S/2004 S 7":
                 hv = 15.6
                 diam = 5.0
+            elif nm == "S/2009 S 2":
+                diam = 0.3
             else:
                 hv = 16.7
                 diam = diam_from_hv(hv)
@@ -676,6 +676,8 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             row["alias"] = alias
         if sh and sh["year"]:
             row["year"] = sh["year"]
+        elif nm == "S/2009 S 2":
+            row["year"] = 2009
         rf = refits.get(nm)
         if rf:
             em = rf["mean"]
@@ -713,6 +715,24 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
                 else:
                     row["sg"] = "Siarnaq"
         known.append(row)
+
+    # S/2009 S 1 (Cassini equinox B-ring moonlet, 2009-07-26) is in Sheppard's table but absent from JPL SSD.
+    if not any(m["n"] == "S/2009 S 1" for m in known):
+        sh_s1 = shep_sat.get(norm_key("S/2009 S 1"))
+        diam_s1 = round(sh_s1["d_km"], 2) if (sh_s1 and sh_s1["d_km"] is not None) else 0.3
+        i_std_s1, i_porb_s1, i_ecl_s1 = regular_inclinations(
+            dict(frame="equatorial", i_deg=0.0, ra_deg=None, dec_deg=None),
+            SAT_ORB_POLE, SAT_SPIN_RA, SAT_SPIN_DEC,
+        )
+        known.append(dict(
+            n="S/2009 S 1", g="Inner", x=0,
+            a=0.117, e=0.0,
+            i=i_std_s1, porb=i_porb_s1, ecl=i_ecl_s1, P=0.4726,
+            diameter=diam_s1, measured=False,
+            H=hv_from_diam(diam_s1, INNER_ALBEDO[("Saturn", "S/2009 S 1")]),
+            eph="Sheppard", frame="equatorial", ep="2009-07-26",
+            year=2009,
+        ))
 
     # Extra public candidates (3) from tracked data/orbits/outer_extra_moons.json
     extra = []

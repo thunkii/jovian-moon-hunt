@@ -37,7 +37,7 @@ def extract_jupiter_family_colors():
 class SaturnUranusPolarTest(unittest.TestCase):
     def test_atlas_counts_and_schema(self):
         cases = [
-            (SAT_HTML, 292, 8, {"S8632a", "S5606a", "w525905", "Sr385319", "Sa325214", "Sn015721", "Sk335617", "k065418"}, 30.9, 40, 14),
+            (SAT_HTML, 293, 8, {"S8632a", "S5606a", "w525905", "Sr385319", "Sa325214", "Sn015721", "Sk335617", "k065418"}, 30.9, 40, 14),
             (URA_HTML, 29, 4, {"u24108b", "u24112b", "u24112c", "u24116a"}, 33.4, 35, 32),
             (NEP_HTML, 16, 0, set(), 57.5, 80, 32),
         ]
@@ -139,6 +139,12 @@ class SaturnUranusPolarTest(unittest.TestCase):
         for nm in ("Narvi", "Bestla", "S/2019 S 11", "S/2023 S 52"):
             self.assertEqual(by_name[nm]["sg"], "Narvi", nm)
         self.assertEqual(by_name["S/2004 S 24"]["g"], "Other Prograde")
+        self.assertEqual(by_name["S/2009 S 1"]["g"], "Inner")
+        self.assertEqual(by_name["S/2009 S 2"]["g"], "Inner")
+        self.assertNotIn("alias", by_name["S/2009 S 1"])
+        self.assertNotIn("alias", by_name["S/2009 S 2"])
+        self.assertEqual(by_name["S/2009 S 1"]["ep"], "2009-07-26")
+        self.assertEqual(by_name["S/2009 S 2"]["ep"], "2009-02-26")
         self.assertEqual(by_name["Phoebe"]["g"], "Norse")
         self.assertEqual(by_name["Phoebe"]["H"], 6.89)
         self.assertEqual(by_name["Titan"]["g"], "Major")
