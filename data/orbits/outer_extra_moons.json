@@ -351,6 +351,124 @@
           "url": "https://skydex.org/saturn-irregular-moon-candidate-c-2004-2023"
         }
       ]
+    },
+    {
+      "name": "Sk335617",
+      "aliases": [
+        "S-6F39B6",
+        "n315720"
+      ],
+      "group": "Gallic",
+      "epoch_jdtdb": 2460204.2331087803,
+      "frame": "saturn_bary_ecliptic_J2000",
+      "a_au": 0.11030563663510616,
+      "e": 0.4033382652544103,
+      "i_deg": 42.94578755472407,
+      "om_deg": 164.3693467030758,
+      "w_deg": 15.70439127010983,
+      "M_deg": 294.06062603080295,
+      "P_days": 791.4050034933173,
+      "epoch_2025": {
+        "a_mkm": 16.942402604192715,
+        "e": 0.3980840688049794,
+        "i_deg": 42.96610458077795,
+        "om_deg": 164.33427163578335,
+        "w_deg": 18.332398664420943,
+        "M_deg": 141.82043444104394,
+        "P_days": 823.3350648913685
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 16.694752480442858,
+        "e_mean": 0.45468806730466677,
+        "i_ecl_mean_deg": 36.49492873415303,
+        "i_porb_mean_deg": 36.48040866228032,
+        "P_mean_days": 805.3693928521773,
+        "a_min_mkm": 16.422894132541792,
+        "a_max_mkm": 17.039213916076633,
+        "e_min": 0.3113836280367863,
+        "e_max": 0.6122596722100615,
+        "i_ecl_min_deg": 29.10974517152854,
+        "i_ecl_max_deg": 43.412372204546564,
+        "i_porb_min_deg": 30.636088915611484,
+        "i_porb_max_deg": 42.13829549559745,
+        "n_samples": 36526
+      },
+      "H_V": 16.85,
+      "diameter_km": 2.83,
+      "n_obs": 16,
+      "n_opp": 4,
+      "arc_days": 1567.8,
+      "date_start": "2019-07-03",
+      "date_end": "2023-10-18",
+      "rms_2d_arcsec": 0.2572,
+      "note": "Public candidate S-6F39B6 (MoonSearch; Anton Sibilev).",
+      "links": [
+        {
+          "label": "MoonSearch S-6F39B6",
+          "url": "https://sso.fullnode.pro/n-sats/s-6f39b6/"
+        }
+      ]
+    },
+    {
+      "name": "k065418",
+      "aliases": [
+        "S-5C5D4E",
+        "n065621",
+        "Sn065621"
+      ],
+      "group": "Norse",
+      "subgroup": "Mundilfari",
+      "epoch_jdtdb": 2460204.2129094168,
+      "frame": "saturn_bary_ecliptic_J2000",
+      "a_au": 0.11735001033624073,
+      "e": 0.16738261270077806,
+      "i_deg": 171.66972109172926,
+      "om_deg": 95.07504762001798,
+      "w_deg": 252.84337014533685,
+      "M_deg": 189.8651053404383,
+      "P_days": 868.4142308003992,
+      "epoch_2025": {
+        "a_mkm": 17.60608749672381,
+        "e": 0.16249395776262637,
+        "i_deg": 171.5230579796597,
+        "om_deg": 97.31785759441352,
+        "w_deg": 262.025822769406,
+        "M_deg": 16.880662385895548,
+        "P_days": 872.1845697421984
+      },
+      "mean": {
+        "bound": true,
+        "a_mean_mkm": 17.513854485767137,
+        "e_mean": 0.16659257949322054,
+        "i_ecl_mean_deg": 169.13114167156576,
+        "i_porb_mean_deg": 169.09595118345163,
+        "P_mean_days": 865.3540425725391,
+        "a_min_mkm": 17.301644417185727,
+        "a_max_mkm": 17.764232801044255,
+        "e_min": 0.12330402948929366,
+        "e_max": 0.21572476791978631,
+        "i_ecl_min_deg": 165.92513072635953,
+        "i_ecl_max_deg": 172.16012722559543,
+        "i_porb_min_deg": 168.3807262802828,
+        "i_porb_max_deg": 169.67588393040782,
+        "n_samples": 36526
+      },
+      "H_V": 16.84,
+      "diameter_km": 2.85,
+      "n_obs": 14,
+      "n_opp": 3,
+      "arc_days": 1568.8,
+      "date_start": "2019-07-02",
+      "date_end": "2023-10-18",
+      "rms_2d_arcsec": 0.287,
+      "note": "Public candidate S-5C5D4E (MoonSearch; Anton Sibilev).",
+      "links": [
+        {
+          "label": "MoonSearch S-5C5D4E",
+          "url": "https://sso.fullnode.pro/n-sats/s-5c5d4e/"
+        }
+      ]
     }
   ],
   "uranus": [

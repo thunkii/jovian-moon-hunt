@@ -1,8 +1,8 @@
-# Outer-Planet Irregular Moon Catalog — Saturn, Uranus & Neptune (`296` Moons)
+# Outer-Planet Irregular Moon Catalog — Saturn, Uranus & Neptune (`298` Moons)
 
-- **Totals:** `274` Saturn (`268` published + `6` extra public) · `14` Uranus (`10` published + `4` extra public) · `8` Neptune (`8` published + `0` extra public). Regular moons (`Major` / `Inner`) are excluded.
+- **Totals:** `276` Saturn (`268` published + `8` extra public) · `14` Uranus (`10` published + `4` extra public) · `8` Neptune (`8` published + `0` extra public). Regular moons (`Major` / `Inner`) are excluded.
 - **Published moons (`286`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)), with the low-`i` ≤ 151.7° tail split at 148° into `Narvi` and `Skathi`.
-- **Extra public candidates (`10`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; Saturn: `1,000` years; Uranus: `100,000` years) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).
+- **Extra public candidates (`12`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; Saturn: `1,000` years; Uranus: `100,000` years) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).
 - **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)
 - **Extended published Saturn moons (`4`):** Local ITF precoveries for `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`), plus Paul Friend's Skydex precoveries for `S/2023 S 7` (`1 → 5` oppositions, `22` obs, `2004-12–2023-10`, `0.238″` RMS) and `S/2023 S 22` (`1 → 3` oppositions, `17` obs, `2004-12–2023-10`, `0.141″` RMS). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).
 
@@ -14,13 +14,13 @@
 | Saturn | ↳ Kiviuq | 23 | 11.205–11.953 | 0.255–0.386 | 45.40–50.80 | 13.09–17.61 | 2.0–16.0 |
 | Saturn | ↳ Paaliaq | 1 | 14.998–14.998 | 0.378–0.378 | 48.50–48.50 | 12.40–12.40 | 22.0–22.0 |
 | Saturn | ↳ Siarnaq | 15 | 17.497–18.391 | 0.084–0.308 | 43.80–48.70 | 11.10–17.61 | 2.0–40.0 |
-| Saturn | Norse | 215 | 11.656–27.259 | 0.026–0.909 | 136.50–177.70 | 12.84–17.61 | 2.0–213.0 |
+| Saturn | Norse | 216 | 11.656–27.259 | 0.026–0.909 | 136.50–177.70 | 12.84–17.61 | 2.0–213.0 |
 | Saturn | ↳ Kari | 16 | 14.026–25.212 | 0.105–0.665 | 151.80–156.20 | 14.89–17.61 | 2.0–7.0 |
-| Saturn | ↳ Mundilfari | 151 | 11.656–27.259 | 0.026–0.633 | 157.10–172.00 | 14.89–17.61 | 2.0–7.0 |
+| Saturn | ↳ Mundilfari | 152 | 11.656–27.259 | 0.026–0.633 | 157.10–172.00 | 14.89–17.61 | 2.0–7.0 |
 | Saturn | ↳ Narvi | 9 | 17.261–24.709 | 0.124–0.564 | 136.50–146.20 | 14.89–17.61 | 2.0–7.0 |
 | Saturn | ↳ Phoebe | 32 | 12.929–26.797 | 0.098–0.517 | 172.10–177.70 | 12.84–17.61 | 2.0–213.0 |
 | Saturn | ↳ Skathi | 7 | 12.823–19.997 | 0.104–0.909 | 148.90–151.60 | 14.60–17.00 | 2.0–8.0 |
-| Saturn | Gallic | 19 | 16.329–19.570 | 0.441–0.565 | 34.60–40.10 | 11.59–17.61 | 2.0–32.0 |
+| Saturn | Gallic | 20 | 16.329–19.570 | 0.441–0.565 | 34.60–40.10 | 11.59–17.61 | 2.0–32.0 |
 | Saturn | Other Prograde | 1 | 23.338–23.338 | 0.071–0.071 | 37.40–37.40 | 16.73–16.73 | 3.0–3.0 |
 | Uranus | Other Retrograde | 8 | 4.276–20.421 | 0.144–0.579 | 146.80–169.20 | 8.23–14.81 | 7.2–150.0 |
 | Uranus | Caliban | 5 | 7.167–7.978 | 0.200–0.250 | 141.40–143.90 | 9.83–14.71 | 7.6–72.0 |
@@ -30,13 +30,15 @@
 | Neptune | Sao | 3 | 22.240–23.500 | 0.296–0.433 | 36.90–50.20 | 11.10–12.30 | 23.0–40.0 |
 | Neptune | Neso | 3 | 47.647–50.700 | 0.413–0.503 | 127.80–135.20 | 10.22–13.38 | 14.0–60.0 |
 
-## External Public Candidates (`10`)
+## External Public Candidates (`12`)
 
 | Planet | Name | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | Opp | Obs | Arc (d) | RMS | Links |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | Saturn | `w525905` | Norse | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 4 | 13 | 6025 | 0.223″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [MoonSearch S-D9FEAB](https://sso.fullnode.pro/n-sats/s-d9feab/) |
+| Saturn | `Sk335617` | Gallic | 16.695 | 0.4547 | 36.49 | 36.48 | 805.4 | 16.85 | 2.83 | 4 | 16 | 1567.8 | 0.257″ | [MoonSearch S-6F39B6](https://sso.fullnode.pro/n-sats/s-6f39b6/) |
 | Saturn | `S5606a` | Gallic | 17.276 | 0.4810 | 37.24 | 37.27 | 847.8 | 16.35 | 3.57 | 4 | 23 | 6436 | 0.316″ | [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026) · [MoonSearch S-1567BD](https://sso.fullnode.pro/n-sats/s-1567bd/) |
 | Saturn | `S8632a` | Norse | 17.297 | 0.1039 | 150.33 | 150.51 | 849.3 | 16.06 | 4.08 | 4 | 24 | 6854 | 0.390″ | [MPML #42410 (J. Mifflin)](https://groups.io/g/mpml/message/42410) · [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-2004-2023) |
+| Saturn | `k065418` | Norse | 17.514 | 0.1666 | 169.13 | 169.10 | 865.4 | 16.84 | 2.85 | 3 | 14 | 1568.8 | 0.287″ | [MoonSearch S-5C5D4E](https://sso.fullnode.pro/n-sats/s-5c5d4e/) |
 | Saturn | `Sr385319` | Norse | 17.804 | 0.0915 | 162.80 | 162.80 | 887.0 | 16.91 | 2.75 | 6 | 17 | 6854.0 | 0.188″ | [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-2019-2023) |
 | Saturn | `Sa325214` | Norse | 20.098 | 0.2622 | 166.87 | 167.05 | 1063.8 | 16.66 | 3.09 | 7 | 14 | 6859.8 | 0.195″ | [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-b-2005-2023) |
 | Saturn | `Sn015721` | Norse | 21.760 | 0.5255 | 168.75 | 168.98 | 1198.5 | 16.59 | 3.20 | 5 | 9 | 6850.9 | 0.159″ | [Skydex (P. Friend)](https://skydex.org/saturn-irregular-moon-candidate-c-2004-2023) |
@@ -45,7 +47,7 @@
 | Uranus | `u24112c` | Other Retrograde | 9.938 | 0.3867 | 162.96 | 162.97 | 946.5 | 14.81 | 7.25 | 4 | 13 | 7384 | 0.165″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
 | Uranus | `u24116a` | Other Retrograde | 17.695 | 0.4408 | 164.38 | 164.39 | 2248.8 | 14.51 | 8.33 | 5 | 18 | 7417 | 0.140″ | [Skydex (J. Mifflin)](https://skydex.org/uranus-subaru-2008-2024) · [Google Drive (J. Mifflin)](https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8) |
 
-## Saturn (`274`)
+## Saturn (`276`)
 
 | Name | Source | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | Ephemeris / Epoch |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -100,6 +102,7 @@
 | `Albiorix` | published | Gallic | 16.329 | 0.4820 | 36.80 | 36.73 | 779.1 | 11.59 | 32.00 | SAT456 |
 | `w525905` | extra public | Norse (Mundilfari) | 16.427 | 0.3226 | 160.86 | 161.10 | 786.1 | 16.64 | 3.12 | 1,000-yr N-body |
 | `S/2019 S 2` | published | Norse (Phoebe) | 16.560 | 0.2790 | 173.30 | 173.78 | 795.7 | 17.61 | 2.00 | SAT457 |
+| `Sk335617` | extra public | Gallic | 16.695 | 0.4547 | 36.49 | 36.48 | 805.4 | 16.85 | 2.83 | 1,000-yr N-body |
 | `S/2020 S 15` | published | Gallic | 16.729 | 0.4620 | 37.10 | 37.03 | 807.8 | 16.70 | 2.00 | SAT455 |
 | `S/2023 S 14` | published | Norse (Mundilfari) | 16.853 | 0.4970 | 171.60 | 171.97 | 816.9 | 16.80 | 2.00 | SAT455 |
 | `S/2023 S 55` | published | Gallic | 16.875 | 0.4910 | 35.90 | 35.83 | 818.5 | 16.90 | 2.00 | SAT459 |
@@ -125,6 +128,7 @@
 | `S/2019 S 28` | published | Norse (Mundilfari) | 17.496 | 0.1990 | 158.40 | 158.54 | 864.1 | 16.73 | 3.00 | SAT455 |
 | `S/2004 S 31` | published | Inuit (Siarnaq) | 17.497 | 0.1590 | 48.00 | 47.95 | 863.9 | 16.10 | 4.00 | SAT457 |
 | `Erriapus` | published | Gallic | 17.507 | 0.4750 | 37.10 | 37.03 | 864.9 | 14.11 | 10.00 | SAT456 |
+| `k065418` | extra public | Norse (Mundilfari) | 17.514 | 0.1666 | 169.13 | 169.10 | 865.4 | 16.84 | 2.85 | 1,000-yr N-body |
 | `S/2023 S 19` | published | Inuit (Siarnaq) | 17.590 | 0.0920 | 48.20 | 48.15 | 870.9 | 17.00 | 2.00 | SAT455 |
 | `Skoll` | published | Norse (Mundilfari) | 17.623 | 0.4630 | 159.40 | 159.54 | 873.6 | 15.22 | 6.00 | SAT456 |
 | `S/2023 S 3` | published | Inuit (Siarnaq) | 17.646 | 0.1780 | 46.90 | 46.85 | 875.0 | 16.50 | 3.00 | SAT455 |

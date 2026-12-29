@@ -37,7 +37,7 @@ def extract_jupiter_family_colors():
 class SaturnUranusPolarTest(unittest.TestCase):
     def test_atlas_counts_and_schema(self):
         cases = [
-            (SAT_HTML, 292, 6, {"S8632a", "S5606a", "w525905", "Sr385319", "Sa325214", "Sn015721"}, 30.9, 40, 14),
+            (SAT_HTML, 292, 8, {"S8632a", "S5606a", "w525905", "Sr385319", "Sa325214", "Sn015721", "Sk335617", "k065418"}, 30.9, 40, 14),
             (URA_HTML, 29, 4, {"u24108b", "u24112b", "u24112c", "u24116a"}, 33.4, 35, 32),
             (NEP_HTML, 16, 0, set(), 57.5, 80, 32),
         ]
@@ -105,6 +105,17 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertTrue(159 <= by_name["w525905"]["i"] <= 163)
         self.assertEqual(by_name["w525905"]["note"], "Public candidate S-D9FEAB (MoonSearch; Anton Sibilev).")
         self.assertIn("MoonSearch S-D9FEAB", [ln["label"] for ln in by_name["w525905"]["links"]])
+        self.assertEqual(by_name["Sk335617"]["g"], "Gallic")
+        self.assertIn("S-6F39B6", by_name["Sk335617"]["alias"])
+        self.assertTrue(35 <= by_name["Sk335617"]["i"] <= 39)
+        self.assertEqual(by_name["Sk335617"]["note"], "Public candidate S-6F39B6 (MoonSearch; Anton Sibilev).")
+        self.assertIn("MoonSearch S-6F39B6", [ln["label"] for ln in by_name["Sk335617"]["links"]])
+        self.assertEqual(by_name["k065418"]["g"], "Norse")
+        self.assertEqual(by_name["k065418"]["sg"], "Mundilfari")
+        self.assertIn("S-5C5D4E", by_name["k065418"]["alias"])
+        self.assertTrue(167 <= by_name["k065418"]["i"] <= 171)
+        self.assertEqual(by_name["k065418"]["note"], "Public candidate S-5C5D4E (MoonSearch; Anton Sibilev).")
+        self.assertIn("MoonSearch S-5C5D4E", [ln["label"] for ln in by_name["k065418"]["links"]])
         for nm, url in (
             ("Sr385319", "https://skydex.org/saturn-irregular-moon-candidate-2019-2023"),
             ("Sa325214", "https://skydex.org/saturn-irregular-moon-candidate-b-2005-2023"),
@@ -262,7 +273,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertEqual(data["integration"]["uranus"]["span_years"], 100_000)
         self.assertEqual(data["neptune"], [])
         self.assertEqual(data["epoch_jdtdb"], 2460676.5)
-        self.assertEqual(len(data["saturn"]), 6)
+        self.assertEqual(len(data["saturn"]), 8)
         self.assertEqual(len(data["uranus"]), 4)
         sources_md = (REPO / "SOURCES.md").read_text(encoding="utf-8")
         for planet in ("saturn", "uranus"):
@@ -413,14 +424,14 @@ class SaturnUranusPolarTest(unittest.TestCase):
 
         data = json.loads(json_path.read_text(encoding="utf-8"))
         moons = data["moons"]
-        self.assertEqual(data["counts"]["total"], 296)
-        self.assertEqual(len(moons), 296)
+        self.assertEqual(data["counts"]["total"], 298)
+        self.assertEqual(len(moons), 298)
         self.assertEqual(data["counts"]["published"], 286)
-        self.assertEqual(data["counts"]["extra_public"], 10)
+        self.assertEqual(data["counts"]["extra_public"], 12)
         self.assertEqual(data["extra_mean_span_years_by_planet"], {"Saturn": 1000, "Uranus": 100000})
         by_p = Counter((m["planet"], m["source"]) for m in moons)
         self.assertEqual(by_p[("Saturn", "published")], 268)
-        self.assertEqual(by_p[("Saturn", "extra_public")], 6)
+        self.assertEqual(by_p[("Saturn", "extra_public")], 8)
         self.assertEqual(by_p[("Uranus", "published")], 10)
         self.assertEqual(by_p[("Uranus", "extra_public")], 4)
         self.assertEqual(by_p[("Neptune", "published")], 8)
@@ -428,7 +439,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
 
         with csv_path.open(newline="", encoding="utf-8") as f:
             csv_rows = list(csv.DictReader(f))
-        self.assertEqual(len(csv_rows), 296)
+        self.assertEqual(len(csv_rows), 298)
 
         for m, cr in zip(moons, csv_rows, strict=True):
             self.assertNotIn(m["group"], ("Major", "Inner"))
@@ -507,13 +518,15 @@ class SaturnUranusPolarTest(unittest.TestCase):
             "Sr385319": 17,
             "Sa325214": 14,
             "Sn015721": 9,
+            "Sk335617": 16,
+            "k065418": 14,
             "u24108b": 10,
             "u24112b": 14,
             "u24112c": 13,
             "u24116a": 18,
         }
         self.assertEqual({k: len(v) for k, v in parsed.items()}, expected_counts)
-        self.assertEqual(sum(len(v) for v in parsed.values()), 155)
+        self.assertEqual(sum(len(v) for v in parsed.values()), 185)
 
         # Clean Saturn published-moon ITF extension astrometry (no 2007-01-16 zigzag lines)
         ext_sat = REPO / "data/astrometry/saturn_published_extensions.txt"

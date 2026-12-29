@@ -1,5 +1,5 @@
 {
-  "description": "Irregular moon catalog for Saturn, Uranus, and Neptune (published JPL SSD + Sheppard moons and 10 externally published multi-opposition candidates).",
+  "description": "Irregular moon catalog for Saturn, Uranus, and Neptune (published JPL SSD + Sheppard moons and 12 externally published multi-opposition candidates).",
   "extra_mean_epoch_jdtdb": 2460676.5,
   "extra_mean_span_years_by_planet": {
     "Saturn": 1000,
@@ -7,22 +7,22 @@
   },
   "counts": {
     "published": 286,
-    "extra_public": 10,
-    "total": 296,
+    "extra_public": 12,
+    "total": 298,
     "by_planet": {
       "Saturn": {
         "published": 268,
-        "extra_public": 6,
-        "total": 274,
+        "extra_public": 8,
+        "total": 276,
         "groups": {
           "Inuit": 39,
-          "Norse": 215,
-          "Gallic": 19,
+          "Norse": 216,
+          "Gallic": 20,
           "Other Prograde": 1
         },
         "subgroups": {
           "Kiviuq": 23,
-          "Mundilfari": 151,
+          "Mundilfari": 152,
           "Skathi": 7,
           "Phoebe": 32,
           "Kari": 16,
@@ -1592,6 +1592,61 @@
     },
     {
       "planet": "Saturn",
+      "name": "Sk335617",
+      "source": "extra_public",
+      "group": "Gallic",
+      "subgroup": "",
+      "element_type": "nbody_1000yr_mean",
+      "epoch": "2023-09-16",
+      "ephemeris": "",
+      "a_mkm": 16.6948,
+      "e": 0.4547,
+      "q_mkm": 9.10367,
+      "Q_mkm": 24.28593,
+      "i_ecl_deg": 36.49,
+      "i_porb_deg": 36.48,
+      "P_days": 805.37,
+      "H_V": 16.85,
+      "diameter_km": 2.83,
+      "diameter_src": "estimated_4pct",
+      "year": null,
+      "n_opp": 4,
+      "n_obs": 16,
+      "arc_days": 1567.8,
+      "date_start": "2019-07-03",
+      "date_end": "2023-10-18",
+      "rms_2d_arcsec": 0.2572,
+      "aliases": "S-6F39B6, n315720",
+      "source_urls": "https://sso.fullnode.pro/n-sats/s-6f39b6/",
+      "links": [
+        {
+          "label": "MoonSearch S-6F39B6",
+          "url": "https://sso.fullnode.pro/n-sats/s-6f39b6/"
+        }
+      ],
+      "note": "Public candidate S-6F39B6 (MoonSearch; Anton Sibilev).",
+      "epoch_2025": {
+        "a_mkm": 16.942402604192715,
+        "e": 0.3980840688049794,
+        "i_deg": 42.96610458077795,
+        "om_deg": 164.33427163578335,
+        "w_deg": 18.332398664420943,
+        "M_deg": 141.82043444104394,
+        "P_days": 823.3350648913685
+      },
+      "mean_extrema": {
+        "a_min_mkm": 16.422894132541792,
+        "a_max_mkm": 17.039213916076633,
+        "e_min": 0.3113836280367863,
+        "e_max": 0.6122596722100615,
+        "i_ecl_min_deg": 29.10974517152854,
+        "i_ecl_max_deg": 43.412372204546564,
+        "i_porb_min_deg": 30.636088915611484,
+        "i_porb_max_deg": 42.13829549559745
+      }
+    },
+    {
+      "planet": "Saturn",
       "name": "S/2020 S 15",
       "source": "published",
       "group": "Gallic",
@@ -2374,6 +2429,61 @@
       "rms_2d_arcsec": null,
       "aliases": "Saturn XXVIII, S/2000 S 10",
       "source_urls": ""
+    },
+    {
+      "planet": "Saturn",
+      "name": "k065418",
+      "source": "extra_public",
+      "group": "Norse",
+      "subgroup": "Mundilfari",
+      "element_type": "nbody_1000yr_mean",
+      "epoch": "2023-09-16",
+      "ephemeris": "",
+      "a_mkm": 17.5139,
+      "e": 0.1666,
+      "q_mkm": 14.59608,
+      "Q_mkm": 20.43172,
+      "i_ecl_deg": 169.13,
+      "i_porb_deg": 169.1,
+      "P_days": 865.35,
+      "H_V": 16.84,
+      "diameter_km": 2.85,
+      "diameter_src": "estimated_4pct",
+      "year": null,
+      "n_opp": 3,
+      "n_obs": 14,
+      "arc_days": 1568.8,
+      "date_start": "2019-07-02",
+      "date_end": "2023-10-18",
+      "rms_2d_arcsec": 0.287,
+      "aliases": "S-5C5D4E, n065621, Sn065621",
+      "source_urls": "https://sso.fullnode.pro/n-sats/s-5c5d4e/",
+      "links": [
+        {
+          "label": "MoonSearch S-5C5D4E",
+          "url": "https://sso.fullnode.pro/n-sats/s-5c5d4e/"
+        }
+      ],
+      "note": "Public candidate S-5C5D4E (MoonSearch; Anton Sibilev).",
+      "epoch_2025": {
+        "a_mkm": 17.60608749672381,
+        "e": 0.16249395776262637,
+        "i_deg": 171.5230579796597,
+        "om_deg": 97.31785759441352,
+        "w_deg": 262.025822769406,
+        "M_deg": 16.880662385895548,
+        "P_days": 872.1845697421984
+      },
+      "mean_extrema": {
+        "a_min_mkm": 17.301644417185727,
+        "a_max_mkm": 17.764232801044255,
+        "e_min": 0.12330402948929366,
+        "e_max": 0.21572476791978631,
+        "i_ecl_min_deg": 165.92513072635953,
+        "i_ecl_max_deg": 172.16012722559543,
+        "i_porb_min_deg": 168.3807262802828,
+        "i_porb_max_deg": 169.67588393040782
+      }
     },
     {
       "planet": "Saturn",
