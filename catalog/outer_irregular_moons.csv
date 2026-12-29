@@ -24,7 +24,7 @@ Saturn,S/2020 S 13,published,Inuit,Kiviuq,jpl_ssd_mean,2000-01-01,SAT455,11.4156
 Saturn,S/2023 S 50,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT455,11.6565,0.263,8.59084,14.72216,166.1,166.32,469.8201,16.9,2.0,estimated_4pct,2023,1,13,62.9,2023-08-15,2023-10-17,,,
 Saturn,S/2023 S 6,published,Inuit,Kiviuq,jpl_ssd_mean,2000-01-01,SAT455,11.9531,0.336,7.93686,15.96934,47.4,47.35,487.909,16.4,3.0,estimated_4pct,2023,1,13,62.9,2023-08-15,2023-10-17,,,
 Saturn,S/2023 S 38,published,Norse,Skathi,jpl_ssd_mean,2000-01-01,SAT455,12.8235,0.909,1.16694,24.48006,149.2,149.29,546.3146,17.0,2.0,estimated_4pct,2023,1,9,62.9,2023-08-15,2023-10-17,,,
-Saturn,Phoebe,published,Norse,Phoebe,jpl_ssd_mean,2000-01-01,SAT441,12.9294,0.164,10.80898,15.04982,175.2,175.2,550.3039,,213.0,measured,1898,47,3385,46325.6,1898-08-17,2025-06-17,,Saturn IX,
+Saturn,Phoebe,published,Norse,Phoebe,jpl_ssd_mean,2000-01-01,SAT441,12.9294,0.164,10.80898,15.04982,175.2,175.2,550.3039,6.89,213.0,measured,1898,47,3385,46325.6,1898-08-17,2025-06-17,,Saturn IX,
 Saturn,S/2023 S 9,published,Norse,Phoebe,jpl_ssd_mean,2000-01-01,SAT455,13.1675,0.141,11.31088,15.02412,172.2,172.61,564.1139,16.7,2.0,estimated_4pct,2023,1,11,62.9,2023-08-16,2023-10-18,,,
 Saturn,S/2006 S 20,published,Norse,Phoebe,jpl_ssd_mean,2000-01-01,SAT457,13.1937,0.206,10.4758,15.9116,173.1,173.56,565.7889,16.73,3.0,estimated_4pct,2006,5,31,6494.7,2006-01-05,2023-10-18,,,
 Saturn,S/2004 S 56,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT455,13.6702,0.339,9.036,18.3044,161.6,161.76,596.6938,17.61,2.0,estimated_4pct,2004,6,33,6883.0,2004-12-12,2023-10-17,,,
@@ -289,7 +289,7 @@ Uranus,Prospero,published,Other Retrograde,,jpl_ssd_mean,2020-01-01,URA117,16.22
 Uranus,Setebos,published,Other Retrograde,,jpl_ssd_mean,2020-01-01,URA117,17.5198,0.579,7.37584,27.66376,153.9,153.91,2215.0,10.75,47.0,estimated_4pct,1999,7,57,3685.0,1999-07-18,2009-08-19,,"Uranus XIX, S/1999 U 1",
 Uranus,u24116a,extra_public,Other Retrograde,,nbody_100000yr_mean,2008-09-01,,17.6952,0.4408,9.89516,25.49524,164.38,164.39,2248.78,14.51,8.33,estimated_4pct,,5,18,7417,2004-09-15,2025-01-05,0.14,,https://skydex.org/uranus-subaru-2008-2024; https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8
 Uranus,Ferdinand,published,Other Retrograde,,jpl_ssd_mean,2020-01-01,URA117,20.4214,0.395,12.35495,28.48785,169.2,169.23,2788.0,12.5,21.0,estimated_4pct,2003,5,31,7383.1,2001-08-13,2021-10-30,,"Uranus XXIV, S/2001 U 2",
-Neptune,Nereid,published,Nereid,,jpl_ssd_mean,2020-01-01,NEP105,5.5139,0.751,1.37296,9.65484,5.1,4.78,360.133,4.27,340.0,measured,1949,33,966,26437.0,1949-06-18,2021-11-04,,Neptune II,
+Neptune,Nereid,published,Nereid,,jpl_ssd_mean,2020-01-01,NEP105,5.5139,0.751,1.37296,9.65484,5.1,4.78,360.133,4.0,340.0,measured,1949,33,966,26437.0,1949-06-18,2021-11-04,,Neptune II,
 Neptune,Halimede,published,Halimede,,jpl_ssd_mean,2020-01-01,NEP104,16.5905,0.521,7.94685,25.23415,119.6,119.62,1879.0,10.19,61.0,estimated_4pct,2002,8,68,8088.1,1999-07-18,2021-09-08,,"Neptune IX, S/2002 N 1",
 Neptune,Sao,published,Sao,,jpl_ssd_mean,2020-01-01,NEP104,22.2399,0.296,15.65689,28.82291,50.2,50.18,2919.0,11.1,40.0,estimated_4pct,2002,6,50,7352.1,2001-07-23,2021-09-08,,"Neptune XI, S/2002 N 2",
 Neptune,S/2002 N 5,published,Sao,,jpl_ssd_mean,2020-01-01,NEP104,23.4147,0.433,13.27613,33.55327,46.3,46.27,3151.0,12.3,23.0,estimated_4pct,2024,4,26,7752.1,2002-08-14,2023-11-04,,,

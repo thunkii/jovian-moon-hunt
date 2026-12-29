@@ -491,6 +491,74 @@ def norse_subgroup(i_ecl_deg):
     return "Narvi"
 
 
+# Authoritative published V(1,0) absolute magnitudes from JPL Horizons (OBJ_DATA='YES').
+HORIZONS_HV = {
+    # Saturn (Major, Phoebe, Inner)
+    ("Saturn", "Mimas"): 3.3,
+    ("Saturn", "Enceladus"): 2.1,
+    ("Saturn", "Tethys"): 0.6,
+    ("Saturn", "Dione"): 0.8,
+    ("Saturn", "Rhea"): 0.1,
+    ("Saturn", "Titan"): -1.28,
+    ("Saturn", "Hyperion"): 4.63,
+    ("Saturn", "Iapetus"): 1.5,
+    ("Saturn", "Phoebe"): 6.89,
+    ("Saturn", "Janus"): 4.4,
+    ("Saturn", "Epimetheus"): 5.4,
+    ("Saturn", "Helene"): 8.4,
+    ("Saturn", "Telesto"): 8.9,
+    ("Saturn", "Calypso"): 9.1,
+    ("Saturn", "Atlas"): 8.4,
+    ("Saturn", "Prometheus"): 6.4,
+    ("Saturn", "Pandora"): 6.4,
+    # Uranus (Major, Inner)
+    ("Uranus", "Ariel"): 1.45,
+    ("Uranus", "Umbriel"): 2.10,
+    ("Uranus", "Titania"): 1.02,
+    ("Uranus", "Oberon"): 1.23,
+    ("Uranus", "Miranda"): 3.6,
+    ("Uranus", "Puck"): 7.5,
+    ("Uranus", "Cressida"): 9.5,
+    ("Uranus", "Desdemona"): 9.8,
+    ("Uranus", "Juliet"): 8.8,
+    ("Uranus", "Portia"): 8.3,
+    ("Uranus", "Rosalind"): 9.8,
+    ("Uranus", "Belinda"): 9.4,
+    # Neptune (Major, Nereid, Inner)
+    ("Neptune", "Triton"): -1.24,
+    ("Neptune", "Nereid"): 4.0,
+    ("Neptune", "Despina"): 7.9,
+    ("Neptune", "Galatea"): 7.6,
+    ("Neptune", "Larissa"): 7.3,
+    ("Neptune", "Proteus"): 5.6,
+}
+
+# Geometric albedos for small inner moons whose JPL Horizons V(1,0) field is blank
+# (JPL Horizons Geometric Albedo for Pan=0.5, Cordelia/Ophelia/Bianca=0.07, Naiad/Thalassa=0.06;
+# Cassini/HST/JWST albedos for Saturnian icy ring/Alkyonide moons, Hedman+2010 Aegaeon=0.15,
+# Showalter+2006/2019 & El Moutamid+2025 dark inner ice-giant moons).
+INNER_ALBEDO = {
+    ("Saturn", "Pan"): 0.50,
+    ("Saturn", "Daphnis"): 0.50,
+    ("Saturn", "Methone"): 0.70,
+    ("Saturn", "Pallene"): 0.50,
+    ("Saturn", "Polydeuces"): 0.60,
+    ("Saturn", "Anthe"): 0.50,
+    ("Saturn", "Aegaeon"): 0.15,
+    ("Saturn", "S/2009 S 2"): 0.50,
+    ("Uranus", "Cordelia"): 0.07,
+    ("Uranus", "Ophelia"): 0.07,
+    ("Uranus", "Bianca"): 0.07,
+    ("Uranus", "Perdita"): 0.07,
+    ("Uranus", "Mab"): 0.08,
+    ("Uranus", "Cupid"): 0.07,
+    ("Uranus", "S/2025 U 1"): 0.07,
+    ("Neptune", "Naiad"): 0.06,
+    ("Neptune", "Thalassa"): 0.06,
+    ("Neptune", "Hippocamp"): 0.09,
+}
+
+
 def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
     SAT_ORB_POLE = orb_pole_ecl(2.489, 113.665)
     SAT_SPIN_RA, SAT_SPIN_DEC = 40.589, 83.537  # IAU Saturn north pole
@@ -582,6 +650,11 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             else:
                 hv = 16.7
                 diam = diam_from_hv(hv)
+
+        if ("Saturn", nm) in HORIZONS_HV:
+            hv = HORIZONS_HV[("Saturn", nm)]
+        elif ("Saturn", nm) in INNER_ALBEDO and diam > 0:
+            hv = hv_from_diam(diam, INNER_ALBEDO[("Saturn", nm)])
 
         row = dict(
             n=nm, g=grp, x=0,
@@ -790,7 +863,12 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov):
         else:
             diam = 10.0
 
-        hv = hv_from_diam(diam) if not measured and diam > 0 else (hv_from_diam(diam, 0.30) if measured else None)
+        if ("Uranus", nm) in HORIZONS_HV:
+            hv = HORIZONS_HV[("Uranus", nm)]
+        elif ("Uranus", nm) in INNER_ALBEDO and diam > 0:
+            hv = hv_from_diam(diam, INNER_ALBEDO[("Uranus", nm)])
+        else:
+            hv = hv_from_diam(diam) if diam > 0 else None
 
         row = dict(
             n=nm, g=grp, x=0,
@@ -891,7 +969,12 @@ def build_neptune(jpl_nep, phys, shep_nep, obs_cov, outer_extras):
         else:
             raise ValueError(f"Missing diameter for Neptune moon: {nm}")
 
-        hv = hv_from_diam(diam, 0.30 if measured and nm in ("Triton", "Nereid") else 0.04)
+        if ("Neptune", nm) in HORIZONS_HV:
+            hv = HORIZONS_HV[("Neptune", nm)]
+        elif ("Neptune", nm) in INNER_ALBEDO and diam > 0:
+            hv = hv_from_diam(diam, INNER_ALBEDO[("Neptune", nm)])
+        else:
+            hv = hv_from_diam(diam) if diam > 0 else None
 
         row = dict(
             n=nm, g=grp, x=0,

@@ -72,6 +72,8 @@ class SaturnUranusPolarTest(unittest.TestCase):
                         math.isfinite(m["diameter"]) and m["diameter"] > 0,
                         f"{m['n']} bad diameter={m['diameter']}",
                     )
+                    self.assertIsNotNone(m.get("H"), f"{m['n']} missing H")
+                    self.assertTrue(math.isfinite(m["H"]), f"{m['n']} bad H={m['H']}")
 
                 for m in extra:
                     self.assertEqual(m["x"], 1)
@@ -138,7 +140,11 @@ class SaturnUranusPolarTest(unittest.TestCase):
             self.assertEqual(by_name[nm]["sg"], "Narvi", nm)
         self.assertEqual(by_name["S/2004 S 24"]["g"], "Other Prograde")
         self.assertEqual(by_name["Phoebe"]["g"], "Norse")
+        self.assertEqual(by_name["Phoebe"]["H"], 6.89)
         self.assertEqual(by_name["Titan"]["g"], "Major")
+        self.assertEqual(by_name["Titan"]["H"], -1.28)
+        self.assertEqual(by_name["Telesto"]["H"], 8.9)
+        self.assertTrue(8.5 < by_name["Pan"]["H"] < 9.5)
         self.assertTrue(by_name["Titan"]["measured"])
         self.assertEqual(by_name["Kiviuq"]["g"], "Inuit")
         self.assertEqual(by_name["Kiviuq"]["sg"], "Kiviuq")
@@ -165,16 +171,19 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertEqual(by_name["u24116a"]["g"], "Other Retrograde")
         self.assertEqual(by_name["S/2023 U 1"]["g"], "Caliban")
         self.assertEqual(by_name["S/2025 U 1"]["g"], "Inner")
+        self.assertEqual(by_name["Umbriel"]["H"], 2.1)
 
     def test_neptune_families_and_tilt(self):
         _, raw, _ = extract_payload(NEP_HTML)
         by_name = {m["n"]: m for m in raw["known"]}
         self.assertEqual(by_name["Triton"]["g"], "Major")
+        self.assertEqual(by_name["Triton"]["H"], -1.24)
         self.assertTrue(by_name["Triton"]["measured"])
         self.assertGreater(by_name["Triton"]["i"], 150.0)
         self.assertGreater(by_name["Triton"]["porb"], 135.0)
         self.assertGreater(by_name["Triton"]["ecl"], 135.0)
         self.assertEqual(by_name["Nereid"]["g"], "Nereid")
+        self.assertEqual(by_name["Nereid"]["H"], 4.0)
         self.assertEqual(by_name["Halimede"]["g"], "Halimede")
         self.assertEqual(by_name["Sao"]["g"], "Sao")
         self.assertEqual(by_name["Laomedeia"]["g"], "Sao")
@@ -544,6 +553,8 @@ class SaturnUranusPolarTest(unittest.TestCase):
         extras_json = json.loads((REPO / "data/orbits/outer_extra_moons.json").read_text(encoding="utf-8"))
         refits_by_name = {r["name"]: r for r in extras_json["saturn_refits"]}
         cat_by = {(m["planet"], m["name"]): m for m in cat_json["moons"]}
+        self.assertEqual(cat_by[("Saturn", "Phoebe")]["H_V"], 6.89)
+        self.assertEqual(cat_by[("Neptune", "Nereid")]["H_V"], 4.0)
         for nm, exp_nobs, exp_nopp in (
             ("S/2023 S 48", 18, 4),
             ("S/2019 S 32", 28, 4),
