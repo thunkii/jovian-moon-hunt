@@ -757,6 +757,9 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
                 row["sg"] = sg
         extra.append(row)
 
+    known.sort(key=lambda m: (m["a"], m["n"]))
+    extra.sort(key=lambda m: (m["a"], m["n"]))
+
     config = dict(
         slug="saturn",
         limit=40,
@@ -815,6 +818,7 @@ def ice_giant_candidates(outer_extras, planet):
             row["alias"] = ", ".join(c["aliases"])
         extra.append(row)
 
+    extra.sort(key=lambda m: (m["a"], m["n"]))
     return extra
 
 
@@ -910,6 +914,7 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov):
             row["year"] = sh["year"]
         known.append(row)
 
+    known.sort(key=lambda m: (m["a"], m["n"]))
     extra = ice_giant_candidates(outer_extras, "uranus")
 
     config = dict(
@@ -1016,6 +1021,7 @@ def build_neptune(jpl_nep, phys, shep_nep, obs_cov, outer_extras):
             row["year"] = sh["year"]
         known.append(row)
 
+    known.sort(key=lambda m: (m["a"], m["n"]))
     config = dict(
         slug="neptune",
         limit=80,

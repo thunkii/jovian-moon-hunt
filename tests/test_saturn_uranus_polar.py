@@ -56,6 +56,8 @@ class SaturnUranusPolarTest(unittest.TestCase):
                 all_moons = known + extra
                 names = [m["n"] for m in all_moons]
                 self.assertEqual(len(names), len(set(names)), "Duplicate moon names")
+                self.assertEqual([m["n"] for m in known], [m["n"] for m in sorted(known, key=lambda m: (m["a"], m["n"]))])
+                self.assertEqual([m["n"] for m in extra], [m["n"] for m in sorted(extra, key=lambda m: (m["a"], m["n"]))])
 
                 valid_groups = set(cfg["familyColors"].keys())
                 for m in all_moons:
