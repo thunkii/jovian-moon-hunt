@@ -73,6 +73,12 @@ EXTRA_LINKS = {
     "S039419": [
         {"label": "Skydex (P. Friend)", "url": "https://skydex.org/jupiter-irregular-moon-candidate-2003-2011"},
     ],
+    "j17E18b": [
+        {"label": "MoonSearch MLJ05 (A. Sibilev)", "url": "https://sso.fullnode.pro/n-sats/mlj05/"},
+    ],
+    "j4c0041": [
+        {"label": "MoonSearch JQ-6FCE8A2D18 (A. Sibilev)", "url": "https://sso.fullnode.pro/n-sats/jq-6fce8a2d18/"},
+    ],
 }
 
 JUPITER_PROVISIONALS = {
