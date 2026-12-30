@@ -1,10 +1,10 @@
-# 1,000-Year Mean Orbital Elements — All `159` Multi-Opposition Jovian Moons
+# 1,000-Year Mean Orbital Elements — All `161` Multi-Opposition Jovian Moons
 
-- **Window:** `2025–3025` (`1,000 yr` from `2025-01-01 00:00 TDB`, `JD 2460676.5`). **All `159/159` moons survived bound.**
+- **Window:** `2025–3025` (`1,000 yr` from `2025-01-01 00:00 TDB`, `JD 2460676.5`). **All `161/161` moons survived bound.**
 - **Regular moons (`8`):** 4th-order Yoshida, `h=0.02 d` (`samp=2.0 d`), mutually gravitating Galileans + Jupiter `J2`/`J4` + solar tide.
-- **Irregular moons (`151`):** 4th-order Yoshida, `h_out=2.0 d` (`samp=4.0 d`, `0.5 d` substeps inside `12 Mkm`, `1/32 d` microsteps inside `4 Mkm`/near moon), explicit moving Ganymede + Callisto, Io/Europa quadrupole, Jupiter `J2`/`J4`, and full Sun + Saturn + Uranus + Neptune tides.
+- **Irregular moons (`153`):** 4th-order Yoshida, `h_out=2.0 d` (`samp=4.0 d`, `0.5 d` substeps inside `12 Mkm`, `1/32 d` microsteps inside `4 Mkm`/near moon), explicit moving Ganymede + Callisto, Io/Europa quadrupole, Jupiter `J2`/`J4`, and full Sun + Saturn + Uranus + Neptune tides.
 - **Planes:** `i_jorb` = inclination to **Jupiter's instantaneous orbital plane** (standard for irregular moons); `i_ecl` = J2000 ecliptic; `i_eq` = Jupiter's equator (regular moons).
-- **`H_V` & Diameter:** Regular moon `H_V` from JPL SSD; irregular moon `H_V` = median IAU H–G (`G=0.15`) V-band absolute magnitude from observations (`SatObs.txt.gz` / JMRD / extended / unpublished). Diameters = `2 * radius_km` for the `16` moons with measured radii in `data/orbits/known_moons_elements.json`, and `D = (1329 / sqrt(0.04)) * 10^(-H_V/5)` km (assumed `p_V = 0.04`) for the remaining `143` irregular moons.
+- **`H_V` & Diameter:** Regular moon `H_V` from JPL SSD; irregular moon `H_V` = median IAU H–G (`G=0.15`) V-band absolute magnitude from observations (`SatObs.txt.gz` / JMRD / extended / unpublished). Diameters = `2 * radius_km` for the `16` moons with measured radii in `data/orbits/known_moons_elements.json`, and `D = (1329 / sqrt(0.04)) * 10^(-H_V/5)` km (assumed `p_V = 0.04`) for the remaining `145` irregular moons.
 
 ## Convergence Check (`h_out=2.0 d` vs `1.0 d`, `1,000 yr`)
 
@@ -29,8 +29,8 @@
 | ↳ Euporie | 7 | 19.272–21.127 | 0.1039–0.2915 | 144.15–145.67 | 16.31–17.82 | 1.81–3.63 |
 | ↳ Core Ananke | 18 | 20.764–21.317 | 0.2142–0.2467 | 147.30–148.65 | 11.80–18.34 | 1.43–20.0 |
 | ↳ Hermippe | 8 | 20.951–21.136 | 0.2165–0.2346 | 150.00–150.88 | 15.54–17.70 | 1.92–5.18 |
-| Pasiphae | 23 | 22.366–24.198 | 0.2252–0.4407 | 141.87–157.35 | 10.16–17.73 | 1.89–36.0 |
-| Carme | 73 | 22.542–23.681 | 0.2399–0.2881 | 164.16–165.27 | 10.72–18.14 | 1.56–30.0 |
+| Pasiphae | 24 | 22.366–24.198 | 0.2252–0.4407 | 141.87–157.35 | 10.16–17.73 | 1.89–36.0 |
+| Carme | 74 | 22.542–23.681 | 0.2399–0.2881 | 164.16–165.27 | 10.72–18.14 | 1.56–30.0 |
 
 ## Inner (`4`)
 
@@ -125,7 +125,7 @@
 | `Orthosie` | pub | Euporie | 16.73 | 3.00 | 20.894 | 617.0 | 0.291 (0.075–0.569) | 144.15 (138.2–150.2) | 144.13 | 8.69–32.58 | 108 | 143 | 0.46 |
 | `JMRD257` | JMRD | Hermippe | 17.34 | 2.26 | 21.136 | 627.8 | 0.217 (0.069–0.396) | 150.45 (146.5–153.7) | 150.43 | 12.32–29.20 | 110 | 137 | 0.47 |
 
-## Pasiphae (`23`)
+## Pasiphae (`24`)
 
 | Moon | Src | `H_V` | `D` (km) | `<a>` (Mkm) | `<P>` (d) | `<e>` (`min–max`) | `<i_jorb>` (`min–max`) | `<i_ecl>` | `q_min`–`Q_max` | `P_node` (yr) | `P_peri` (yr) | `lib` |
 |---|---|---:|---:|---:|---:|---|---|---:|---|---:|---:|---:|
@@ -140,6 +140,7 @@
 | `S/2003 J 23` | pub | 16.79 | 2.91 | 23.825 | 751.3 | 0.300 (0.052–0.613) | 144.24 (137.4–151.0) | 144.23 | 8.78–38.45 | 89 | 119 | 0.46 |
 | `S/2017 J 6` | pub | 16.72 | 3.01 | 23.252 | 724.3 | 0.336 (0.127–0.579) | 149.78 (143.1–155.1) | 149.80 | 9.35–36.50 | 87 | 94 | 0.44 |
 | `S/2010 J 6` | pub* | 16.93 | 2.73 | 22.366 | 683.3 | 0.313 (0.118–0.546) | 149.85 (143.9–154.8) | 149.86 | 9.73–34.35 | 94 | 103 | 0.45 |
+| `j17E18b` | unpub | 17.67 | 1.94 | 23.009 | 713.0 | 0.242 (0.056–0.480) | 148.37 (143.2–152.7) | 148.33 | 11.43–33.52 | 97 | 131 | 0.47 |
 | `S/2011 J 2` | pub | 17.11 | 2.51 | 22.897 | 707.8 | 0.353 (0.153–0.585) | 151.87 (145.0–157.0) | 151.85 | 9.09–36.08 | 87 | 88 | 0.44 |
 | `Callirrhoe` | pub | 13.97 | 10.7 | 23.797 | 750.0 | 0.292 (0.055–0.598) | 145.08 (138.4–151.4) | 145.10 | 9.10–37.79 | 89 | 119 | 0.46 |
 | `S/2010 J 3` | pub* | 17.20 | 2.41 | 23.863 | 753.1 | 0.312 (0.089–0.579) | 148.28 (141.5–153.8) | 148.28 | 9.56–37.36 | 86 | 101 | 0.44 |
@@ -153,13 +154,14 @@
 | `Kore` | pub | 16.74 | 2.98 | 24.198 | 769.0 | 0.340 (0.058–0.694) | 141.87 (133.8–150.3) | 141.85 | 7.05–41.15 | 84 | 109 | 0.46 |
 | `Aoede` | pub | 15.62 | 4.99 | 23.768 | 748.6 | 0.437 (0.214–0.659) | 155.84 (147.8–161.3) | 155.82 | 7.71–39.45 | 77 | 69 | 0.42 |
 
-## Carme (`73`)
+## Carme (`74`)
 
 | Moon | Src | `H_V` | `D` (km) | `<a>` (Mkm) | `<P>` (d) | `<e>` (`min–max`) | `<i_jorb>` (`min–max`) | `<i_ecl>` | `q_min`–`Q_max` | `P_node` (yr) | `P_peri` (yr) | `lib` |
 |---|---|---:|---:|---:|---:|---|---|---:|---|---:|---:|---:|
 | `S/2017 J 13` | pub* | 17.06 | 2.57 | 22.843 | 705.3 | 0.273 (0.123–0.431) | 164.59 (161.4–166.6) | 164.54 | 12.45–32.20 | 89 | 81 | 0.42 |
 | `j17W59b` | unpub* | 17.28 | 2.33 | 22.816 | 704.1 | 0.258 (0.115–0.411) | 164.65 (161.6–166.6) | 164.62 | 12.87–31.70 | 90 | 82 | 0.42 |
 | `Pasithee` | pub | 16.83 | 2.86 | 22.840 | 705.2 | 0.275 (0.124–0.433) | 164.63 (161.4–166.7) | 164.62 | 12.39–32.26 | 89 | 80 | 0.42 |
+| `jw14948` | unpub | 17.40 | 2.20 | 22.889 | 707.5 | 0.268 (0.122–0.423) | 164.65 (161.5–166.6) | 164.62 | 12.63–32.17 | 89 | 81 | 0.42 |
 | `JMRD212` | JMRD | 17.32 | 2.28 | 22.924 | 709.1 | 0.257 (0.114–0.413) | 164.78 (161.8–166.7) | 164.75 | 12.87–31.89 | 90 | 82 | 0.42 |
 | `j005c5` | unpub | 17.57 | 2.03 | 23.174 | 720.7 | 0.259 (0.110–0.416) | 164.87 (161.9–166.8) | 164.86 | 12.95–32.26 | 88 | 80 | 0.42 |
 | `S/2022 J 1` | pub | 17.20 | 2.41 | 22.762 | 701.6 | 0.260 (0.116–0.411) | 164.62 (161.6–166.5) | 164.59 | 12.82–31.73 | 90 | 83 | 0.42 |
