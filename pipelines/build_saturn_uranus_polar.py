@@ -843,6 +843,7 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov):
     URA_SPIN_RA, URA_SPIN_DEC = 77.311, 15.175  # Right-hand spin/orbit pole (matches URA184 Laplace pole; 97.77 deg obliquity)
     MAJOR = {"Miranda", "Ariel", "Umbriel", "Titania", "Oberon"}
     CALIBAN = {"Caliban", "Stephano", "S/2023 U 1", "u24108b", "u24112b"}
+    refits = {r["name"]: r for r in outer_extras.get("uranus_refits", [])}
 
     known = []
     for r in jpl_ura:
@@ -912,6 +913,31 @@ def build_uranus(jpl_ura, phys, shep_ura, outer_extras, vec, obs_cov):
             row["alias"] = alias
         if sh and sh["year"]:
             row["year"] = sh["year"]
+        rf = refits.get(nm)
+        if rf:
+            em = rf["mean"]
+            if not em["bound"] or em.get("n_samples") != 300_000:
+                raise ValueError(f"Missing or incomplete 100,000-yr integration for {nm}")
+            row.update(
+                a=round(em["a_mean_mkm"], 4),
+                e=round(em["e_mean"], 4),
+                i=round(em["i_ecl_mean_deg"], 2),
+                porb=round(em["i_porb_mean_deg"], 2),
+                ecl=round(em["i_ecl_mean_deg"], 2),
+                P=round(em["P_mean_days"], 2),
+                fit=1,
+                nobs=rf["n_obs"],
+                opp=rf["n_opp"],
+                arc=rf["arc_days"],
+                span=f"{rf['date_start']} to {rf['date_end']}",
+                rms=rf["rms_2d_arcsec"],
+                ep=jd_to_iso_date(rf["epoch_jdtdb"]),
+                eph="100,000-yr N-body refit",
+                note=rf["note"],
+            )
+            row["alias"] = merge_designations(nm, alias_items + rf.get("itf_tracklets", []))
+            if rf.get("links"):
+                row["links"] = rf["links"]
         known.append(row)
 
     known.sort(key=lambda m: (m["a"], m["n"]))
@@ -1078,7 +1104,11 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
     cat_dir = REPO / "catalog"
     cat_dir.mkdir(parents=True, exist_ok=True)
     extra_lookup = {}
-    refit_lookup = {("Saturn", c["name"]): c for c in outer_extras.get("saturn_refits", [])}
+    refit_lookup = {
+        (pk.title(), c["name"]): c
+        for pk in ("saturn", "uranus", "neptune")
+        for c in outer_extras.get(f"{pk}_refits", [])
+    }
     spans = {}
     for pk in ("saturn", "uranus", "neptune"):
         if outer_extras[pk]:
@@ -1206,6 +1236,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         f"- **Extra public candidates (`{total_ext}`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; {intervals}) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).",
         "- **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)",
         "- **Extended published Saturn moons (`5`):** Local ITF precoveries for `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`), Paul Friend's Skydex precoveries for `S/2023 S 7` (`1 → 5` oppositions, `22` obs, `2004-12–2023-10`, `0.238″` RMS) and `S/2023 S 22` (`1 → 3` oppositions, `17` obs, `2004-12–2023-10`, `0.141″` RMS), and Anton Sibilev's tentative Skydex extension for `S/2023 S 23` (`1 → 3` oppositions, `17` obs, `2006-02–2023-10`, `0.180″` RMS; pending a 4th season). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).",
+        "- **Extended published Uranus moons (`1`):** James Mifflin's September 2008 Subaru Suprime-Cam precovery for `S/2023 U 1` (`3 → 5` oppositions, `20` obs, `2008-09–2025-10`, `0.336″` RMS; includes 4 December 2024 MPC Subaru observations). Astrometry in [`data/astrometry/uranus_published_extensions.txt`](../data/astrometry/uranus_published_extensions.txt); 100,000-yr N-body mean elements stored under `uranus_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).",
         "",
         "## Planet & Family Summary",
         "",

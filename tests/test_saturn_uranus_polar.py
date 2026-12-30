@@ -402,7 +402,15 @@ class SaturnUranusPolarTest(unittest.TestCase):
                 if m["g"] in ("Major", "Inner"):
                     self.assertNotIn("nobs", m, m["n"])
                 elif m.get("fit"):
-                    self.assertEqual(cfg["slug"], "saturn")
+                    self.assertIn(cfg["slug"], ("saturn", "uranus"))
+                    if cfg["slug"] == "uranus":
+                        self.assertEqual(m["n"], "S/2023 U 1")
+                        self.assertEqual((m["g"], m["opp"], m["nobs"]), ("Caliban", 5, 20))
+                        self.assertGreater(m["arc"], 6200, m["n"])
+                        self.assertEqual(m["span"], "2008-09-01 to 2025-10-23")
+                        self.assertTrue(math.isfinite(m["rms"]) and m["rms"] < 0.5, m["n"])
+                        self.assertIn("https://skydex.org/s2023-u1-subaru-2008", [ln["url"] for ln in m["links"]])
+                        continue
                     self.assertIn(m["n"], ("S/2023 S 48", "S/2019 S 32", "S/2023 S 7", "S/2023 S 22", "S/2023 S 23"))
                     self.assertGreaterEqual(m["opp"], 3, m["n"])
                     self.assertGreater(m["arc"], 6400, m["n"])
@@ -581,6 +589,22 @@ class SaturnUranusPolarTest(unittest.TestCase):
             self.assertEqual(cm["n_obs"], exp_nobs)
             self.assertAlmostEqual(cm["rms_2d_arcsec"], rf["rms_2d_arcsec"], places=4)
             self.assertAlmostEqual(cm["a_mkm"], rf["mean"]["a_mean_mkm"], places=3)
+
+        ext_ura = REPO / "data/astrometry/uranus_published_extensions.txt"
+        self.assertTrue(ext_ura.is_file(), f"Missing {ext_ura}")
+        for i, ln in enumerate(ext_ura.read_text(encoding="utf-8").splitlines(), 1):
+            if ln:
+                self.assertEqual(len(ln), 80, f"Line {i} len={len(ln)}")
+        parsed_ura = parse_mpc80_file(ext_ura)
+        self.assertEqual({k: len(v) for k, v in parsed_ura.items()}, {"SK23U010": 20})
+        u1_cm = cat_by[("Uranus", "S/2023 U 1")]
+        u1_rf = next(r for r in extras_json["uranus_refits"] if r["name"] == "S/2023 U 1")
+        self.assertEqual(u1_cm["source"], "published")
+        self.assertEqual(u1_cm["element_type"], "nbody_100000yr_mean")
+        self.assertEqual(u1_cm["n_opp"], 5)
+        self.assertEqual(u1_cm["n_obs"], 20)
+        self.assertAlmostEqual(u1_cm["rms_2d_arcsec"], u1_rf["rms_2d_arcsec"], places=4)
+        self.assertAlmostEqual(u1_cm["a_mkm"], u1_rf["mean"]["a_mean_mkm"], places=3)
 
 
 if __name__ == "__main__":

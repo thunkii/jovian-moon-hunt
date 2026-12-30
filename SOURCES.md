@@ -107,6 +107,7 @@ The following archival precovery/recovery extensions of previously 2-opposition 
 ## Additional Acknowledgments
 - **Aditya Singh** — independent recovery of `JMRD258` ([https://skydex.org/jmrd258](https://skydex.org/jmrd258), Dec 17, 2026) and earlier ITF trials overlapping `K705622` / `as07c2b`.
 - **Anton Sibilev** — Dec 29, 2026 follow-up adding 5 observations to `S/2021 J 8` (`JMRD265`: 3 `2010-09-12` `J1wc5` `304` ITF positions + 2 `2017-02-24` Subaru HSC `r2` `T09` detections; [Skydex follow-up](https://skydex.org/jmrd-jovian-moons-2001-2026#followup-jmrd265-j1wc5-hsc)).
+- **James Mifflin** — Dec 29, 2026 follow-up linking 3 `2010-09-12` Las Campanas (`304`) `J1wc1` ITF positions to `JMRD227` (`32 → 35` obs, `0.211″ → 0.360″` RMS; [Skydex follow-up](https://skydex.org/jmrd-jovian-moons-2001-2026#followup-jmrd227-j1wc1)).
 - Observational data originate from the **Minor Planet Center Isolated Tracklet File (ITF)** and public archives of **CFHT/MegaCam** (`T14`), **CTIO Blanco/DECam & Mosaic II** (`W84`, `807`), and **Subaru/HSC & Suprime-Cam** (`T09`, `568`, `269`).
 
 ---
@@ -139,4 +140,8 @@ Five published short-arc Saturn irregulars were extended to `17.7–18.8 yr` (`2
 - **`S/2023 S 7`** (`SK23S070`, Inuit / Kiviuq; `1 → 5` oppositions, `12 → 22` obs, `2004-12-12–2023-10-17`, `0.238″` 2D RMS) — linked ITF tracklets: `S8562a` (`2004-12`, `568`), `T09679` (`2007-01`, `568`), plus `2019–2020` CFHT stacks ([Skydex (P. Friend)](https://skydex.org/s-2023-s-7-s-22-2004-2020-sightings)).
 - **`S/2023 S 22`** (`SK23S220`, Inuit / Siarnaq; `1 → 3` oppositions, `10 → 17` obs, `2004-12-12–2023-10-13`, `0.141″` 2D RMS) — linked ITF tracklets: `S8642a` (`2004-12`, `568`), `S8642ax` (`2005-01`, `568`), plus `2020` CFHT stacks ([Skydex (P. Friend)](https://skydex.org/s-2023-s-7-s-22-2004-2020-sightings)).
 - **`S/2023 S 23`** (`SK23S230`, Norse / Mundilfari; `1 → 3` oppositions, `11 → 17` obs, `2006-02-01–2023-10-18`, `0.180″` 2D RMS; tentative pending a 4th season) — linked ITF tracklet: `S64574` (`2006-02`, `T09`, 4 remeasured Subaru positions), plus 2 `2020-06-27/28` CFHT stacks (`T14`; [Skydex (A. Sibilev)](https://skydex.org/jupiter-saturn-itf-2003-2026#followup-s2023-s23-subaru-cfht)).
+
+### Extended Published Uranus Moons (Archival Precovery Refits)
+One published Uranus irregular moon was extended by 13 years via Gaia-DR3-calibrated archival Subaru Suprime-Cam precovery, propagated to `2025-01-01 TDB`, and integrated for 100,000 years (`300,000` samples) under `uranus_refits` in [`data/orbits/outer_extra_moons.json`](data/orbits/outer_extra_moons.json). Combined 80-column MPC astrometry is in [`data/astrometry/uranus_published_extensions.txt`](data/astrometry/uranus_published_extensions.txt) (`20` records):
+- **`S/2023 U 1`** (`SK23U010`, `ura23c5`, Caliban group; `3 → 5` oppositions, `13 → 20` obs, `2008-09-01–2025-10-23`, `6,261.0 d`, `0.336″` 2D RMS) — 3 September 2008 Subaru Suprime-Cam (`T09`) precoveries (196 exposures) plus 4 December 2024 MPC Subaru observations ([Skydex (J. Mifflin)](https://skydex.org/s2023-u1-subaru-2008) · [MPML #122683705](https://groups.io/g/mpml/topic/122683705)).
 

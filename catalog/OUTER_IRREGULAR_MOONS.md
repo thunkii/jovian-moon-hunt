@@ -5,6 +5,7 @@
 - **Extra public candidates (`12`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; Saturn: `1,000` years; Uranus: `100,000` years) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).
 - **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)
 - **Extended published Saturn moons (`5`):** Local ITF precoveries for `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`), Paul Friend's Skydex precoveries for `S/2023 S 7` (`1 → 5` oppositions, `22` obs, `2004-12–2023-10`, `0.238″` RMS) and `S/2023 S 22` (`1 → 3` oppositions, `17` obs, `2004-12–2023-10`, `0.141″` RMS), and Anton Sibilev's tentative Skydex extension for `S/2023 S 23` (`1 → 3` oppositions, `17` obs, `2006-02–2023-10`, `0.180″` RMS; pending a 4th season). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).
+- **Extended published Uranus moons (`1`):** James Mifflin's September 2008 Subaru Suprime-Cam precovery for `S/2023 U 1` (`3 → 5` oppositions, `20` obs, `2008-09–2025-10`, `0.336″` RMS; includes 4 December 2024 MPC Subaru observations). Astrometry in [`data/astrometry/uranus_published_extensions.txt`](../data/astrometry/uranus_published_extensions.txt); 100,000-yr N-body mean elements stored under `uranus_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).
 
 ## Planet & Family Summary
 
@@ -23,7 +24,7 @@
 | Saturn | Gallic | 20 | 16.329–19.570 | 0.441–0.565 | 34.60–40.10 | 11.59–17.61 | 2.0–32.0 |
 | Saturn | Other Prograde | 1 | 23.338–23.338 | 0.071–0.071 | 37.40–37.40 | 16.73–16.73 | 3.0–3.0 |
 | Uranus | Other Retrograde | 8 | 4.276–20.421 | 0.144–0.579 | 146.80–169.20 | 8.23–14.81 | 7.2–150.0 |
-| Uranus | Caliban | 5 | 7.167–7.978 | 0.200–0.250 | 141.40–143.90 | 9.83–14.71 | 7.6–72.0 |
+| Uranus | Caliban | 5 | 7.167–7.978 | 0.200–0.251 | 141.40–143.94 | 9.83–14.71 | 7.6–72.0 |
 | Uranus | Margaret | 1 | 14.425–14.425 | 0.642–0.642 | 60.50–60.50 | 12.61–12.61 | 20.0–20.0 |
 | Neptune | Nereid | 1 | 5.514–5.514 | 0.751–0.751 | 5.10–5.10 | 4.00–4.00 | 340.0–340.0 |
 | Neptune | Halimede | 1 | 16.590–16.590 | 0.521–0.521 | 119.60–119.60 | 10.19–10.19 | 61.0–61.0 |
@@ -336,7 +337,7 @@
 | `Caliban` | published | Caliban | 7.167 | 0.2000 | 141.40 | 141.41 | 580.0 | 9.83 | 72.00 | URA117 |
 | `u24108b` | extra public | Caliban | 7.841 | 0.2091 | 143.67 | 143.67 | 663.4 | 14.71 | 7.59 | 100,000-yr N-body |
 | `Stephano` | published | Caliban | 7.951 | 0.2350 | 143.60 | 143.61 | 677.0 | 11.59 | 32.00 | URA117 |
-| `S/2023 U 1` | published | Caliban | 7.977 | 0.2500 | 143.90 | 143.91 | 681.0 | 14.60 | 8.00 | URA117 |
+| `S/2023 U 1` | published | Caliban | 7.977 | 0.2511 | 143.94 | 143.93 | 680.6 | 14.60 | 8.00 | 100,000-yr N-body refit |
 | `u24112b` | extra public | Caliban | 7.978 | 0.2230 | 143.47 | 143.47 | 680.8 | 14.51 | 8.33 | 100,000-yr N-body |
 | `Trinculo` | published | Other Retrograde | 8.503 | 0.2200 | 167.10 | 167.12 | 749.0 | 12.84 | 18.00 | URA117 |
 | `u24112c` | extra public | Other Retrograde | 9.938 | 0.3867 | 162.96 | 162.97 | 946.5 | 14.81 | 7.25 | 100,000-yr N-body |

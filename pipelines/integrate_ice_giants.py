@@ -123,9 +123,17 @@ def main():
     if data["epoch_jdtdb"] != system["epoch_jdtdb"] or system["epoch_jdtdb"] != 2460676.5:
         raise ValueError("Expected 2025-01-01 TDB for both the planets and satellite states")
     for planet in ("uranus", "neptune"):
+        refit_key = f"{planet}_refits"
+        has_any = False
         if data[planet]:
             print(f"{planet.title()}: {len(data[planet])} candidates, {YEARS:,} years")
             integrate(system, planet, data[planet])
+            has_any = True
+        if data.get(refit_key):
+            print(f"{planet.title()} refits: {len(data[refit_key])} published moon(s), {YEARS:,} years")
+            integrate(system, planet, data[refit_key])
+            has_any = True
+        if has_any:
             data["integration"][planet] = dict(
                 span_years=YEARS, sample_days=365.25 / SAMPLES_PER_YEAR,
                 integrator="REBOUND IAS15", epsilon=EPSILON,

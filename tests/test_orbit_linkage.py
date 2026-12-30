@@ -73,7 +73,7 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertEqual(len(rows), 27)
         self.assertEqual(set(rows), {k for k, v in info.items() if v["group"]})
         self.assertEqual(sum(r["multi_year"] for r in catalog), 24)
-        self.assertEqual(sum(r["n_obs"] for r in catalog), 619)
+        self.assertEqual(sum(r["n_obs"] for r in catalog), 622)
         self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 20, "Ananke": 4, "Himalia": 2, "Carpo": 1})
         self.assertEqual(rows["JMRD204"]["n_opp"], 5)
         self.assertEqual(rows["JMRD210"]["n_opp"], 7)
