@@ -124,10 +124,10 @@ Saturn,Mundilfari,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT456,18.5
 Saturn,S/2006 S 26,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT455,18.6193,0.248,14.00171,23.23689,171.9,172.29,948.6722,16.73,3.0,estimated_4pct,2005,5,31,6858.7,2005-01-05,2023-10-17,,,
 Saturn,S/2019 S 33,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT455,18.6961,0.289,13.29293,24.09927,170.4,170.73,954.534,16.3,3.0,estimated_4pct,2019,4,29,1568.9,2019-07-01,2023-10-17,,,
 Saturn,S/2006 S 1,published,Norse,Kari,jpl_ssd_mean,2000-01-01,SAT457,18.7463,0.105,16.77794,20.71466,156.1,156.22,958.3236,15.62,5.0,estimated_4pct,2006,7,55,6859.8,2005-01-05,2023-10-18,,,
-Saturn,S/2023 S 23,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT455,18.7837,0.35,12.20941,25.358,164.8,165.0,961.2236,16.4,3.0,estimated_4pct,2023,1,11,62.9,2023-08-16,2023-10-18,,,
 Saturn,S/2020 S 21,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT455,18.8621,0.307,13.07144,24.65276,169.9,170.21,967.2604,16.7,2.0,estimated_4pct,2019,4,19,1566.9,2019-07-02,2023-10-16,,,
 Saturn,S/2020 S 46,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT459,18.8921,0.207,14.98144,22.80276,167.3,167.54,969.5965,16.8,2.0,estimated_4pct,2020,3,19,1207.9,2020-06-27,2023-10-18,,,
 Saturn,S/2004 S 43,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT457,18.9357,0.432,10.75548,27.11592,171.1,171.45,972.8528,17.61,2.0,estimated_4pct,2004,7,29,6883.9,2004-12-12,2023-10-18,,,
+Saturn,S/2023 S 23,published,Norse,Mundilfari,nbody_1000yr_mean,2025-01-01,"1,000-yr N-body refit",18.9592,0.355,12.22868,25.68972,164.84,165.1,974.67,16.4,3.0,estimated_4pct,2023,3,17,6468.0,2006-02-01,2023-10-18,0.1803,S64574,https://skydex.org/jupiter-saturn-itf-2003-2026#followup-s2023-s23-subaru-cfht
 Saturn,S/2006 S 10,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT457,18.9799,0.151,16.11394,21.84586,161.6,161.76,976.3438,17.61,2.0,estimated_4pct,2006,5,29,6436.9,2006-01-05,2023-08-21,,,
 Saturn,S/2019 S 5,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT457,19.0901,0.216,14.96664,23.21356,158.8,158.94,984.8722,17.61,2.0,estimated_4pct,2019,4,21,1567.9,2019-07-03,2023-10-18,,,
 Saturn,S/2023 S 25,published,Norse,Mundilfari,jpl_ssd_mean,2000-01-01,SAT455,19.1366,0.281,13.75922,24.51398,166.4,166.63,988.5278,17.0,2.0,estimated_4pct,2023,1,11,62.8,2023-08-15,2023-10-17,,,

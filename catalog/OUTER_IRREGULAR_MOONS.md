@@ -4,7 +4,7 @@
 - **Published moons (`286`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and diameters/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables (`SatObs.txt.gz` fallback for `SAT459` moons). `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)), with the low-`i` ≤ 151.7° tail split at 148° into `Narvi` and `Skathi`.
 - **Extra public candidates (`12`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; Saturn: `1,000` years; Uranus: `100,000` years) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).
 - **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)
-- **Extended published Saturn moons (`4`):** Local ITF precoveries for `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`), plus Paul Friend's Skydex precoveries for `S/2023 S 7` (`1 → 5` oppositions, `22` obs, `2004-12–2023-10`, `0.238″` RMS) and `S/2023 S 22` (`1 → 3` oppositions, `17` obs, `2004-12–2023-10`, `0.141″` RMS). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).
+- **Extended published Saturn moons (`5`):** Local ITF precoveries for `S/2023 S 48` (`1 → 4` oppositions, `18` obs, `2004-12–2023-10`, `0.465″` RMS) and `S/2019 S 32` (`2 → 4` oppositions, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`), Paul Friend's Skydex precoveries for `S/2023 S 7` (`1 → 5` oppositions, `22` obs, `2004-12–2023-10`, `0.238″` RMS) and `S/2023 S 22` (`1 → 3` oppositions, `17` obs, `2004-12–2023-10`, `0.141″` RMS), and Anton Sibilev's tentative Skydex extension for `S/2023 S 23` (`1 → 3` oppositions, `17` obs, `2006-02–2023-10`, `0.180″` RMS; pending a 4th season). Astrometry in [`data/astrometry/saturn_published_extensions.txt`](../data/astrometry/saturn_published_extensions.txt); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).
 
 ## Planet & Family Summary
 
@@ -176,10 +176,10 @@
 | `S/2006 S 26` | published | Norse (Mundilfari) | 18.619 | 0.2480 | 171.90 | 172.29 | 948.7 | 16.73 | 3.00 | SAT455 |
 | `S/2019 S 33` | published | Norse (Mundilfari) | 18.696 | 0.2890 | 170.40 | 170.73 | 954.5 | 16.30 | 3.00 | SAT455 |
 | `S/2006 S 1` | published | Norse (Kari) | 18.746 | 0.1050 | 156.10 | 156.22 | 958.3 | 15.62 | 5.00 | SAT457 |
-| `S/2023 S 23` | published | Norse (Mundilfari) | 18.784 | 0.3500 | 164.80 | 165.00 | 961.2 | 16.40 | 3.00 | SAT455 |
 | `S/2020 S 21` | published | Norse (Mundilfari) | 18.862 | 0.3070 | 169.90 | 170.21 | 967.3 | 16.70 | 2.00 | SAT455 |
 | `S/2020 S 46` | published | Norse (Mundilfari) | 18.892 | 0.2070 | 167.30 | 167.54 | 969.6 | 16.80 | 2.00 | SAT459 |
 | `S/2004 S 43` | published | Norse (Mundilfari) | 18.936 | 0.4320 | 171.10 | 171.45 | 972.9 | 17.61 | 2.00 | SAT457 |
+| `S/2023 S 23` | published | Norse (Mundilfari) | 18.959 | 0.3550 | 164.84 | 165.10 | 974.7 | 16.40 | 3.00 | 1,000-yr N-body refit |
 | `S/2006 S 10` | published | Norse (Mundilfari) | 18.980 | 0.1510 | 161.60 | 161.76 | 976.3 | 17.61 | 2.00 | SAT457 |
 | `S/2019 S 5` | published | Norse (Mundilfari) | 19.090 | 0.2160 | 158.80 | 158.94 | 984.9 | 17.61 | 2.00 | SAT457 |
 | `S/2023 S 25` | published | Norse (Mundilfari) | 19.137 | 0.2810 | 166.40 | 166.63 | 988.5 | 17.00 | 2.00 | SAT455 |

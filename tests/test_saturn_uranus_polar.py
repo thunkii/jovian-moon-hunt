@@ -403,10 +403,10 @@ class SaturnUranusPolarTest(unittest.TestCase):
                     self.assertNotIn("nobs", m, m["n"])
                 elif m.get("fit"):
                     self.assertEqual(cfg["slug"], "saturn")
-                    self.assertIn(m["n"], ("S/2023 S 48", "S/2019 S 32", "S/2023 S 7", "S/2023 S 22"))
+                    self.assertIn(m["n"], ("S/2023 S 48", "S/2019 S 32", "S/2023 S 7", "S/2023 S 22", "S/2023 S 23"))
                     self.assertGreaterEqual(m["opp"], 3, m["n"])
-                    self.assertGreater(m["arc"], 6800, m["n"])
-                    self.assertTrue(m["span"].startswith("2004-12-12"), m["n"])
+                    self.assertGreater(m["arc"], 6400, m["n"])
+                    self.assertTrue(m["span"].startswith(("2004-12-12", "2006-02-01")), m["n"])
                     self.assertTrue(math.isfinite(m["rms"]) and m["rms"] < 0.7, m["n"])
                     if m["n"] == "S/2023 S 7":
                         self.assertEqual((m["g"], m["sg"], m["opp"]), ("Inuit", "Kiviuq", 5))
@@ -414,6 +414,9 @@ class SaturnUranusPolarTest(unittest.TestCase):
                     elif m["n"] == "S/2023 S 22":
                         self.assertEqual((m["g"], m["sg"], m["opp"]), ("Inuit", "Siarnaq", 3))
                         self.assertIn("https://skydex.org/s-2023-s-7-s-22-2004-2020-sightings", [ln["url"] for ln in m["links"]])
+                    elif m["n"] == "S/2023 S 23":
+                        self.assertEqual((m["g"], m["sg"], m["opp"]), ("Norse", "Mundilfari", 3))
+                        self.assertIn("https://skydex.org/jupiter-saturn-itf-2003-2026#followup-s2023-s23-subaru-cfht", [ln["url"] for ln in m["links"]])
                 else:
                     self.assertGreater(m["nobs"], 0, m["n"])
                     self.assertGreaterEqual(m["opp"], 1, m["n"])
@@ -554,7 +557,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
                 if ln[:12].strip() == "SK19S320":
                     self.assertNotIn("2007 01 16", ln)
         parsed_sat = parse_mpc80_file(ext_sat)
-        self.assertEqual({k: len(v) for k, v in parsed_sat.items()}, {"SK23S480": 18, "SK19S320": 28, "SK23S070": 22, "SK23S220": 17})
+        self.assertEqual({k: len(v) for k, v in parsed_sat.items()}, {"SK23S480": 18, "SK19S320": 28, "SK23S070": 22, "SK23S220": 17, "SK23S230": 17})
 
         # Confirm all refits appear properly in catalog/outer_irregular_moons.{json,csv}
         cat_json = json.loads((REPO / "catalog/outer_irregular_moons.json").read_text(encoding="utf-8"))
@@ -568,6 +571,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
             ("S/2019 S 32", 28, 4),
             ("S/2023 S 7", 22, 5),
             ("S/2023 S 22", 17, 3),
+            ("S/2023 S 23", 17, 3),
         ):
             cm = cat_by[("Saturn", nm)]
             rf = refits_by_name[nm]
