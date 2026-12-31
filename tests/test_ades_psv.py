@@ -32,14 +32,14 @@ from pipelines.build_ades_psv import target_specs
 
 EXPECTED_COUNTS = {
     "data/astrometry/additional_moon_links.psv": 281,
-    "data/astrometry/extra_unpublished_moons.psv": 647,
+    "data/astrometry/extra_unpublished_moons.psv": 658,
     "data/astrometry/jmrd_all_combined.psv": 804,
     "data/astrometry/jmrd_t09_linked_confirmed.psv": 67,
     "data/astrometry/outer_extra_moons.psv": 185,
     "data/astrometry/saturn_published_extensions.psv": 203,
     "data/astrometry/subaru_blind_all.psv": 79,
     "data/astrometry/uranus_published_extensions.psv": 20,
-    "catalog/multi_opp_moons_astrometry.psv": 25104,
+    "catalog/multi_opp_moons_astrometry.psv": 25115,
 }
 
 EXPECTED_JMRD_ENRICHED = {
@@ -56,14 +56,14 @@ EXPECTED_JMRD_ENRICHED = {
 
 EXPECTED_RMS_ROWS = {
     "data/astrometry/additional_moon_links.psv": 155,
-    "data/astrometry/extra_unpublished_moons.psv": 192,
+    "data/astrometry/extra_unpublished_moons.psv": 203,
     "data/astrometry/jmrd_all_combined.psv": 574,
     "data/astrometry/jmrd_t09_linked_confirmed.psv": 67,
     "data/astrometry/outer_extra_moons.psv": 119,
     "data/astrometry/saturn_published_extensions.psv": 75,
     "data/astrometry/subaru_blind_all.psv": 0,
     "data/astrometry/uranus_published_extensions.psv": 20,
-    "catalog/multi_opp_moons_astrometry.psv": 603,
+    "catalog/multi_opp_moons_astrometry.psv": 614,
 }
 
 EXPECTED_RMS_CORR_ROWS = {
@@ -186,7 +186,7 @@ class TestGeneratedAdesPsv(unittest.TestCase):
             self.assertEqual(stats["rms_rows"], EXPECTED_RMS_ROWS[rel_dst], rel_dst)
             total_rows += stats["output_rows"]
 
-        self.assertEqual(total_rows, 27390)
+        self.assertEqual(total_rows, 27412)
 
     def test_schema_and_full_round_trip(self):
         for src, dst, override, row_unc in target_specs(ROOT):
@@ -353,14 +353,14 @@ class TestGeneratedAdesPsv(unittest.TestCase):
         unc_csv = ROOT / "data" / "astrometry" / "ades_uncertainties.csv"
         with unc_csv.open("r", encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        self.assertEqual(len(rows), 406)
+        self.assertEqual(len(rows), 417)
         self.assertEqual(
             dict(Counter(r["file"] for r in rows)),
             {
                 "uranus_published_extensions.mpc": 20,
                 "outer_extra_moons.mpc": 119,
                 "saturn_published_extensions.mpc": 75,
-                "extra_unpublished_moons.mpc": 192,
+                "extra_unpublished_moons.mpc": 203,
             },
         )
         self.assertEqual(sum(1 for r in rows if r["rmsCorr"]), 105)
@@ -368,10 +368,10 @@ class TestGeneratedAdesPsv(unittest.TestCase):
     def test_saturn_and_uranus_astcat_distributions(self):
         expected = {
             "data/astrometry/extra_unpublished_moons.psv": {
-                "Gaia3": 182,
+                "Gaia3": 189,
                 "Gaia2": 240,
                 "USNOA2": 82,
-                "Gaia1": 14,
+                "Gaia1": 18,
                 "PS1_DR2": 7,
                 "UNK": 122,
             },

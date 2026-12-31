@@ -46,6 +46,7 @@ ARCHIVAL_NOTES = {
 
 SPECIAL_ITF_NOTES = {
     ("Jupiter", "S/2017 J 17", "jw14930"): "",
+    ("Jupiter", "S/2021 J 8", "J1wc5"): "",
     ("Saturn", "S/2019 S 32", "T09655"): "2007-01-17 only",
     ("Saturn", "S/2023 S 23", "S64574"): "tentative; pending 4th season",
 }
@@ -78,9 +79,9 @@ def parse_sources_jupiter() -> tuple[dict[str, list[str]], set[str]]:
     Returns (public_ids_by_local_name, project_linkage_names).
     """
     text = SOURCES_MD.read_text(encoding="utf-8")
-    m = re.search(r"## Summary Table \(24 Candidates\)(.*?)\n---\n", text, re.S)
+    m = re.search(r"## Summary Table \(25 Candidates\)(.*?)\n---\n", text, re.S)
     if not m:
-        raise ValueError("Could not locate Jupiter Summary Table (24 Candidates) in SOURCES.md")
+        raise ValueError("Could not locate Jupiter Summary Table (25 Candidates) in SOURCES.md")
     pub_ids: dict[str, list[str]] = {}
     project_names: set[str] = set()
     for ln in m.group(1).splitlines():
@@ -104,8 +105,8 @@ def parse_sources_jupiter() -> tuple[dict[str, list[str]], set[str]]:
                 continue
             cleaned.append(t)
         pub_ids[local_name] = cleaned
-    if len(pub_ids) != 24:
-        raise ValueError(f"Expected 24 rows in SOURCES.md Jupiter table, got {len(pub_ids)}")
+    if len(pub_ids) != 25:
+        raise ValueError(f"Expected 25 rows in SOURCES.md Jupiter table, got {len(pub_ids)}")
     if project_names != {"S229424", "j4c0371", "j1c0071", "jw14948"}:
         raise ValueError(f"Unexpected project_names from SOURCES.md: {sorted(project_names)}")
     return pub_ids, project_names
@@ -139,12 +140,18 @@ def add_token(
     if not tok or PACKED_MPC_RE.match(tok):
         return
     id_type = forced_type or classify_jupiter_token(tok)
-    if not note:
-        note = ARCHIVAL_NOTES.get(tok, SPECIAL_ITF_NOTES.get((planet, moon_name, tok), ""))
+    special_key = (planet, moon_name, tok)
+    if special_key in SPECIAL_ITF_NOTES:
+        note = SPECIAL_ITF_NOTES[special_key]
+    elif not note:
+        note = ARCHIVAL_NOTES.get(tok, "")
     if tok in store:
         prev_type, prev_note = store[tok]
-        # Prefer richer qualifier note when deduplicating e.g. J1wc5 + J1wc5@2010-09-12
-        merged_note = note if len(note) >= len(prev_note) else prev_note
+        if special_key in SPECIAL_ITF_NOTES:
+            merged_note = SPECIAL_ITF_NOTES[special_key]
+        else:
+            # Prefer richer qualifier note when deduplicating aliases
+            merged_note = note if len(note) >= len(prev_note) else prev_note
         store[tok] = (prev_type, merged_note)
     else:
         store[tok] = (id_type, note)

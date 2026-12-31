@@ -1,10 +1,10 @@
-# 1,000-Year Mean Orbital Elements — All `163` Multi-Opposition Jovian Moons
+# 1,000-Year Mean Orbital Elements — All `164` Multi-Opposition Jovian Moons
 
-- **Window:** `2025–3025` (`1,000 yr` from `2025-01-01 00:00 TDB`, `JD 2460676.5`). **All `163/163` moons survived bound.**
+- **Window:** `2025–3025` (`1,000 yr` from `2025-01-01 00:00 TDB`, `JD 2460676.5`). **All `164/164` moons survived bound.**
 - **Regular moons (`8`):** 4th-order Yoshida, `h=0.02 d` (`samp=2.0 d`), mutually gravitating Galileans + Jupiter `J2`/`J4` + solar tide.
-- **Irregular moons (`155`):** 4th-order Yoshida, `h_out=2.0 d` (`samp=4.0 d`, `0.5 d` substeps inside `12 Mkm`, `1/32 d` microsteps inside `4 Mkm`/near moon), explicit moving Ganymede + Callisto, Io/Europa quadrupole, Jupiter `J2`/`J4`, and full Sun + Saturn + Uranus + Neptune tides.
+- **Irregular moons (`156`):** 4th-order Yoshida, `h_out=2.0 d` (`samp=4.0 d`, `0.5 d` substeps inside `12 Mkm`, `1/32 d` microsteps inside `4 Mkm`/near moon), explicit moving Ganymede + Callisto, Io/Europa quadrupole, Jupiter `J2`/`J4`, and full Sun + Saturn + Uranus + Neptune tides.
 - **Planes:** `i_jorb` = inclination to **Jupiter's instantaneous orbital plane** (standard for irregular moons); `i_ecl` = J2000 ecliptic; `i_eq` = Jupiter's equator (regular moons).
-- **`H_V` & Diameter:** Regular moon `H_V` from JPL SSD; irregular moon `H_V` = median IAU H–G (`G=0.15`) V-band absolute magnitude from observations (`SatObs.txt.gz` / JMRD / extended / unpublished). Diameters = `2 * radius_km` for the `16` moons with measured radii in `data/orbits/known_moons_elements.json`, and `D = (1329 / sqrt(0.04)) * 10^(-H_V/5)` km (assumed `p_V = 0.04`) for the remaining `147` irregular moons.
+- **`H_V` & Diameter:** Regular moon `H_V` from JPL SSD; irregular moon `H_V` = median IAU H–G (`G=0.15`) V-band absolute magnitude from observations (`SatObs.txt.gz` / JMRD / extended / unpublished). Diameters = `2 * radius_km` for the `16` moons with measured radii in `data/orbits/known_moons_elements.json`, and `D = (1329 / sqrt(0.04)) * 10^(-H_V/5)` km (assumed `p_V = 0.04`) for the remaining `148` irregular moons.
 
 ## Convergence Check (`h_out=2.0 d` vs `1.0 d`, `1,000 yr`)
 
@@ -30,7 +30,7 @@
 | ↳ Core Ananke | 18 | 20.764–21.317 | 0.2142–0.2467 | 147.30–148.65 | 11.80–18.34 | 1.43–20.0 |
 | ↳ Hermippe | 8 | 20.951–21.136 | 0.2165–0.2346 | 150.00–150.88 | 15.54–17.70 | 1.92–5.18 |
 | Pasiphae | 24 | 22.366–24.198 | 0.2252–0.4407 | 141.87–157.35 | 10.16–17.73 | 1.89–36.0 |
-| Carme | 76 | 22.542–23.681 | 0.2399–0.2881 | 164.16–165.27 | 10.72–18.14 | 1.56–30.0 |
+| Carme | 77 | 22.542–23.681 | 0.2399–0.2881 | 164.16–165.27 | 10.72–18.14 | 1.56–30.0 |
 
 ## Inner (`4`)
 
@@ -154,7 +154,7 @@
 | `Kore` | pub | 16.74 | 2.98 | 24.198 | 769.0 | 0.340 (0.058–0.694) | 141.87 (133.8–150.3) | 141.85 | 7.05–41.15 | 84 | 109 | 0.46 |
 | `Aoede` | pub | 15.62 | 4.99 | 23.768 | 748.6 | 0.437 (0.214–0.659) | 155.84 (147.8–161.3) | 155.82 | 7.71–39.45 | 77 | 69 | 0.42 |
 
-## Carme (`76`)
+## Carme (`77`)
 
 | Moon | Src | `H_V` | `D` (km) | `<a>` (Mkm) | `<P>` (d) | `<e>` (`min–max`) | `<i_jorb>` (`min–max`) | `<i_ecl>` | `q_min`–`Q_max` | `P_node` (yr) | `P_peri` (yr) | `lib` |
 |---|---|---:|---:|---:|---:|---|---|---:|---|---:|---:|---:|
@@ -188,6 +188,7 @@
 | `JMRD236` | JMRD | 17.06 | 2.57 | 22.730 | 700.1 | 0.249 (0.110–0.400) | 164.74 (161.8–166.6) | 164.71 | 13.06–31.36 | 91 | 83 | 0.42 |
 | `S229424` | unpub | 17.62 | 1.99 | 22.964 | 710.9 | 0.265 (0.119–0.420) | 164.70 (161.6–166.7) | 164.69 | 12.74–32.15 | 89 | 82 | 0.42 |
 | `Kalyke` | pub | 15.50 | 5.28 | 23.310 | 727.0 | 0.255 (0.106–0.413) | 164.72 (161.7–166.6) | 164.67 | 13.06–32.46 | 88 | 81 | 0.42 |
+| `jw8120c` | unpub | 17.28 | 2.33 | 22.868 | 706.5 | 0.274 (0.126–0.433) | 164.58 (161.3–166.6) | 164.58 | 12.42–32.32 | 89 | 80 | 0.43 |
 | `S/2003 J 19` | pub | 16.74 | 2.98 | 23.159 | 720.0 | 0.259 (0.109–0.417) | 164.62 (161.5–166.6) | 164.60 | 12.92–32.29 | 88 | 81 | 0.41 |
 | `S/2003 J 24` | pub | 16.73 | 3.00 | 22.905 | 708.2 | 0.262 (0.114–0.417) | 164.65 (161.7–166.6) | 164.61 | 12.77–31.98 | 90 | 82 | 0.43 |
 | `S/2003 J 10` | pub | 16.89 | 2.78 | 23.383 | 730.5 | 0.263 (0.108–0.424) | 164.49 (161.2–166.5) | 164.45 | 12.86–32.84 | 87 | 80 | 0.42 |

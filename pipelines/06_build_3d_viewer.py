@@ -82,6 +82,9 @@ EXTRA_LINKS = {
     "j4c103b": [
         {"label": "MoonSearch JUL0005 (A. Sibilev)", "url": "https://sso.fullnode.pro/n-sats/jul0005/"},
     ],
+    "jw8120c": [
+        {"label": "Skydex (P. Friend)", "url": "https://skydex.org/jupiter-irregular-moon-candidate-2003-2018"},
+    ],
 }
 
 JUPITER_PROVISIONALS = {

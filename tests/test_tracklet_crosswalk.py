@@ -29,8 +29,8 @@ class TrackletCrosswalkTest(unittest.TestCase):
     def test_counts_and_uniqueness(self):
         moons, rows = cw.build_crosswalk_data()
         by_planet = Counter(m["planet"] for m in moons)
-        self.assertEqual(len(moons), 108)
-        self.assertEqual(by_planet["Jupiter"], 84)
+        self.assertEqual(len(moons), 109)
+        self.assertEqual(by_planet["Jupiter"], 85)
         self.assertEqual(by_planet["Saturn"], 19)
         self.assertEqual(by_planet["Uranus"], 5)
 
@@ -38,7 +38,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
         self.assertEqual(by_j_cat["jmrd"], 24)
         self.assertEqual(by_j_cat["jmrd_single_opp"], 3)
         self.assertEqual(by_j_cat["project_linkage"], 4)
-        self.assertEqual(by_j_cat["external_public"], 20)
+        self.assertEqual(by_j_cat["external_public"], 21)
         self.assertEqual(by_j_cat["published_extended"], 28)
         self.assertEqual(by_j_cat["published"], 5)
 
@@ -99,6 +99,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
             ("as09c2b", "Jupiter", "as09c2b", "itf_tracklet"),
             ("JUL0005", "Jupiter", "j4c103b", "public_id"),
             ("j4c103b", "Jupiter", "j4c103b", "itf_tracklet"),
+            ("jw8120c", "Jupiter", "jw8120c", "itf_tracklet"),
             ("JMRDS12", "Jupiter", "S229424", "itf_tracklet"),
             ("j1c142b", "Jupiter", "S229424", "itf_tracklet"),
             ("j3131c5", "Jupiter", "S229424", "itf_tracklet"),
@@ -114,6 +115,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
             self.assertIn(tid, by_tid, tid)
             row = by_tid[tid]
             self.assertEqual((row["planet"], row["moon_name"], row["id_type"]), (planet, moon, id_type), tid)
+        self.assertEqual(by_tid["J1wc5"]["note"], "")
 
 
 if __name__ == "__main__":
