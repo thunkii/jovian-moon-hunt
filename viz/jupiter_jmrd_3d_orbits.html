@@ -730,10 +730,10 @@
       }
     }
 
-    // Other public candidate trails (crisp depth-cued)
+    // Other public candidate trails (same thin width and subtle weight as known irregular moons)
     for (const m of visibleMoons) {
       if (!m.x || m === state.selected || m === state.hovered) continue;
-      drawOrbit(m, moonColor(m), pal.light ? 0.72 : 0.68, 1.55, true);
+      drawOrbit(m, moonColor(m), state.knownOrbitAlpha || 0.22, 0.85, false);
     }
 
     // JMRD moon trails (crisp depth-cued)
