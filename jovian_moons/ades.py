@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 from datetime import datetime, timedelta, timezone
 import math
 from pathlib import Path
@@ -40,6 +41,8 @@ MPC80_MODE_TO_ADES = {
 
 MPC80_ASTCAT_TO_ADES = {
     " ": "UNK",
+    "1": "PS1_DR1",
+    "2": "PS1_DR2",
     "a": "USNOA1",
     "b": "USNOSA1",
     "c": "USNOA2",
@@ -83,6 +86,7 @@ CANONICAL_COLUMNS = (
     "dec",
     "rmsRA",
     "rmsDec",
+    "rmsCorr",
     "astCat",
     "mag",
     "band",
@@ -104,6 +108,7 @@ RIGHT_ALIGN_COLUMNS = frozenset({
     "dec",
     "rmsRA",
     "rmsDec",
+    "rmsCorr",
     "mag",
     "band",
     "ctr",
@@ -154,6 +159,40 @@ def load_our_jmrd_keys(jmrd_combined_path: str | Path) -> frozenset[tuple[str, s
             if is_our_jmrd_obs(line):
                 keys.add((line[15:56], line[77:80]))
     return frozenset(keys)
+
+
+def load_uncertainty_table(
+    csv_path: str | Path,
+) -> dict[str, dict[tuple[str, str], tuple[str, str, str]]]:
+    """Load per-row ADES uncertainties keyed by ``{filename: {(mpc_key, stn_raw): (rmsRA, rmsDec, rmsCorr)}}``."""
+    table: dict[str, dict[tuple[str, str], tuple[str, str, str]]] = {}
+    with Path(csv_path).open("r", encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        for lineno, row in enumerate(reader, 2):
+            fname = row["file"].strip()
+            mpc_key = row["mpc_key"]
+            stn_raw = f"{row['stn'].strip():>3s}"
+            rms_ra = row["rmsRA"].strip()
+            rms_dec = row["rmsDec"].strip()
+            rms_corr = row["rmsCorr"].strip()
+
+            if not (rms_ra and rms_dec):
+                raise ValueError(f"{csv_path}:{lineno}: both rmsRA and rmsDec must be non-empty")
+            for label, val_s in (("rmsRA", rms_ra), ("rmsDec", rms_dec)):
+                val = float(val_s)
+                if not (math.isfinite(val) and val > 0.0):
+                    raise ValueError(f"{csv_path}:{lineno}: invalid {label}={val_s!r}")
+            if rms_corr:
+                cval = float(rms_corr)
+                if not (math.isfinite(cval) and -1.0 <= cval <= 1.0):
+                    raise ValueError(f"{csv_path}:{lineno}: invalid rmsCorr={rms_corr!r}")
+
+            per_file = table.setdefault(fname, {})
+            key = (mpc_key, stn_raw)
+            if key in per_file:
+                raise ValueError(f"{csv_path}:{lineno}: duplicate uncertainty key {(fname, mpc_key, stn_raw)}")
+            per_file[key] = (rms_ra, rms_dec, rms_corr)
+    return table
 
 _PERM_SAT_RE = re.compile(r"^([MJSUN])(\d{3})S$")
 _PROV_SAT_RE = re.compile(r"^([IJK])(\d{2})([MJSUN])([0-9A-Za-z])(\d)0$")
@@ -292,13 +331,15 @@ def parse_mpc80_lines(
     source_name: str = "<input>",
     *,
     jmrd_override: str | frozenset[tuple[str, str]] | None = None,
+    row_uncertainties: dict[tuple[str, str], tuple[str, str, str]] | None = None,
 ) -> tuple[list[dict[str, str]], dict[str, int]]:
     """Parse MPC80 lines (including paired ``S``/``s`` spacecraft records) into ADES row dicts.
 
     When ``jmrd_override`` is ``"direct"``, rows passing :func:`is_our_jmrd_obs` are tagged
     with ``astCat="Gaia3"`` and :func:`jmrd_pos_rms`. When ``jmrd_override`` is a key set
     from :func:`load_our_jmrd_keys`, matching ``(line[15:56], line[77:80])`` rows receive
-    the same enrichment.
+    the same enrichment. When ``row_uncertainties`` is supplied, every entry must match a
+    source row and populates ``rmsRA``, ``rmsDec``, and ``rmsCorr``.
     """
     if jmrd_override is not None and jmrd_override != "direct" and not isinstance(jmrd_override, (set, frozenset)):
         raise ValueError(f"Unsupported jmrd_override: {jmrd_override!r}")
@@ -315,6 +356,8 @@ def parse_mpc80_lines(
     rows: list[dict[str, str]] = []
     merged_space_pairs = 0
     jmrd_enriched = 0
+    rms_rows = 0
+    matched_unc_keys: set[tuple[str, str]] = set()
     idx = 0
 
     while idx < len(non_blank):
@@ -356,20 +399,37 @@ def parse_mpc80_lines(
         if not stn:
             raise ValueError(f"{source_name}:{lineno}: blank observatory code")
 
+        row_key = (line[15:56], line[77:80])
         if jmrd_override == "direct":
             enrich = is_our_jmrd_obs(line)
         elif isinstance(jmrd_override, (set, frozenset)):
-            enrich = (line[15:56], line[77:80]) in jmrd_override
+            enrich = row_key in jmrd_override
         else:
             enrich = False
+
+        unc = row_uncertainties.get(row_key) if row_uncertainties else None
+        if enrich and unc is not None:
+            raise ValueError(f"{source_name}:{lineno}: conflicting jmrd_override and row_uncertainties for {row_key}")
 
         if enrich:
             ast_cat = "Gaia3"
             rms = jmrd_pos_rms(stn, yr)
+            rms_ra = rms
+            rms_dec = rms
+            rms_corr = ""
             jmrd_enriched += 1
+        elif unc is not None:
+            ast_cat = MPC80_ASTCAT_TO_ADES[cat_ch]
+            rms_ra, rms_dec, rms_corr = unc
+            matched_unc_keys.add(row_key)
         else:
             ast_cat = MPC80_ASTCAT_TO_ADES[cat_ch]
-            rms = ""
+            rms_ra = ""
+            rms_dec = ""
+            rms_corr = ""
+
+        if rms_ra:
+            rms_rows += 1
 
         disc = "*" if line[12] == "*" else ""
         note1 = line[13]
@@ -427,8 +487,9 @@ def parse_mpc80_lines(
             "obsTime": obs_time,
             "ra": ra_str,
             "dec": dec_str,
-            "rmsRA": rms,
-            "rmsDec": rms,
+            "rmsRA": rms_ra,
+            "rmsDec": rms_dec,
+            "rmsCorr": rms_corr,
             "astCat": ast_cat,
             "mag": mag,
             "band": band,
@@ -446,11 +507,17 @@ def parse_mpc80_lines(
                 raise ValueError(f"{source_name}:{lineno}: illegal delimiter in {col}: {val!r}")
         rows.append(row)
 
+    if row_uncertainties:
+        unused = set(row_uncertainties) - matched_unc_keys
+        if unused:
+            raise ValueError(f"{source_name}: {len(unused)} unmatched row_uncertainties keys, e.g. {sorted(unused)[:3]}")
+
     stats = {
         "input_records": len(non_blank),
         "output_rows": len(rows),
         "merged_space_pairs": merged_space_pairs,
         "jmrd_enriched": jmrd_enriched,
+        "rms_rows": rms_rows,
     }
     return rows, stats
 
@@ -489,12 +556,18 @@ def convert_mpc80_file_to_ades_psv(
     path: str | Path,
     *,
     jmrd_override: str | frozenset[tuple[str, str]] | None = None,
+    row_uncertainties: dict[tuple[str, str], tuple[str, str, str]] | None = None,
 ) -> tuple[str, list[str], dict[str, int]]:
     """Read an MPC80 file and return ``(psv_text, columns, stats)``."""
     p = Path(path)
     with p.open("r", encoding="utf-8") as fh:
         lines = fh.readlines()
-    rows, stats = parse_mpc80_lines(lines, source_name=str(p), jmrd_override=jmrd_override)
+    rows, stats = parse_mpc80_lines(
+        lines,
+        source_name=str(p),
+        jmrd_override=jmrd_override,
+        row_uncertainties=row_uncertainties,
+    )
     cols = select_psv_columns(rows)
     return format_ades_psv(rows, cols), cols, stats
 

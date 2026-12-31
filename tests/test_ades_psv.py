@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+import csv
 import math
 from pathlib import Path
 import re
@@ -50,6 +52,30 @@ EXPECTED_JMRD_ENRICHED = {
     "data/astrometry/subaru_blind_all.psv": 0,
     "data/astrometry/uranus_published_extensions.psv": 0,
     "catalog/multi_opp_moons_astrometry.psv": 411,
+}
+
+EXPECTED_RMS_ROWS = {
+    "data/astrometry/additional_moon_links.psv": 155,
+    "data/astrometry/extra_unpublished_moons.psv": 0,
+    "data/astrometry/jmrd_all_combined.psv": 574,
+    "data/astrometry/jmrd_t09_linked_confirmed.psv": 67,
+    "data/astrometry/outer_extra_moons.psv": 119,
+    "data/astrometry/saturn_published_extensions.psv": 75,
+    "data/astrometry/subaru_blind_all.psv": 0,
+    "data/astrometry/uranus_published_extensions.psv": 20,
+    "catalog/multi_opp_moons_astrometry.psv": 411,
+}
+
+EXPECTED_RMS_CORR_ROWS = {
+    "data/astrometry/additional_moon_links.psv": 0,
+    "data/astrometry/extra_unpublished_moons.psv": 0,
+    "data/astrometry/jmrd_all_combined.psv": 0,
+    "data/astrometry/jmrd_t09_linked_confirmed.psv": 0,
+    "data/astrometry/outer_extra_moons.psv": 0,
+    "data/astrometry/saturn_published_extensions.psv": 6,
+    "data/astrometry/subaru_blind_all.psv": 0,
+    "data/astrometry/uranus_published_extensions.psv": 3,
+    "catalog/multi_opp_moons_astrometry.psv": 0,
 }
 
 VALID_MODES = set(MPC80_MODE_TO_ADES.values())
@@ -140,7 +166,7 @@ class TestGeneratedAdesPsv(unittest.TestCase):
         self.assertEqual(len(specs), 9)
         total_rows = 0
 
-        for src, dst, override in specs:
+        for src, dst, override, row_unc in specs:
             rel_dst = dst.relative_to(ROOT).as_posix()
             self.assertTrue(dst.is_file(), f"Missing generated PSV: {rel_dst}")
 
@@ -149,16 +175,21 @@ class TestGeneratedAdesPsv(unittest.TestCase):
             self.assertNotIn(b"\r", raw, f"Unexpected CR in {rel_dst}")
             self.assertTrue(raw.endswith(b"\n"), f"Missing trailing newline in {rel_dst}")
 
-            expected_text, _, stats = convert_mpc80_file_to_ades_psv(src, jmrd_override=override)
+            expected_text, _, stats = convert_mpc80_file_to_ades_psv(
+                src,
+                jmrd_override=override,
+                row_uncertainties=row_unc,
+            )
             self.assertEqual(raw.decode("utf-8"), expected_text, f"Stale PSV file: {rel_dst}")
             self.assertEqual(stats["output_rows"], EXPECTED_COUNTS[rel_dst], rel_dst)
             self.assertEqual(stats["jmrd_enriched"], EXPECTED_JMRD_ENRICHED[rel_dst], rel_dst)
+            self.assertEqual(stats["rms_rows"], EXPECTED_RMS_ROWS[rel_dst], rel_dst)
             total_rows += stats["output_rows"]
 
         self.assertEqual(total_rows, 27390)
 
     def test_schema_and_full_round_trip(self):
-        for src, dst, override in target_specs(ROOT):
+        for src, dst, override, row_unc in target_specs(ROOT):
             rel_dst = dst.relative_to(ROOT).as_posix()
             text = dst.read_text(encoding="utf-8")
             lines = text.splitlines()
@@ -189,6 +220,8 @@ class TestGeneratedAdesPsv(unittest.TestCase):
 
             self.assertEqual(len(psv_rows), len(src_obs), rel_dst)
             enriched_seen = 0
+            rms_seen = 0
+            rms_corr_seen = 0
 
             for row_idx, (rec, (raw_ln, sat_ln)) in enumerate(zip(psv_rows, src_obs)):
                 ctx = f"{rel_dst}[{row_idx}]"
@@ -209,25 +242,42 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                 mo_s = int(raw_ln[20:22])
                 rms_ra = rec.get("rmsRA", "")
                 rms_dec = rec.get("rmsDec", "")
+                rms_corr = rec.get("rmsCorr", "")
                 self.assertEqual(bool(rms_ra), bool(rms_dec), ctx)
+                if rms_ra:
+                    rms_seen += 1
+                    self.assertGreater(float(rms_ra), 0.0, ctx)
+                    self.assertGreater(float(rms_dec), 0.0, ctx)
+                if rms_corr:
+                    rms_corr_seen += 1
+                    self.assertTrue(bool(rms_ra), ctx)
+                    self.assertTrue(-1.0 <= float(rms_corr) <= 1.0, ctx)
 
+                row_key = (raw_ln[15:56], raw_ln[77:80])
                 if override == "direct":
                     expect_enrich = is_our_jmrd_obs(raw_ln)
                 elif isinstance(override, (set, frozenset)):
-                    expect_enrich = (raw_ln[15:56], raw_ln[77:80]) in override
+                    expect_enrich = row_key in override
                 else:
                     expect_enrich = False
 
-                if expect_enrich:
+                unc = row_unc.get(row_key) if row_unc else None
+                if unc is not None:
+                    self.assertFalse(expect_enrich, ctx)
+                    self.assertEqual(rec["astCat"], MPC80_ASTCAT_TO_ADES[raw_ln[71]], ctx)
+                    self.assertEqual((rms_ra, rms_dec, rms_corr), unc, ctx)
+                elif expect_enrich:
                     enriched_seen += 1
                     expected_rms = jmrd_pos_rms(rec["stn"], yr_s)
                     self.assertEqual(rec["astCat"], "Gaia3", ctx)
                     self.assertEqual(rms_ra, expected_rms, ctx)
                     self.assertEqual(rms_dec, expected_rms, ctx)
+                    self.assertEqual(rms_corr, "", ctx)
                 else:
                     self.assertEqual(rec["astCat"], MPC80_ASTCAT_TO_ADES[raw_ln[71]], ctx)
                     self.assertEqual(rms_ra, "", ctx)
                     self.assertEqual(rms_dec, "", ctx)
+                    self.assertEqual(rms_corr, "", ctx)
 
                 m_iso = ISO_RE.match(rec["obsTime"])
                 self.assertIsNotNone(m_iso, ctx)
@@ -285,6 +335,49 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                         self.assertEqual(rec.get(col, ""), "", f"{ctx} {col}")
 
             self.assertEqual(enriched_seen, EXPECTED_JMRD_ENRICHED[rel_dst], rel_dst)
+            self.assertEqual(rms_seen, EXPECTED_RMS_ROWS[rel_dst], rel_dst)
+            self.assertEqual(rms_corr_seen, EXPECTED_RMS_CORR_ROWS[rel_dst], rel_dst)
+
+    def test_uncertainty_sidecar_count(self):
+        unc_csv = ROOT / "data" / "astrometry" / "ades_uncertainties.csv"
+        with unc_csv.open("r", encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertEqual(len(rows), 214)
+        self.assertEqual(
+            dict(Counter(r["file"] for r in rows)),
+            {
+                "uranus_published_extensions.mpc": 20,
+                "outer_extra_moons.mpc": 119,
+                "saturn_published_extensions.mpc": 75,
+            },
+        )
+        self.assertEqual(sum(1 for r in rows if r["rmsCorr"]), 9)
+
+    def test_saturn_and_uranus_astcat_distributions(self):
+        expected = {
+            "data/astrometry/saturn_published_extensions.psv": {
+                "Gaia3": 53,
+                "Gaia2": 113,
+                "USNOA2": 26,
+                "USNOA1": 8,
+                "UNK": 3,
+            },
+            "data/astrometry/uranus_published_extensions.psv": {
+                "Gaia3": 3,
+                "Gaia2": 17,
+            },
+            "data/astrometry/outer_extra_moons.psv": {
+                "Gaia3": 87,
+                "PS1_DR2": 2,
+                "Gaia2": 18,
+                "USNOA2": 48,
+                "USNOA1": 10,
+                "UNK": 20,
+            },
+        }
+        for rel_path, exp_counts in expected.items():
+            _, rows = parse_ades_psv(ROOT / rel_path)
+            self.assertEqual(dict(Counter(r["astCat"] for r in rows)), exp_counts, rel_path)
 
 
 if __name__ == "__main__":

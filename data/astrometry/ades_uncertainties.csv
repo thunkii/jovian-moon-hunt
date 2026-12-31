@@ -1,0 +1,215 @@
+file,desig,stn,mpc_key,rmsRA,rmsDec,rmsCorr,source
+uranus_published_extensions.mpc,SK23U010,T09,2008 09 01.48921423 27 32.895-04 20 39.79,0.0424,0.0505,-0.1110,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,T09,2008 09 02.45569223 27 24.604-04 21 30.51,0.0463,0.0540,-0.0276,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,T09,2008 09 29.40800123 23 31.278-04 45 02.27,0.0653,0.0590,-0.7899,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,568,2021 09 08.50737 02 47 38.560+15 44 01.37,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,568,2021 09 08.53040 02 47 38.453+15 44 00.74,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2021 12 02.12835 02 36 24.703+14 56 07.10,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2021 12 02.20226 02 36 24.096+14 56 04.33,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2023 11 04.14258 03 15 15.924+17 49 32.61,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2023 11 04.19892 03 15 15.383+17 49 30.43,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2023 11 04.24063 03 15 14.992+17 49 28.77,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2023 12 06.06707 03 10 09.059+17 29 53.08,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2023 12 06.18594 03 10 08.016+17 29 48.92,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2023 12 13.09425 03 09 09.764+17 25 58.03,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,304,2023 12 13.20694 03 09 08.857+17 25 54.51,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,T09,2024 12 02.43910003 27 16.090+18 26 41.15,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,T09,2024 12 02.50065003 27 15.449+18 26 39.11,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,T09,2024 12 03.43385003 27 06.403+18 26 08.35,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,T09,2024 12 03.46871003 27 06.063+18 26 07.21,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,T09,2025 10 23.39879 03 52 45.143+20 05 45.00,0.30,0.30,,mifflin_s2023u1_all20_psv
+uranus_published_extensions.mpc,SK23U010,T09,2025 10 23.46198 03 52 44.604+20 05 43.39,0.30,0.30,,mifflin_s2023u1_all20_psv
+outer_extra_moons.mpc,u24108b,T09,2008 09 01.44706223 28 02.537-04 21 20.95,0.0927,0.1098,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2008 09 01.56585023 28 01.474-04 21 27.43,0.1593,0.2060,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2008 09 02.39786623 27 54.092-04 22 12.73,0.0709,0.0841,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2008 09 02.51342023 27 53.034-04 22 19.13,0.0928,0.1125,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2008 09 29.33090323 23 51.574-04 46 33.38,0.0713,0.0703,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2008 09 29.48547123 23 50.212-04 46 41.40,0.0655,0.0893,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2024 12 02.43910 03 27 12.930+18 29 12.51,0.20,0.20,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2024 12 02.50065 03 27 12.318+18 29 10.38,0.20,0.20,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2024 12 03.43385 03 27 03.122+18 28 40.57,0.20,0.20,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24108b,T09,2024 12 03.49818 03 27 02.490+18 28 38.38,0.20,0.20,,mifflin_u24108b_input_psv
+outer_extra_moons.mpc,u24112b,568,2004 09 15.36882622 25 16.834-10 50 01.24,0.20,0.20,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,568,2004 09 16.36065122 25 08.297-10 50 51.18,0.28,0.28,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2007 10 16.36945223 07 13.696-06 26 52.26,0.1226,0.1339,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2007 10 17.36326723 07 07.576-06 27 30.22,0.1345,0.1481,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2008 09 01.43865023 28 11.730-04 26 04.85,0.1151,0.1247,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2008 09 01.54110223 28 10.811-04 26 10.78,0.1252,0.1163,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2008 09 02.43275623 28 02.977-04 27 02.02,0.2006,0.1472,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2008 09 02.53232523 28 02.069-04 27 07.57,0.1133,0.1082,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2008 09 29.33090323 24 02.570-04 52 33.45,0.1083,0.1085,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2008 09 29.48547123 24 01.215-04 52 41.77,0.1053,0.1079,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2024 12 02.43910 03 27 38.835+18 32 41.81,0.20,0.20,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2024 12 02.50065 03 27 38.218+18 32 39.71,0.20,0.20,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2024 12 03.43385 03 27 29.006+18 32 04.33,0.20,0.20,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112b,T09,2024 12 03.49818 03 27 28.373+18 32 02.13,0.20,0.20,,mifflin_u24112b_input_psv
+outer_extra_moons.mpc,u24112c,568,2004 09 15.36950222 24 00.969-10 47 14.92,0.2212,0.2212,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,568,2004 09 16.36958222 23 52.757-10 48 02.03,0.2103,0.2103,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2007 10 17.36326723 07 09.260-06 31 39.65,0.3260,0.3260,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2008 09 01.44706123 27 35.166-04 22 18.08,0.1428,0.1461,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2008 09 01.56585023 27 34.112-04 22 24.62,0.1753,0.2193,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2008 09 02.39679423 27 26.785-04 23 11.10,0.0982,0.1274,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2008 09 02.51440823 27 25.717-04 23 17.84,0.0750,0.0898,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2008 09 29.33300023 23 26.067-04 48 13.00,0.0872,0.0824,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2008 09 29.48715623 23 24.722-04 48 21.00,0.0706,0.0770,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2024 12 02.43910 03 27 17.693+18 36 52.74,0.20,0.20,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2024 12 02.50065 03 27 17.072+18 36 50.61,0.20,0.20,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2024 12 03.43385 03 27 08.216+18 36 20.00,0.20,0.20,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24112c,T09,2024 12 03.49818 03 27 07.583+18 36 17.80,0.20,0.20,,mifflin_u24112c_input_psv
+outer_extra_moons.mpc,u24116a,568,2004 09 15.37821822 26 21.909-10 38 32.15,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,568,2004 09 16.36418322 26 13.667-10 39 18.41,0.32,0.32,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,309,2005 07 29.30180522 49 00.880-08 20 26.54,0.3631,0.3631,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,309,2005 07 30.30324522 48 53.940-08 21 09.18,0.30,0.30,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2007 10 16.36945223 07 17.467-06 24 15.58,0.1825,0.2218,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2007 10 17.36326723 07 10.871-06 24 56.18,0.1581,0.1473,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2008 09 01.44201423 27 31.699-04 22 21.99,0.25,0.25,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2008 09 01.56720823 27 30.597-04 22 29.01,0.25,0.25,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2008 09 02.39786623 27 23.446-04 23 17.02,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2008 09 02.51342023 27 22.418-04 23 23.61,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2008 09 29.33537623 23 28.237-04 49 04.21,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2008 09 29.48715623 23 26.940-04 49 12.38,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2024 12 02.43910 03 27 42.443+18 40 33.91,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2024 12 02.50065 03 27 41.830+18 40 31.79,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2024 12 03.43385 03 27 32.706+18 40 00.14,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T09,2024 12 03.49818 03 27 32.073+18 39 57.94,0.20,0.20,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T15,2025 01 04.38373703 23 19.727+18 25 14.91,0.25,0.25,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,u24116a,T15,2025 01 05.30663603 23 14.755+18 24 57.81,0.16,0.16,,mifflin_u24116a_input_psv
+outer_extra_moons.mpc,S8632a,568,2004 12 12.46294 07 55 43.782+20 49 12.85,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2004 12 12.50818 07 55 43.080+20 49 15.61,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2004 12 14.60516 07 55 10.307+20 51 19.59,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2004 12 14.62939 07 55 09.903+20 51 21.19,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2005 01 05.59417 07 48 12.577+21 15 47.81,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2005 01 05.61650 07 48 12.083+21 15 49.50,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2006 02 01.32329 08 38 28.069+18 55 31.14,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2006 02 01.34765 08 38 27.598+18 55 33.01,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2006 02 02.28970 08 38 09.636+18 56 37.36,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2006 02 02.30098 08 38 09.450+18 56 37.91,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2007 01 18.38555 09 47 06.435+14 32 21.53,0.52,0.52,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2007 01 18.40004 09 47 06.194+14 32 23.00,0.52,0.52,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2007 01 18.41451 09 47 05.968+14 32 24.55,0.52,0.52,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2007 01 25.42569 09 45 07.272+14 44 41.22,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2007 01 25.44166 09 45 07.001+14 44 42.97,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2007 03 21.23532 09 28 56.776+16 16 58.97,0.52,0.52,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2007 03 21.25631 09 28 56.493+16 17 00.30,0.52,0.52,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,568,2007 03 21.28085 09 28 56.159+16 17 02.21,0.52,0.52,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,T14,2023 08 15.47150322 26 22.023-11 32 37.33,0.30,0.30,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,T14,2023 08 21.40438222 24 47.029-11 41 28.45,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,T14,2023 08 21.49157622 24 45.579-11 41 36.30,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,T14,2023 09 15.43064422 18 07.103-12 17 06.01,0.30,0.30,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,T14,2023 09 18.41434622 17 23.687-12 20 47.40,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,S8632a,T14,2023 09 18.47937622 17 22.740-12 20 52.06,0.42,0.42,,friend_S8632a_positions.csv
+outer_extra_moons.mpc,Sr385319,568,2004 12 12.40840207 50 17.011+21 08 00.49,0.24,0.24,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,568,2004 12 13.49315107 49 59.964+21 08 55.36,0.32,0.32,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,568,2006 01 05.54700308 51 39.074+18 06 38.09,0.21,0.21,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,568,2006 02 01.34156908 43 19.243+18 40 59.41,0.16,0.16,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,568,2007 02 20.39238709 32 18.533+16 02 06.83,0.31,0.31,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2019 07 01.44260319 17 29.702-21 45 50.83,0.19,0.19,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2019 07 02.44804919 17 11.986-21 46 26.04,0.15,0.15,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2019 08 26.32486619 03 15.941-22 14 06.25,0.32,0.32,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2019 08 27.30592519 03 07.524-22 14 25.80,0.30,0.30,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2020 06 27.52088320 07 21.379-20 32 22.02,0.27,0.27,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2020 06 28.50450920 07 04.680-20 33 21.89,0.13,0.13,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2020 07 20.43624120 00 17.604-20 56 38.76,0.19,0.19,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2020 08 16.40485819 52 05.573-21 22 41.59,0.50,0.50,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2023 08 15.51060022 26 25.697-11 52 19.45,0.12,0.12,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2023 08 21.44600022 24 50.503-12 01 49.94,0.20,0.20,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2023 09 15.46543022 18 09.154-12 39 37.04,0.17,0.17,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sr385319,T14,2023 09 18.44758022 17 25.522-12 43 29.28,0.15,0.15,,friend_Sr385319_positions.csv
+outer_extra_moons.mpc,Sa325214,568,2005 01 05.49398107 49 55.649+21 03 13.10,0.32,0.32,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,568,2006 01 05.53287408 50 36.701+18 07 09.88,0.31,0.31,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,568,2006 01 06.59511308 50 17.702+18 08 33.36,0.30,0.30,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,568,2006 02 01.29856608 41 44.352+18 44 44.20,0.34,0.34,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,568,2007 01 17.40927909 43 26.863+15 08 53.59,0.25,0.25,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2019 07 04.44854919 12 30.749-22 03 12.60,0.22,0.22,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2020 06 27.52088020 05 23.280-20 42 39.38,0.15,0.15,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2020 06 28.49593020 05 07.958-20 43 31.66,0.15,0.15,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2020 07 20.43624019 58 48.569-21 04 07.14,0.15,0.15,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2020 08 16.40486019 51 12.862-21 26 57.12,0.20,0.20,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2021 07 08.52360320 59 39.571-17 47 02.04,0.20,0.20,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2023 08 21.40653622 26 05.297-11 56 29.58,0.26,0.26,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2023 10 16.31039722 13 32.510-13 05 03.41,0.20,0.20,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sa325214,T14,2023 10 18.31902622 13 19.927-13 05 54.96,0.17,0.17,,friend_Sa325214_positions.csv
+outer_extra_moons.mpc,Sn015721,568,2004 12 12.40840207 49 37.222+21 08 37.93,0.22,0.22,,friend_Sn015721_positions.csv
+outer_extra_moons.mpc,Sn015721,568,2005 01 05.47807807 42 43.289+21 28 09.16,0.12,0.12,,friend_Sn015721_positions.csv
+outer_extra_moons.mpc,Sn015721,T14,2019 07 03.44857419 13 20.513-22 05 12.66,0.25,0.25,,friend_Sn015721_positions.csv
+outer_extra_moons.mpc,Sn015721,T14,2019 07 04.44854919 13 02.040-22 05 47.98,0.22,0.22,,friend_Sn015721_positions.csv
+outer_extra_moons.mpc,Sn015721,T14,2020 06 24.52506820 13 11.866-20 00 04.82,0.20,0.20,,friend_Sn015721_positions.csv
+outer_extra_moons.mpc,Sn015721,T14,2020 06 29.52205420 11 54.974-20 04 27.77,0.17,0.17,,friend_Sn015721_positions.csv
+outer_extra_moons.mpc,Sn015721,T14,2020 07 24.42320420 04 37.121-20 28 24.46,0.19,0.19,,friend_Sn015721_positions.csv
+outer_extra_moons.mpc,Sn015721,T14,2021 07 08.52360321 00 18.478-17 38 32.06,0.16,0.16,,friend_Sn015721_positions.csv
+outer_extra_moons.mpc,Sn015721,T14,2023 09 15.31893622 24 06.324-11 48 16.13,0.16,0.16,,friend_Sn015721_positions.csv
+saturn_published_extensions.mpc,SK23S070,568,2004 12 12.44333807 54 06.874+20 20 56.58,0.07,0.07,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,568,2004 12 12.49913607 54 06.076+20 20 58.77,0.05,0.05,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,568,2007 01 16.42632809 43 54.202+15 08 35.00,0.05,0.05,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,568,2007 01 17.39479309 43 38.610+15 09 45.60,0.06,0.06,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,568,2007 01 17.40927609 43 38.366+15 09 46.55,0.07,0.07,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,568,2007 01 17.42376709 43 38.130+15 09 47.62,0.06,0.06,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2019 08 22.31030819 00 24.720-22 49 27.65,0.21,0.21,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2019 08 24.34612419 00 02.630-22 50 26.25,0.16,0.16,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2019 08 28.32589318 59 24.014-22 52 10.76,0.14,0.14,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2020 06 16.52018920 12 22.308-19 52 30.38,0.22,0.22,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 08 15.44853022 26 26.924-12 04 02.11,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 08 15.51204022 26 25.809-12 04 08.31,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 08 21.36277022 24 43.184-12 13 38.93,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 08 21.44995022 24 41.635-12 13 47.38,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 09 15.40188022 17 27.724-12 50 45.73,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 09 15.46541022 17 26.675-12 50 50.36,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 09 15.48853022 17 26.311-12 50 52.11,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 09 18.42738022 16 39.838-12 54 27.94,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 09 18.44760022 16 39.513-12 54 29.46,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 09 18.48225022 16 38.982-12 54 32.07,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 10 17.25458022 11 04.666-13 15 59.71,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S070,T14,2023 10 17.27588022 11 04.509-13 16 00.19,0.12,0.12,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,568,2004 12 12.46596007 55 36.755+21 23 22.62,0.06,0.06,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,568,2004 12 14.44127007 55 08.679+21 25 13.14,0.08,0.08,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,568,2004 12 14.45937207 55 08.403+21 25 14.08,0.06,0.06,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,568,2005 01 05.56837907 48 39.616+21 48 10.55,0.05,0.05,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,568,2005 01 05.59128207 48 39.145+21 48 11.94,0.07,0.07,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2020 07 23.37357820 01 50.521-20 57 04.39,0.25,0.25,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2020 07 24.42320420 01 32.544-20 58 17.05,0.13,0.13,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 08 16.44190022 29 42.202-11 23 18.99,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 08 16.51991022 29 40.852-11 23 26.35,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 09 10.39148022 22 19.181-12 01 23.88,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 09 10.44695022 22 18.200-12 01 28.56,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 09 15.25398022 20 56.175-12 08 08.81,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 09 15.28285022 20 55.679-12 08 11.22,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 09 18.24619022 20 06.765-12 12 04.94,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 09 18.30970022 20 05.716-12 12 09.89,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 10 13.27713022 14 35.323-12 36 09.66,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S220,T14,2023 10 13.34356022 14 34.662-12 36 11.84,0.15,0.15,,friend_S2023S7_S22_positions_csv
+saturn_published_extensions.mpc,SK23S230,T09,2006 02 01.32936408 44 07.766+18 37 14.00,0.1716,0.1443,0.0284,sibilev_S2023S23_psv
+saturn_published_extensions.mpc,SK23S230,T09,2006 02 01.35376908 44 07.272+18 37 16.34,0.1559,0.1198,-0.2721,sibilev_S2023S23_psv
+saturn_published_extensions.mpc,SK23S230,T09,2006 02 02.31789008 43 48.360+18 38 37.38,0.1370,0.1293,-0.1538,sibilev_S2023S23_psv
+saturn_published_extensions.mpc,SK23S230,T09,2006 02 02.34594008 43 47.808+18 38 39.71,0.0976,0.0831,-0.1494,sibilev_S2023S23_psv
+saturn_published_extensions.mpc,SK23S230,T14,2020 06 27.52228620 07 58.698-20 13 51.42,0.1944,0.3071,-0.5672,sibilev_S2023S23_psv
+saturn_published_extensions.mpc,SK23S230,T14,2020 06 28.50594620 07 44.387-20 14 40.38,0.1322,0.1140,-0.1335,sibilev_S2023S23_psv
+saturn_published_extensions.mpc,SK23S160,T14,2019 07 04.41700 19 12 38.641-21 53 24.91,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S160,T14,2019 07 04.48008 19 12 37.463-21 53 27.02,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S160,T14,2020 06 29.49061 20 12 16.042-20 27 26.85,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S160,T14,2020 06 29.55350 20 12 15.016-20 27 30.73,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S160,T14,2020 07 24.39176 20 04 53.487-20 52 48.28,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S160,T14,2020 07 24.45465 20 04 52.302-20 52 52.26,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S160,T14,2021 07 09.49293 20 55 17.202-18 06 31.93,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S160,T14,2021 07 09.55624 20 55 16.163-18 06 36.45,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S180,T14,2019 07 03.44858 19 11 39.809-21 52 35.01,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S180,T14,2019 07 04.44853 19 11 21.740-21 53 20.43,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S180,T14,2020 06 24.52505 20 10 37.766-19 57 12.49,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S180,T14,2021 07 09.49293 20 53 07.339-17 48 30.49,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S180,T14,2021 07 09.55624 20 53 06.300-17 48 35.50,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S320,T14,2019 07 04.41700 19 11 35.781-22 09 26.43,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S320,T14,2019 07 04.48008 19 11 34.547-22 09 29.11,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S320,T14,2021 07 08.48763 20 59 43.768-17 56 09.33,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S320,T14,2021 07 08.55094 20 59 42.761-17 56 14.05,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S320,T14,2021 07 10.48718 20 59 12.087-17 58 41.58,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S340,T14,2019 07 03.41711 19 11 31.037-21 50 28.94,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S340,T14,2019 08 22.31030 18 57 25.678-22 16 32.50,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S340,T14,2021 07 09.49293 20 55 55.791-18 08 08.62,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S340,T14,2021 07 09.55624 20 55 54.843-18 08 13.09,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S450,T14,2020 07 24.39176 20 02 08.695-20 32 57.54,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S450,T14,2020 07 24.45465 20 02 07.496-20 33 01.21,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S450,T14,2021 07 09.49293 20 53 49.544-18 24 36.15,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S450,T14,2021 07 09.55624 20 53 48.559-18 24 40.80,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S460,T14,2020 06 24.49362 20 12 08.541-20 05 14.68,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S460,T14,2020 06 24.55652 20 12 07.522-20 05 17.64,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S460,T14,2020 06 29.49061 20 10 45.458-20 09 19.56,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
+saturn_published_extensions.mpc,SK23S460,T14,2020 06 29.55350 20 10 44.367-20 09 22.51,0.15,0.15,,repo_cfht_2019_2021_gaia3_default
