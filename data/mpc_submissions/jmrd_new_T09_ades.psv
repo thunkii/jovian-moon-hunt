@@ -1,0 +1,90 @@
+# version=2022
+# observatory
+! mpcCode T09
+# observers
+! name J. Kleyna
+! name N. Scoville
+! name M. Ajiki
+! name J. Koda
+! name T. Grav
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Subaru Telescope
+! aperture 8.3
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T09).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|mag  |band
+JMRD208| CCD|T09 |2005-03-11T13:51:29.606Z|  194.805092|   -4.535536|0.10   |0.10   |Gaia3 |     |
+JMRD208| CCD|T09 |2005-03-11T14:28:09.869Z|  194.802708|   -4.534386|0.10   |0.10   |Gaia3 |     |
+JMRD208| CCD|T09 |2005-03-11T15:04:46.848Z|  194.800317|   -4.533211|0.10   |0.10   |Gaia3 |     |
+JMRD301| CCD|T09 |2005-03-11T13:47:29.587Z|  195.043238|   -4.110497|0.10   |0.10   |Gaia3 |23.9 |   r
+JMRD301| CCD|T09 |2005-03-11T14:24:07.776Z|  195.040829|   -4.109217|0.10   |0.10   |Gaia3 |     |
+JMRD301| CCD|T09 |2005-03-11T15:00:46.742Z|  195.038542|   -4.108006|0.10   |0.10   |Gaia3 |     |
+JMRD306| CCD|T09 |2005-03-11T13:51:29.606Z|  194.796425|   -4.563789|0.10   |0.10   |Gaia3 |24.8 |   r
+JMRD306| CCD|T09 |2005-03-11T14:28:09.869Z|  194.793975|   -4.562894|0.10   |0.10   |Gaia3 |     |
+JMRD306| CCD|T09 |2005-03-11T15:04:46.848Z|  194.791542|   -4.562003|0.10   |0.10   |Gaia3 |     |
+# observatory
+! mpcCode T09
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Subaru Telescope
+! aperture 8.3
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T09).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+provID     |trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat
+           |JMRD212| CCD|T09 |2003-02-06T09:05:34.022Z|  137.395496|   16.762672|0.10   |0.10   |Gaia3
+           |JMRD212| CCD|T09 |2003-02-06T09:42:30.010Z|  137.391954|   16.763642|0.10   |0.10   |Gaia3
+           |JMRD218| CCD|T09 |2009-06-22T14:41:02.026Z|  328.925279|  -13.276069|0.10   |0.10   |Gaia3
+           |JMRD233| CCD|T09 |2016-04-10T06:10:26.227Z|  165.311654|    7.465019|0.10   |0.10   |Gaia3
+           |JMRD250| CCD|T09 |2010-06-15T14:28:44.170Z|    0.431525|   -0.649436|0.10   |0.10   |Gaia3
+           |JMRD252| CCD|T09 |2016-04-10T06:10:26.227Z|  164.927100|    7.688986|0.10   |0.10   |Gaia3
+           |JMRD252| CCD|T09 |2016-04-10T11:55:25.421Z|  164.909679|    7.694036|0.10   |0.10   |Gaia3
+           |JMRD263| CCD|T09 |2021-09-05T11:05:11.011Z|  328.508904|  -13.350792|0.10   |0.10   |Gaia3
+           |JMRD263| CCD|T09 |2021-09-05T11:20:07.498Z|  328.507729|  -13.351314|0.10   |0.10   |Gaia3
+           |JMRD263| CCD|T09 |2021-09-06T10:31:51.629Z|  328.407396|  -13.393683|0.10   |0.10   |Gaia3
+           |JMRD263| CCD|T09 |2021-09-06T10:46:25.306Z|  328.406287|  -13.394108|0.10   |0.10   |Gaia3
+           |JMRD301| CCD|T09 |2004-06-17T07:28:34.896Z|  164.402613|    7.004228|0.10   |0.10   |Gaia3
+           |JMRD301| CCD|T09 |2004-06-17T07:36:37.958Z|  164.403179|    7.003950|0.10   |0.10   |Gaia3
+           |JMRD301| CCD|T09 |2004-06-17T07:44:42.749Z|  164.403671|    7.003678|0.10   |0.10   |Gaia3
+           |JMRD306| CCD|T09 |2016-02-05T15:35:10.061Z|  175.359113|    3.951600|0.10   |0.10   |Gaia3
+           |JMRD306| CCD|T09 |2016-02-05T15:50:39.811Z|  175.358300|    3.952025|0.10   |0.10   |Gaia3
+S/2021 J 7 |       | CCD|T09 |2009-06-22T14:06:07.344Z|  328.215683|  -13.143425|0.10   |0.10   |Gaia3
+S/2021 J 7 |       | CCD|T09 |2009-06-22T14:30:18.518Z|  328.214971|  -13.143578|0.10   |0.10   |Gaia3
+S/2021 J 7 |       | CCD|T09 |2016-04-10T06:14:12.941Z|  167.258996|    7.712628|0.10   |0.10   |Gaia3
+S/2021 J 7 |       | CCD|T09 |2016-04-10T12:20:38.717Z|  167.239817|    7.720292|0.10   |0.10   |Gaia3
+S/2021 J 8 |       | CCD|T09 |2004-06-17T07:28:34.896Z|  164.443867|    6.950936|0.10   |0.10   |Gaia3
+S/2021 J 8 |       | CCD|T09 |2004-06-17T07:36:37.958Z|  164.444537|    6.950672|0.10   |0.10   |Gaia3
+S/2021 J 8 |       | CCD|T09 |2004-06-17T07:44:42.749Z|  164.445075|    6.950469|0.10   |0.10   |Gaia3
+# observatory
+! mpcCode T09
+# observers
+! name D. Jewitt
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Subaru Telescope
+! aperture 8.3
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T09).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat
+JMRD233| CCD|T09 |2003-03-07T05:49:20.381Z|  133.897900|   18.855653|0.10   |0.10   |Gaia3

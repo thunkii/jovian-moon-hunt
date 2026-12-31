@@ -1,0 +1,36 @@
+# version=2022
+# observatory
+! mpcCode T09
+# observers
+! name J. Kleyna
+! name N. Scoville
+! name M. Ajiki
+! name J. Koda
+! name T. Grav
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+# telescope
+! design Subaru Telescope
+! aperture 8.3
+! detector CCD
+# comment
+! line OPTIONAL: Unlinked single-night Subaru T09 candidate tracklets from 2005-03-11 (JMRD302,
+! line JMRD303, JMRD304, JMRD305, JMRD307).
+! line NOT part of the 24 confirmed multi-opposition JMRD moons; provided separately for ITF / future
+! line linkage.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|mag  |band
+JMRD302| CCD|T09 |2005-03-11T13:47:29.587Z|  194.993337|   -4.199533|0.10   |0.10   |Gaia3 |24.9 |   r
+JMRD302| CCD|T09 |2005-03-11T14:24:07.776Z|  194.990667|   -4.198500|0.10   |0.10   |Gaia3 |     |
+JMRD303| CCD|T09 |2005-03-11T13:47:29.587Z|  194.779683|   -4.268472|0.10   |0.10   |Gaia3 |24.7 |   r
+JMRD303| CCD|T09 |2005-03-11T14:24:07.776Z|  194.777412|   -4.267367|0.10   |0.10   |Gaia3 |     |
+JMRD303| CCD|T09 |2005-03-11T15:00:46.742Z|  194.775146|   -4.266181|0.10   |0.10   |Gaia3 |     |
+JMRD304| CCD|T09 |2005-03-11T13:51:29.606Z|  195.086821|   -4.629811|0.10   |0.10   |Gaia3 |24.5 |   r
+JMRD304| CCD|T09 |2005-03-11T14:28:09.869Z|  195.084408|   -4.628914|0.10   |0.10   |Gaia3 |     |
+JMRD304| CCD|T09 |2005-03-11T15:04:46.848Z|  195.082042|   -4.627994|0.10   |0.10   |Gaia3 |     |
+JMRD305| CCD|T09 |2005-03-11T13:51:29.606Z|  194.808129|   -4.387517|0.10   |0.10   |Gaia3 |24.7 |   r
+JMRD305| CCD|T09 |2005-03-11T14:28:09.869Z|  194.805825|   -4.386292|0.10   |0.10   |Gaia3 |     |
+JMRD305| CCD|T09 |2005-03-11T15:04:46.848Z|  194.803542|   -4.385006|0.10   |0.10   |Gaia3 |     |
+JMRD307| CCD|T09 |2005-03-11T13:51:29.606Z|  194.748087|   -4.696603|0.10   |0.10   |Gaia3 |25.0 |   r
+JMRD307| CCD|T09 |2005-03-11T14:28:09.869Z|  194.745396|   -4.695950|0.10   |0.10   |Gaia3 |     |

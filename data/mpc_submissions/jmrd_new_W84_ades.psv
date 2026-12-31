@@ -1,0 +1,105 @@
+# version=2022
+# observatory
+! mpcCode W84
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design reflector
+! aperture 4.0
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (W84).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line K: JMRD204 2018-04-12T04:23:06.662Z shift-stack, 3 frames.
+! line K: JMRD204 2018-04-13T04:24:06.106Z shift-stack, 3 frames.
+! line K: JMRD257 2017-03-23T06:18:23.846Z shift-stack, 2 frames.
+! line K: JMRD257 2017-03-25T05:33:01.037Z shift-stack, 4 frames.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+JMRD204| CCD|W84 |2018-04-12T04:23:06.662Z|  229.906283|  -16.975903|0.20   |0.20   |Gaia3 |    K
+JMRD204| CCD|W84 |2018-04-13T04:24:06.106Z|  229.794254|  -16.951111|0.20   |0.20   |Gaia3 |    K
+JMRD257| CCD|W84 |2017-03-23T06:18:23.846Z|  199.904075|   -6.710119|0.20   |0.20   |Gaia3 |    K
+JMRD257| CCD|W84 |2017-03-25T05:33:01.037Z|  199.679904|   -6.600397|0.20   |0.20   |Gaia3 |    K
+# observatory
+! mpcCode W84
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design reflector
+! aperture 4.0
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (W84).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line K: JMRD204 2018-05-11T03:37:27.610Z stack confirmed; frame count unknown.
+! line K: JMRD263 2018-05-11T03:37:27.610Z stack confirmed; frame count unknown.
+! line K: JMRD263 2018-05-12T03:29:51.936Z stack confirmed; frame count unknown.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+JMRD204| CCD|W84 |2018-05-11T03:37:27.610Z|  226.052250|  -16.099406|0.20   |0.20   |Gaia3 |    K
+JMRD218| CCD|W84 |2017-03-23T05:57:58.867Z|  198.117625|   -6.379414|0.20   |0.20   |Gaia3 |
+JMRD218| CCD|W84 |2017-03-23T06:30:41.962Z|  198.114896|   -6.378064|0.20   |0.20   |Gaia3 |
+JMRD233| CCD|W84 |2021-08-31T01:00:46.944Z|  325.746304|  -15.265683|0.20   |0.20   |Gaia3 |
+JMRD233| CCD|W84 |2021-08-31T03:59:48.797Z|  325.730729|  -15.271467|0.20   |0.20   |Gaia3 |
+JMRD241| CCD|W84 |2018-05-11T03:54:59.530Z|  227.930013|  -17.209550|0.20   |0.20   |Gaia3 |
+JMRD250| CCD|W84 |2021-08-29T02:24:57.802Z|  330.850063|  -12.549211|0.20   |0.20   |Gaia3 |
+JMRD250| CCD|W84 |2021-08-30T02:31:39.043Z|  330.722054|  -12.595275|0.20   |0.20   |Gaia3 |
+JMRD256| CCD|W84 |2018-05-11T03:54:59.530Z|  227.713179|  -17.127181|0.20   |0.20   |Gaia3 |
+JMRD263| CCD|W84 |2018-05-11T03:37:27.610Z|  226.815354|  -15.957172|0.20   |0.20   |Gaia3 |    K
+JMRD263| CCD|W84 |2018-05-12T03:29:51.936Z|  226.700767|  -15.937517|0.20   |0.20   |Gaia3 |    K
+# observatory
+! mpcCode W84
+# observers
+! name S. Sheppard
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design reflector
+! aperture 4.0
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (W84).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line K: S/2010 J 5 2017-03-24T07:18:00.3Z shift-stack, 5 frames.
+! line K: S/2010 J 5 2017-03-26T06:53:34.1Z shift-stack, 9 frames.
+provID     |trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+           |JMRD210| CCD|W84 |2018-05-12T03:26:41.683Z|  224.799504|  -16.852572|0.20   |0.20   |Gaia3 |
+           |JMRD210| CCD|W84 |2018-05-12T03:58:18.422Z|  224.796921|  -16.851756|0.20   |0.20   |Gaia3 |
+S/2010 J 5 |       | CCD|W84 |2017-03-24T07:18:00.3Z  |   197.52221|    -6.17256|0.20   |0.20   |Gaia3 |    K
+S/2010 J 5 |       | CCD|W84 |2017-03-26T06:53:34.1Z  |   197.28467|    -6.07911|0.20   |0.20   |Gaia3 |    K
+# observatory
+! mpcCode W84
+# observers
+! name S. Sheppard
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design reflector
+! aperture 4.0
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (W84).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+provID     |trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat
+           |JMRD241| CCD|W84 |2018-05-12T03:39:18.806Z|  227.807046|  -17.177806|0.20   |0.20   |Gaia3
+           |JMRD241| CCD|W84 |2018-05-12T04:10:54.163Z|  227.804125|  -17.177075|0.20   |0.20   |Gaia3
+           |JMRD241| CCD|W84 |2022-08-30T04:18:21.370Z|    4.985154|    0.102714|0.20   |0.20   |Gaia3
+           |JMRD241| CCD|W84 |2022-08-30T04:32:58.934Z|    4.984029|    0.102317|0.20   |0.20   |Gaia3
+           |JMRD256| CCD|W84 |2018-05-12T03:39:18.806Z|  227.584354|  -17.102536|0.20   |0.20   |Gaia3
+           |JMRD256| CCD|W84 |2018-05-12T04:10:54.163Z|  227.581454|  -17.101925|0.20   |0.20   |Gaia3
+S/2021 J 8 |       | CCD|W84 |2017-03-26T05:25:11.021Z|  198.167742|   -5.389617|0.20   |0.20   |Gaia3
+S/2021 J 8 |       | CCD|W84 |2017-03-26T07:58:21.734Z|  198.156262|   -5.385328|0.20   |0.20   |Gaia3

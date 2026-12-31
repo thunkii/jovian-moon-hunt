@@ -1,0 +1,242 @@
+# version=2022
+# observatory
+! mpcCode T14
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line FITS OBSERVER: MegaTeam.
+! line K: JMRD204 2003-02-25T11:04:55.891Z shift-stack, 3 frames.
+! line K: JMRD204 2003-02-25T12:24:37.872Z shift-stack, 3 frames.
+! line K: JMRD210 2003-02-25T11:04:55.891Z shift-stack, 3 frames.
+! line K: JMRD210 2003-02-25T11:08:49.430Z shift-stack, 3 frames.
+! line K: JMRD210 2003-02-25T12:24:37.872Z shift-stack, 3 frames.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+JMRD204| CCD|T14 |2003-02-25T11:04:55.891Z|  132.796746|   18.066436|0.25   |0.25   |Gaia3 |    K
+JMRD204| CCD|T14 |2003-02-25T12:24:37.872Z|  132.789821|   18.068156|0.25   |0.25   |Gaia3 |    K
+JMRD210| CCD|T14 |2003-02-25T11:04:55.891Z|  132.658746|   18.079619|0.25   |0.25   |Gaia3 |    K
+JMRD210| CCD|T14 |2003-02-25T11:08:49.430Z|  132.658433|   18.079753|0.25   |0.25   |Gaia3 |    K
+JMRD210| CCD|T14 |2003-02-25T12:24:37.872Z|  132.651650|   18.082578|0.25   |0.25   |Gaia3 |    K
+# observatory
+! mpcCode T14
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line FITS OBSERVER: QSO Team.
+! line K: JMRD204 2003-03-12T09:53:22.762Z shift-stack, 3 frames.
+! line K: JMRD210 2003-03-12T09:53:22.762Z shift-stack, 3 frames.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+JMRD204| CCD|T14 |2003-03-12T09:53:22.762Z|  131.266679|   18.448289|0.25   |0.25   |Gaia3 |    K
+JMRD210| CCD|T14 |2003-03-12T09:53:22.762Z|  131.086696|   18.814144|0.25   |0.25   |Gaia3 |    K
+JMRD252| CCD|T14 |2003-03-25T07:07:44.3Z  |   132.35025|    18.18153|0.25   |0.25   |Gaia3 |
+JMRD252| CCD|T14 |2003-03-25T07:28:36.2Z  |   132.34983|    18.18172|0.25   |0.25   |Gaia3 |
+JMRD252| CCD|T14 |2003-03-27T07:32:07.0Z  |   132.30462|    18.19886|0.25   |0.25   |Gaia3 |
+JMRD252| CCD|T14 |2003-03-27T07:59:33.8Z  |   132.30429|    18.19897|0.25   |0.25   |Gaia3 |
+# observatory
+! mpcCode T14
+# observers
+! name T. Burdullis
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line FITS OBSERVER: QSO Team.
+! line K: JMRD204 2003-04-25T08:03:31.306Z shift-stack, 3 frames.
+! line K: JMRD204 2003-04-27T06:39:07.661Z shift-stack, 3 frames.
+! line K: JMRD210 2003-04-25T07:55:51.830Z shift-stack, 3 frames.
+! line K: JMRD210 2003-04-27T06:31:30.000Z shift-stack, 3 frames.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+JMRD204| CCD|T14 |2003-04-25T08:03:31.306Z|  130.629542|   18.570497|0.25   |0.25   |Gaia3 |    K
+JMRD204| CCD|T14 |2003-04-27T06:39:07.661Z|  130.738821|   18.541764|0.25   |0.25   |Gaia3 |    K
+JMRD210| CCD|T14 |2003-04-25T07:55:51.830Z|  130.940300|   19.574231|0.25   |0.25   |Gaia3 |    K
+JMRD210| CCD|T14 |2003-04-27T06:31:30.000Z|  131.090237|   19.548778|0.25   |0.25   |Gaia3 |    K
+# observatory
+! mpcCode T14
+# observers
+! name J. Shapiro
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line FITS OBSERVER: QSO Team.
+! line K: JMRD204 2003-04-30T06:14:19.162Z shift-stack, 3 frames.
+! line K: JMRD210 2003-04-30T06:18:28.080Z shift-stack, 3 frames.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+JMRD204| CCD|T14 |2003-04-30T06:14:19.162Z|  130.927571|   18.492419|0.25   |0.25   |Gaia3 |    K
+JMRD210| CCD|T14 |2003-04-30T06:18:28.080Z|  131.343362|   19.500153|0.25   |0.25   |Gaia3 |    K
+# observatory
+! mpcCode T14
+# observers
+! name P. Forshay
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line FITS OBSERVER: QSO Team.
+! line K: JMRD204 2011-08-04T13:37:09.149Z shift-stack, 6 frames.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+JMRD204| CCD|T14 |2011-08-04T13:37:09.149Z|   38.573692|   13.457172|0.15   |0.15   |Gaia3 |    K
+# observatory
+! mpcCode T14
+# observers
+! name L. Wells
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line FITS OBSERVER: QSO Team.
+! line K: JMRD204 2011-08-05T13:57:54.259Z shift-stack, 11 frames.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|notes
+JMRD204| CCD|T14 |2011-08-05T13:57:54.259Z|   38.643329|   13.477767|0.15   |0.15   |Gaia3 |    K
+# observatory
+! mpcCode T14
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+provID     |trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat
+           |JMRD210| CCD|T14 |2010-10-30T05:12:15.926Z|  354.356429|   -5.492661|0.15   |0.15   |Gaia3
+           |JMRD210| CCD|T14 |2010-10-30T05:21:44.784Z|  354.355950|   -5.492794|0.15   |0.15   |Gaia3
+           |JMRD210| CCD|T14 |2010-10-30T05:31:15.888Z|  354.355558|   -5.492861|0.15   |0.15   |Gaia3
+           |JMRD252| CCD|T14 |2009-08-22T07:43:27.235Z|  321.224550|  -15.955244|0.15   |0.15   |Gaia3
+           |JMRD252| CCD|T14 |2009-08-22T07:47:27.254Z|  321.224104|  -15.955369|0.15   |0.15   |Gaia3
+           |JMRD252| CCD|T14 |2009-08-22T07:51:20.880Z|  321.223767|  -15.955436|0.15   |0.15   |Gaia3
+           |JMRD252| CCD|T14 |2009-08-22T07:55:14.592Z|  321.223529|  -15.955544|0.15   |0.15   |Gaia3
+           |JMRD252| CCD|T14 |2009-09-15T08:08:32.496Z|  318.841875|  -16.624642|0.15   |0.15   |Gaia3
+           |JMRD252| CCD|T14 |2009-09-15T08:12:25.776Z|  318.841608|  -16.624744|0.15   |0.15   |Gaia3
+           |JMRD252| CCD|T14 |2009-09-15T08:16:19.747Z|  318.841404|  -16.624803|0.15   |0.15   |Gaia3
+           |JMRD252| CCD|T14 |2009-09-15T08:20:13.373Z|  318.841263|  -16.624817|0.15   |0.15   |Gaia3
+S/2021 J 7 |       | CCD|T14 |2009-08-22T07:43:27.235Z|  321.969950|  -15.185653|0.15   |0.15   |Gaia3
+S/2021 J 7 |       | CCD|T14 |2009-08-22T07:47:27.254Z|  321.969700|  -15.185714|0.15   |0.15   |Gaia3
+S/2021 J 7 |       | CCD|T14 |2009-08-22T07:51:20.880Z|  321.969258|  -15.185856|0.15   |0.15   |Gaia3
+S/2021 J 7 |       | CCD|T14 |2009-08-22T07:55:14.592Z|  321.968938|  -15.185981|0.15   |0.15   |Gaia3
+# observatory
+! mpcCode T14
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat
+JMRD241| CCD|T14 |2003-02-06T09:54:56.765Z|  136.919521|   17.331689|0.25   |0.25   |Gaia3
+JMRD241| CCD|T14 |2003-02-06T10:02:56.285Z|  136.918829|   17.332022|0.25   |0.25   |Gaia3
+JMRD241| CCD|T14 |2003-02-06T10:17:12.250Z|  136.917392|   17.332547|0.25   |0.25   |Gaia3
+JMRD241| CCD|T14 |2003-02-06T10:43:21.965Z|  136.914883|   17.333494|0.25   |0.25   |Gaia3
+# observatory
+! mpcCode T14
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line FITS OBSERVER: MegaTeam.
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|mag  |band
+JMRD301| CCD|T14 |2003-02-24T09:43:26.256Z|  134.487900|   17.072439|0.25   |0.25   |Gaia3 |24.1 |   r
+JMRD301| CCD|T14 |2003-02-24T10:04:42.902Z|  134.486162|   17.072983|0.25   |0.25   |Gaia3 |23.9 |   r
+JMRD301| CCD|T14 |2003-02-24T10:25:23.261Z|  134.484542|   17.073622|0.25   |0.25   |Gaia3 |23.9 |   r
+JMRD301| CCD|T14 |2003-02-24T10:58:53.875Z|  134.481696|   17.074369|0.25   |0.25   |Gaia3 |23.8 |   r
+JMRD301| CCD|T14 |2003-02-24T11:18:45.590Z|  134.480154|   17.074986|0.25   |0.25   |Gaia3 |23.5 |   r
+JMRD301| CCD|T14 |2003-02-24T11:33:46.915Z|  134.478946|   17.075414|0.25   |0.25   |Gaia3 |24.0 |   r
+# observatory
+! mpcCode T14
+# observers
+! name A. Draginda
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+! name M. Karpovich
+! name A. Singh
+# telescope
+! design Canada-France-Hawaii Telescope
+! aperture 3.58
+! detector CCD
+# comment
+! line New archival Jovian satellite astrometry (T14).
+! line AI-assisted archival search and verification: M. Karpovich and Aditya Singh.
+! line FITS OBSERVER: QSO Team.
+provID     |trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|mag  |band
+S/2010 J 5 |       | CCD|T14 |2010-09-08T13:10:41.722Z|   358.91146|    -1.75814|0.15   |0.15   |Gaia3 |24.3 |   r
+           |JMRDS49| CCD|T14 |2010-09-08T10:05:00.960Z|   359.24627|    -1.52778|0.15   |0.15   |Gaia3 |24.0 |   r
+           |JMRDS49| CCD|T14 |2010-09-08T10:17:34.454Z|   359.24509|    -1.52826|0.15   |0.15   |Gaia3 |     |
+		   |JMRDS49| CCD|T14 |2010-09-08T13:07:33.197Z|   359.23008|    -1.53513|0.15   |0.15   |Gaia3 |     |

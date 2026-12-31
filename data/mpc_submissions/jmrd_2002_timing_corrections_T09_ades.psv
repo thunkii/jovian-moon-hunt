@@ -1,0 +1,29 @@
+# version=2022
+# observatory
+! mpcCode T09
+# submitter
+! name S. Deen
+# measurers
+! name S. Deen
+# telescope
+! design Subaru Telescope
+! aperture 8.3
+! detector CCD
+# comment
+! line TIMING-CORRECTED REPLACEMENTS for Dec 15 2026 Phase-1 Subaru T09 submission (2002-01-10
+! line exposures).
+! line Supersedes buggy Phase-1 timestamps 2002-01-10T05:30:04.349Z, 06:08:04.618Z, 06:39:25.286Z (add
+! line 230.688 to 240.451 s) for JMRD208, JMRD209, JMRD210.
+! line Also note: buggy Phase-1 JMRD211 on 2002-01-10 (same 3 timestamps) should be WITHDRAWN; it
+! line duplicates correctly timed Phase-1 JMRD261 on 2002-01-10.
+! line JMRD208 2002-01-10T05:33:57.283Z retains MPC80 note I (involved with star).
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA  |rmsDec |astCat|mag  |rmsMag|band|notes
+JMRD208| CCD|T09 |2002-01-10T05:33:57.283Z|   99.517946|   23.735158|0.1    |0.1    |Gaia3 |23.8 |0.3   |   R|    I
+JMRD208| CCD|T09 |2002-01-10T06:12:05.069Z|   99.514621|   23.735447|0.1    |0.1    |Gaia3 |     |      |    |
+JMRD208| CCD|T09 |2002-01-10T06:43:16.147Z|   99.511892|   23.735614|0.1    |0.1    |Gaia3 |     |      |    |
+JMRD209| CCD|T09 |2002-01-10T05:33:57.283Z|   99.272750|   23.701067|0.1    |0.1    |Gaia3 |24.1 |0.3   |   R|
+JMRD209| CCD|T09 |2002-01-10T06:12:05.069Z|   99.268875|   23.701350|0.1    |0.1    |Gaia3 |     |      |    |
+JMRD209| CCD|T09 |2002-01-10T06:43:16.147Z|   99.265704|   23.701589|0.1    |0.1    |Gaia3 |     |      |    |
+JMRD210| CCD|T09 |2002-01-10T05:33:57.024Z|   99.285888|   23.651189|0.1    |0.1    |Gaia3 |23.4 |0.3   |   R|
+JMRD210| CCD|T09 |2002-01-10T06:12:04.896Z|   99.282387|   23.651900|0.1    |0.1    |Gaia3 |     |      |    |
+JMRD210| CCD|T09 |2002-01-10T06:43:15.974Z|   99.279592|   23.652492|0.1    |0.1    |Gaia3 |     |      |    |
