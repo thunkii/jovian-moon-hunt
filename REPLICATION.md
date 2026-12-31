@@ -49,11 +49,10 @@ python pipelines/05_fit_orbits.py --target JMRD252
 python pipelines/05_fit_orbits.py
 ```
 
-This replaces `data/orbits/jmrd_orbits.json` and `data/orbits/jmrd_orbits.csv`. The default catalog merges three archived MPC80 inputs under `data/astrometry/`:
+This replaces `data/orbits/jmrd_orbits.json` and `data/orbits/jmrd_orbits.csv`. The default catalog merges two archived MPC80 inputs under `data/astrometry/`:
 
-- `jmrd_all_combined.txt` — numerically ordered combined catalog incorporating the `JMRD252` extension, the 11 linkages below, and the `JMRD301`/`JMRD306` multi-opposition extensions (71 designations, 804 distinct lines, including the 3 `2010-09-12` `J1wc1` `304` ITF lines under `JMRD227`), also used for the Subaru cross-match. Includes the four `j2c041a` positions (2024 Dec 2–3, T09) under `JMRD226`.
-- `jmrd_252_extended.txt` — standalone copy of the 27-observation `JMRD252` extension (kept for provenance; deduplicated on load).
-- `additional_moon_links.txt` — standalone copy of the 11 linkages, including the revised five-opposition JMRD241 (including four T14 positions from `jmrd_t09_linked_confirmed.txt`, 2003 Feb 6) and three-opposition JMRD263 (kept for provenance; deduplicated on load). No files under `work/` are required.
+- `jmrd_all_combined.mpc` — numerically ordered combined catalog incorporating the 12 linkages below (including the `JMRD252` extension) and the `JMRD301`/`JMRD306` multi-opposition extensions (71 designations, 804 distinct lines, including the 3 `2010-09-12` `J1wc1` `304` ITF lines under `JMRD227`), also used for the Subaru cross-match. Includes the four `j2c041a` positions (2024 Dec 2–3, T09) under `JMRD226`.
+- `additional_moon_links.mpc` — standalone copy of the 12 linkages, including the 27-observation `JMRD252` extension, the revised five-opposition JMRD241 (including four T14 positions from `jmrd_t09_linked_confirmed.mpc`, 2003 Feb 6), and three-opposition JMRD263 (kept for provenance; deduplicated on load). No files under `work/` are required.
 
 The batch uses the long-arc and single-opposition rows of `data/orbits/jmrd_dispositions.csv`: **24 long-arc + 3 single-opposition, 622 unique measurements**. `JMRD205`'s observations already occur under `JMRD227` (`--target JMRD205` resolves to `JMRD227`), and `JMRD211` is aliased to `JMRD261` (`--target JMRD211` resolves to `JMRD261`). For `known` rows, `alias_of` records the published ID: `JMRD213` → S/2011 J 4, `JMRD221` and `JMRD224` → S/2021 J 7, `JMRD265` → S/2021 J 8. Only `alias` rows redirect `--target`. Known, unbound (`JMRD219`, `JMRD220`, `JMRD225`) and unresolved designations do not receive separate catalog entries.
 
@@ -62,7 +61,7 @@ Single-opposition fits retain 2003 elements (`epoch_fit`). Only `M_deg` is advan
 #### Check proposed linkages separately
 
 ```bash
-python pipelines/05_fit_orbits.py --input data/astrometry/additional_moon_links.txt
+python pipelines/05_fit_orbits.py --input data/astrometry/additional_moon_links.mpc
 ```
 
 Explicit inputs replace the default list and bypass the disposition and eccentricity settings. Repeat `--input` to combine files. Duplicate measurements count once and conflicting positions generate an error. Custom inputs default to a 14-day minimum. `--min-arc` filters a batch; `--target` bypasses the minimum and prints results unless output paths are provided. Custom batches write to `work/fit_orbits.json` and `work/fit_orbits.csv` unless you specify `--out-json` or `--out-csv`.
@@ -70,7 +69,7 @@ Explicit inputs replace the default list and bypass the disposition and eccentri
 #### Make synthetic positions for Find_Orb (optional, offline)
 
 ```bash
-python tools/make_synth.py data/astrometry/jmrd_252_extended.txt -o work/example-synth
+python tools/make_synth.py data/astrometry/additional_moon_links.mpc --target JMRD252 -o work/example-synth
 # To share a single file, build it and copy work/make_synth.pyz to another machine:
 python tools/build_synth.py
 ```
@@ -149,9 +148,9 @@ python pipelines/02_cfht_tracklet_search.py --query-cadc --out work/cfht_2003_fr
 
 ### Recreate the independent blind Subaru search and compare against the JMRD catalog
 
-This pipeline conducts the automated search of 2002-2003 Subaru (`T09`) and 2003 CFHT (`T14`) pointings, recreating `subaru_blind_all.txt`, and optionally compares them against an existing list of candidates in an external catalog, such as the JMRD moons in `jmrd_all_combined.txt`.
+This pipeline conducts the automated search of 2002-2003 Subaru (`T09`) and 2003 CFHT (`T14`) pointings, recreating `subaru_blind_all.mpc`, and optionally compares them against an existing list of candidates in an external catalog, such as the JMRD moons in `jmrd_all_combined.mpc`.
 
-There are **two different outputs**. The blind search outputs an automatically-generated list of moon candidates. The optional replay assigns the historical designations to tracks the search actually found and remeasures the extra visits. Neither stage reads `subaru_blind_all.txt` or any JMRD astrometry. Only the comparison at the end needs the external catalog.
+There are **two different outputs**. The blind search outputs an automatically-generated list of moon candidates. The optional replay assigns the historical designations to tracks the search actually found and remeasures the extra visits. Neither stage reads `subaru_blind_all.mpc` or any JMRD astrometry. Only the comparison at the end needs the external catalog.
 
 Start in the repository root with a fresh work directory.
 
@@ -174,12 +173,12 @@ python "$pipeline" --work-dir "$work" --search --vet-skybot
 
 # 5. Optional: apply historical review and remeasure selected T09 and T14 follow-up.
 python "$pipeline" --work-dir "$work" --replay-review
-cmp "$work/reviewed_candidates_mpc80.txt" data/astrometry/subaru_blind_all.txt
+cmp "$work/reviewed_candidates_mpc80.txt" data/astrometry/subaru_blind_all.mpc
 
 # 6. Compare the remeasured catalog with the independent JMRD list.
 python "$pipeline" --work-dir "$work" \
   --blind-file "$work/reviewed_candidates_mpc80.txt" \
-  --crossmatch data/astrometry/jmrd_all_combined.txt
+  --crossmatch data/astrometry/jmrd_all_combined.mpc
 ```
 
 #### What the steps do
@@ -195,8 +194,8 @@ Run the offline regression suite with `python -m unittest discover -s tests -v`.
 
 ```bash
 python pipelines/03_subaru_blind_search.py \
-  --blind-file data/astrometry/subaru_blind_all.txt \
-  --crossmatch data/astrometry/jmrd_all_combined.txt
+  --blind-file data/astrometry/subaru_blind_all.mpc \
+  --crossmatch data/astrometry/jmrd_all_combined.mpc
 ```
 
 Expect **12 of 18** matches against 71 JMRD objects (closest same-visit separations `0.01″–0.23″`). Of the six unmatched tracks, `S02B001`, `S03B003` and `S03B009` have associations with known Jovian moons. Human review identified `S03B006` and `S03B013` as imaging artifacts and `S03B015` as a likely asteroid. All remain in the blind catalog so the automated results can be audited. These 18 blind tracks are a **separate sample** from the 27 JMRD orbits in the viewer.
@@ -209,7 +208,7 @@ For comparison, a run on the 161 survey catalogs with refreshed Horizons and Sky
 To predict an object's sky position/rate from short-arc astrometry, fetch a calibrated CFHT MegaPrime cutout via **CADC SODA**, and check **IMCCE SkyBoT** for known asteroids:
 ```bash
 python pipelines/04_jmrd_t09_cfht_recovery.py \
-  --input data/astrometry/jmrd_252_extended.txt \
+  --input data/astrometry/additional_moon_links.mpc \
   --target JMRD252 \
   --mjd 52695.3602 \
   --stn T14 \

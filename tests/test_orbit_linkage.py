@@ -23,8 +23,8 @@ SCRIPT = Path(__file__).resolve().parents[1] / "pipelines/05_fit_orbits.py"
 spec = importlib.util.spec_from_file_location("fit_orbits", SCRIPT)
 cli = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cli)
-BASE = ASTROMETRY_DIR / "jmrd_all_combined.txt"
-EXTENDED = ASTROMETRY_DIR / "jmrd_252_extended.txt"
+BASE = ASTROMETRY_DIR / "jmrd_all_combined.mpc"
+LINKS = ASTROMETRY_DIR / "additional_moon_links.mpc"
 
 
 class OrbitLinkageTest(unittest.TestCase):
@@ -43,7 +43,7 @@ class OrbitLinkageTest(unittest.TestCase):
     def test_extended_252_and_duplicate_inputs(self):
         self.assertEqual(len(cli.load_observations([BASE])["JMRD252"]), 27)
         self.assertEqual(
-            cli.load_observations([BASE, EXTENDED])["JMRD252"], parse_mpc80_file(EXTENDED)["JMRD252"]
+            cli.load_observations([BASE, LINKS])["JMRD252"], parse_mpc80_file(LINKS)["JMRD252"]
         )
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "target.json"
@@ -67,7 +67,7 @@ class OrbitLinkageTest(unittest.TestCase):
         )
         obs = cli.load_observations(cli.DEFAULT_INPUTS)
         self.assertEqual(obs["JMRD205"], obs["JMRD227"][:3])
-        self.assertEqual(len(parse_mpc80_file(ASTROMETRY_DIR / "additional_moon_links.txt")), 11)
+        self.assertEqual(len(parse_mpc80_file(LINKS)), 12)
         catalog = json.loads((ORBITS_DIR / "jmrd_orbits.json").read_text())
         rows = {r["name"]: r for r in catalog}
         self.assertEqual(len(rows), 27)
@@ -110,8 +110,8 @@ class OrbitLinkageTest(unittest.TestCase):
 
     def test_merged_extensions(self):
         base = parse_mpc80_file(BASE)
-        links = parse_mpc80_file(ASTROMETRY_DIR / "additional_moon_links.txt")
-        historical = parse_mpc80_file(ASTROMETRY_DIR / "jmrd_t09_linked_confirmed.txt")
+        links = parse_mpc80_file(LINKS)
+        historical = parse_mpc80_file(ASTROMETRY_DIR / "jmrd_t09_linked_confirmed.mpc")
         self.assertEqual(links["JMRD241"], base["JMRD241"])
         cfht = [o for o in base["JMRD241"] if o["stn"] == "T14"]
         self.assertEqual(len(cfht), 4)

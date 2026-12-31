@@ -13,7 +13,12 @@ from tools.build_synth import build
 from tools.make_synth import MJD_ZERO, prediction_days, read_linkages
 
 
-EXAMPLE = ASTROMETRY_DIR / "jmrd_252_extended.txt"
+LINKS = ASTROMETRY_DIR / "additional_moon_links.mpc"
+JMRD252_LINES = [
+    ln for ln in LINKS.read_text(encoding="utf-8").splitlines()
+    if ln.strip() and ln[0:12].strip() == "JMRD252"
+]
+JMRD252_TEXT = "\n".join(JMRD252_LINES) + "\n"
 
 
 class SyntheticTest(unittest.TestCase):
@@ -22,12 +27,12 @@ class SyntheticTest(unittest.TestCase):
             root = Path(tmp)
             build(root / "make_synth.pyz")
             cmd = [sys.executable, "-I", "make_synth.pyz", "-", "-o", "trial"]
-            result = subprocess.run(cmd, cwd=root, input=EXAMPLE.read_bytes(), capture_output=True)
+            result = subprocess.run(cmd, cwd=root, input=JMRD252_TEXT.encode("utf-8"), capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             folder = root / "trial/JMRD252"
             obs, synth, mixed = [(folder / f"JMRD252_{kind}.mpc").read_text().splitlines()
                                  for kind in ("observed", "synthetic", "mixed")]
-            self.assertCountEqual(obs, EXAMPLE.read_text().splitlines())
+            self.assertCountEqual(obs, JMRD252_LINES)
             self.assertEqual(len(obs), 27)
             self.assertEqual(len(synth), 11)
             self.assertTrue(all(len(l) == 80 and l[65:] == "       Synth500" for l in synth))
@@ -43,7 +48,7 @@ class SyntheticTest(unittest.TestCase):
                 read_linkages("\n".join(mixed))
 
     def test_grouping_and_dates(self):
-        raw = EXAMPLE.read_text().splitlines()
+        raw = JMRD252_LINES
         second = [f"{'Second':>12}" + line[12:] for line in raw]
         obs, _ = read_linkages("\n".join(raw + second))
         self.assertEqual(set(obs), {"JMRD252", "Second"})
@@ -56,7 +61,7 @@ class SyntheticTest(unittest.TestCase):
         self.assertEqual(prediction_days(obs["Trial"], None, 7)[0], int(obs["Trial"][0]["mjd"]) - 7)
 
     def test_reject_bad_input(self):
-        first = EXAMPLE.read_text().splitlines()[0]
+        first = JMRD252_LINES[0]
         for text in ("", first, first[1:], first + "\n" + first, first[:72] + "Synth500"):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 read_linkages(text)

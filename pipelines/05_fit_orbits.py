@@ -16,7 +16,7 @@ from jovian_moons.mpc import parse_mpc80_file, split_oppositions
 from jovian_moons.photometry import estimate_H_V
 
 DEFAULT_INPUTS = [ASTROMETRY_DIR / name for name in (
-    "jmrd_all_combined.txt", "jmrd_252_extended.txt", "additional_moon_links.txt",
+    "jmrd_all_combined.mpc", "additional_moon_links.mpc",
 )]
 
 

@@ -17,19 +17,20 @@ from jovian_moons.ades import (
     MPC80_MODE_TO_ADES,
     cal_to_mjd,
     convert_mpc80_file_to_ades_psv,
+    is_our_jmrd_obs,
     iso_to_mjd,
+    jmrd_pos_rms,
     mpc80_day_to_iso,
     mpc80_ra_dec_to_deg,
     parse_ades_psv,
     parse_mpc80_lines,
     unpack_mpc80_designation,
 )
-from pipelines.build_ades_psv import default_targets
+from pipelines.build_ades_psv import target_specs
 
 EXPECTED_COUNTS = {
-    "data/astrometry/additional_moon_links.psv": 254,
+    "data/astrometry/additional_moon_links.psv": 281,
     "data/astrometry/extra_unpublished_moons.psv": 647,
-    "data/astrometry/jmrd_252_extended.psv": 27,
     "data/astrometry/jmrd_all_combined.psv": 804,
     "data/astrometry/jmrd_t09_linked_confirmed.psv": 67,
     "data/astrometry/outer_extra_moons.psv": 185,
@@ -37,6 +38,18 @@ EXPECTED_COUNTS = {
     "data/astrometry/subaru_blind_all.psv": 79,
     "data/astrometry/uranus_published_extensions.psv": 20,
     "catalog/multi_opp_moons_astrometry.psv": 25104,
+}
+
+EXPECTED_JMRD_ENRICHED = {
+    "data/astrometry/additional_moon_links.psv": 155,
+    "data/astrometry/extra_unpublished_moons.psv": 0,
+    "data/astrometry/jmrd_all_combined.psv": 584,
+    "data/astrometry/jmrd_t09_linked_confirmed.psv": 67,
+    "data/astrometry/outer_extra_moons.psv": 0,
+    "data/astrometry/saturn_published_extensions.psv": 0,
+    "data/astrometry/subaru_blind_all.psv": 0,
+    "data/astrometry/uranus_published_extensions.psv": 0,
+    "catalog/multi_opp_moons_astrometry.psv": 411,
 }
 
 VALID_MODES = set(MPC80_MODE_TO_ADES.values())
@@ -92,14 +105,42 @@ class TestAdesHelpers(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_mpc80_lines([orphan])
 
+    def test_jmrd_classifier_and_pos_rms(self):
+        # Our observations (Gaia3 + per-station RMS)
+        t09_ours = "     JMRD203  C2002 01 10.22106406 33 09.870+23 39 08.24         23.6 R      T09"
+        t09_i = "     JMRD208 IC2002 01 10.23191306 38 04.307+23 44 06.57         23.8 R      T09"
+        t14_2003_v = "     JMRD241  C2003 02 06.41315709 07 40.685+17 19 54.08         24.6 CV     T14"
+        t14_2009 = "     JMRD252  C2009 08 22.32184321 24 53.892-15 57 18.88                     T14"
+        w84_ours = "     JMRD204 KC2018 05 11.15101415 04 12.540-16 05 57.86                     W84"
+        t15_ours = "     JMRD201  C2005 04 14.48089912 53 51.208-03 44 06.91         25.3 r      T15"
+        for ln in (t09_ours, t09_i, t14_2003_v, t14_2009, w84_ours, t15_ours):
+            self.assertTrue(is_our_jmrd_obs(ln), ln)
+
+        # External / ITF observations must NOT match
+        t09_itf = "     JMRD208*5C2024 12 02.58848 04 58 48.515+22 36 54.71         24.0 rV     T09"
+        t14_itf5 = "     JMRD223 5C2010 10 02.37590623 46 14.89 -02 59 27.4          23.5 rW     T14"
+        t14_itf6 = "     JMRD218 6C2003 02 24.44986208 55 31.56 +18 47 30.4          23.3 rW     T14"
+        w84_itf = "     JMRD227 /C2021 08 17.19403322 01 33.54 -14 03 06.9          23.3 iW     W84"
+        s568 = "     JMRD236  C2010 09 08.42015 23 56 43.83 -01 43 37.7          23.6 r      568"
+        s269 = "     JMRD204 7C2026 01 20.10682 07 15 15.969+22 54 58.18         24.0 rV     269"
+        for ln in (t09_itf, t14_itf5, t14_itf6, w84_itf, s568, s269):
+            self.assertFalse(is_our_jmrd_obs(ln), ln)
+
+        self.assertEqual(jmrd_pos_rms("T09", 2002), "0.10")
+        self.assertEqual(jmrd_pos_rms("T09", 2021), "0.10")
+        self.assertEqual(jmrd_pos_rms("T14", 2003), "0.25")
+        self.assertEqual(jmrd_pos_rms("T14", 2009), "0.15")
+        self.assertEqual(jmrd_pos_rms("W84", 2018), "0.20")
+        self.assertEqual(jmrd_pos_rms("T15", 2005), "")
+
 
 class TestGeneratedAdesPsv(unittest.TestCase):
     def test_target_count_and_freshness(self):
-        targets = default_targets(ROOT)
-        self.assertEqual(len(targets), 10)
+        specs = target_specs(ROOT)
+        self.assertEqual(len(specs), 9)
         total_rows = 0
 
-        for src, dst in targets:
+        for src, dst, override in specs:
             rel_dst = dst.relative_to(ROOT).as_posix()
             self.assertTrue(dst.is_file(), f"Missing generated PSV: {rel_dst}")
 
@@ -108,15 +149,16 @@ class TestGeneratedAdesPsv(unittest.TestCase):
             self.assertNotIn(b"\r", raw, f"Unexpected CR in {rel_dst}")
             self.assertTrue(raw.endswith(b"\n"), f"Missing trailing newline in {rel_dst}")
 
-            expected_text, _, stats = convert_mpc80_file_to_ades_psv(src)
+            expected_text, _, stats = convert_mpc80_file_to_ades_psv(src, jmrd_override=override)
             self.assertEqual(raw.decode("utf-8"), expected_text, f"Stale PSV file: {rel_dst}")
             self.assertEqual(stats["output_rows"], EXPECTED_COUNTS[rel_dst], rel_dst)
+            self.assertEqual(stats["jmrd_enriched"], EXPECTED_JMRD_ENRICHED[rel_dst], rel_dst)
             total_rows += stats["output_rows"]
 
         self.assertEqual(total_rows, 27390)
 
     def test_schema_and_full_round_trip(self):
-        for src, dst in default_targets(ROOT):
+        for src, dst, override in target_specs(ROOT):
             rel_dst = dst.relative_to(ROOT).as_posix()
             text = dst.read_text(encoding="utf-8")
             lines = text.splitlines()
@@ -146,6 +188,7 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                     i += 1
 
             self.assertEqual(len(psv_rows), len(src_obs), rel_dst)
+            enriched_seen = 0
 
             for row_idx, (rec, (raw_ln, sat_ln)) in enumerate(zip(psv_rows, src_obs)):
                 ctx = f"{rel_dst}[{row_idx}]"
@@ -162,6 +205,30 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                 self.assertIn(rec["astCat"], VALID_ASTCATS, ctx)
                 self.assertEqual(rec["stn"], raw_ln[77:80].strip(), ctx)
 
+                yr_s = int(raw_ln[15:19])
+                mo_s = int(raw_ln[20:22])
+                rms_ra = rec.get("rmsRA", "")
+                rms_dec = rec.get("rmsDec", "")
+                self.assertEqual(bool(rms_ra), bool(rms_dec), ctx)
+
+                if override == "direct":
+                    expect_enrich = is_our_jmrd_obs(raw_ln)
+                elif isinstance(override, (set, frozenset)):
+                    expect_enrich = (raw_ln[15:56], raw_ln[77:80]) in override
+                else:
+                    expect_enrich = False
+
+                if expect_enrich:
+                    enriched_seen += 1
+                    expected_rms = jmrd_pos_rms(rec["stn"], yr_s)
+                    self.assertEqual(rec["astCat"], "Gaia3", ctx)
+                    self.assertEqual(rms_ra, expected_rms, ctx)
+                    self.assertEqual(rms_dec, expected_rms, ctx)
+                else:
+                    self.assertEqual(rec["astCat"], MPC80_ASTCAT_TO_ADES[raw_ln[71]], ctx)
+                    self.assertEqual(rms_ra, "", ctx)
+                    self.assertEqual(rms_dec, "", ctx)
+
                 m_iso = ISO_RE.match(rec["obsTime"])
                 self.assertIsNotNone(m_iso, ctx)
                 _, mo, dy, hh, mm, ss = (int(g) for g in m_iso.groups()[:6])
@@ -169,8 +236,6 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                 self.assertTrue(0 <= hh <= 23 and 0 <= mm <= 59 and 0 <= ss <= 59, ctx)
 
                 # Epoch round-trip tolerance matches source day precision.
-                yr_s = int(raw_ln[15:19])
-                mo_s = int(raw_ln[20:22])
                 day_str = raw_ln[23:32].strip()
                 day_dec = len(day_str.split(".")[1]) if "." in day_str else 0
                 dt_sec = abs(iso_to_mjd(rec["obsTime"]) - cal_to_mjd(yr_s, mo_s, float(day_str))) * 86400.0
@@ -218,6 +283,8 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                 else:
                     for col in ("sys", "ctr", "pos1", "pos2", "pos3"):
                         self.assertEqual(rec.get(col, ""), "", f"{ctx} {col}")
+
+            self.assertEqual(enriched_seen, EXPECTED_JMRD_ENRICHED[rel_dst], rel_dst)
 
 
 if __name__ == "__main__":

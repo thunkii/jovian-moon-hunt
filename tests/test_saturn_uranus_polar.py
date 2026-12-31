@@ -543,7 +543,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
             self.assertIn("https://drive.google.com/drive/folders/1G0wQyKOFtFMWOe5Kj7tA8GJWOmWR3UX8", urls)
 
         # Raw 80-column MPC astrometry file for Saturn (3) + Uranus (4) extra candidates
-        astro = REPO / "data/astrometry/outer_extra_moons.txt"
+        astro = REPO / "data/astrometry/outer_extra_moons.mpc"
         self.assertTrue(astro.is_file(), f"Missing {astro}")
         for i, ln in enumerate(astro.read_text(encoding="utf-8").splitlines(), 1):
             if ln:
@@ -567,7 +567,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertEqual(sum(len(v) for v in parsed.values()), 185)
 
         # Clean Saturn published-moon ITF extension astrometry (no 2007-01-16 zigzag lines)
-        ext_sat = REPO / "data/astrometry/saturn_published_extensions.txt"
+        ext_sat = REPO / "data/astrometry/saturn_published_extensions.mpc"
         self.assertTrue(ext_sat.is_file(), f"Missing {ext_sat}")
         for i, ln in enumerate(ext_sat.read_text(encoding="utf-8").splitlines(), 1):
             if ln:
@@ -613,7 +613,7 @@ class SaturnUranusPolarTest(unittest.TestCase):
             self.assertAlmostEqual(cm["rms_2d_arcsec"], rf["rms_2d_arcsec"], places=4)
             self.assertAlmostEqual(cm["a_mkm"], rf["mean"]["a_mean_mkm"], places=3)
 
-        ext_ura = REPO / "data/astrometry/uranus_published_extensions.txt"
+        ext_ura = REPO / "data/astrometry/uranus_published_extensions.mpc"
         self.assertTrue(ext_ura.is_file(), f"Missing {ext_ura}")
         for i, ln in enumerate(ext_ura.read_text(encoding="utf-8").splitlines(), 1):
             if ln:

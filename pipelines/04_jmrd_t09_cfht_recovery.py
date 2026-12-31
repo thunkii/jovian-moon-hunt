@@ -20,7 +20,7 @@ from jovian_moons.mpc import parse_mpc80_file
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--input", default=str(ASTROMETRY_DIR / "jmrd_252_extended.txt"), help="Input MPC 80-col file")
+    ap.add_argument("--input", default=str(ASTROMETRY_DIR / "additional_moon_links.mpc"), help="Input MPC 80-col file")
     ap.add_argument("--target", default="JMRD252", help="Target designation inside input file")
     ap.add_argument("--mjd", type=float, default=52695.36, help="Target UTC MJD for ephemeris prediction")
     ap.add_argument("--stn", default="T14", help="Target MPC observatory code (default T14 = CFHT)")

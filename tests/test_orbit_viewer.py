@@ -108,7 +108,7 @@ class OrbitViewerTest(unittest.TestCase):
             first_ln = mpc_lines[m["mpc_first_line"] - 1]
             self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
         self.assertEqual(total_obs, 25104)
-        ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.txt"
+        ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.mpc"
         self.assertTrue(ast_path.is_file())
         desigs = {l[:12].strip() for l in ast_path.read_text(encoding="ascii").splitlines() if l}
         self.assertEqual(desigs, {r["name"] for r in self.atlas["extra_moons"]})

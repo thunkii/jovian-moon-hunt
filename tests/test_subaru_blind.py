@@ -21,8 +21,8 @@ SCRIPT = Path(__file__).resolve().parents[1] / "pipelines/03_subaru_blind_search
 spec = importlib.util.spec_from_file_location("pipeline", SCRIPT)
 cli = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cli)
-ARCHIVE = ASTROMETRY_DIR / "subaru_blind_all.txt"
-REFERENCE = ASTROMETRY_DIR / "jmrd_all_combined.txt"
+ARCHIVE = ASTROMETRY_DIR / "subaru_blind_all.mpc"
+REFERENCE = ASTROMETRY_DIR / "jmrd_all_combined.mpc"
 
 
 class BlindSearchTest(unittest.TestCase):

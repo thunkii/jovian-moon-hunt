@@ -81,6 +81,8 @@ CANONICAL_COLUMNS = (
     "obsTime",
     "ra",
     "dec",
+    "rmsRA",
+    "rmsDec",
     "astCat",
     "mag",
     "band",
@@ -100,6 +102,8 @@ RIGHT_ALIGN_COLUMNS = frozenset({
     "mode",
     "ra",
     "dec",
+    "rmsRA",
+    "rmsDec",
     "mag",
     "band",
     "ctr",
@@ -109,6 +113,47 @@ RIGHT_ALIGN_COLUMNS = frozenset({
     "disc",
     "notes",
 })
+
+JMRD_STATIONS = frozenset({"T09", "T14", "W84", "T15"})
+
+
+def is_our_jmrd_obs(line: str) -> bool:
+    """Return True if an 80-col MPC line is one of our Gaia3-reduced JMRD observations."""
+    if len(line) != 80 or line[14] == "s":
+        return False
+    if line[72:77].strip():
+        return False
+    stn = line[77:80].strip()
+    if stn not in JMRD_STATIONS:
+        return False
+    if line[13] not in (" ", "I", "K"):
+        return False
+    cat_ch = line[71]
+    if cat_ch in (" ", "W"):
+        return True
+    return stn == "T14" and int(line[15:19]) == 2003 and cat_ch == "V"
+
+
+def jmrd_pos_rms(stn: str, yr: int) -> str:
+    """Return the assumed JMRD per-axis positional uncertainty (arcsec), or blank if unset."""
+    if stn == "T09":
+        return "0.10"
+    if stn == "T14":
+        return "0.25" if yr == 2003 else "0.15"
+    if stn == "W84":
+        return "0.20"
+    return ""
+
+
+def load_our_jmrd_keys(jmrd_combined_path: str | Path) -> frozenset[tuple[str, str]]:
+    """Return ``(col16_56, col78_80)`` keys for all of our JMRD observations."""
+    keys: set[tuple[str, str]] = set()
+    with Path(jmrd_combined_path).open("r", encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.rstrip("\r\n")
+            if is_our_jmrd_obs(line):
+                keys.add((line[15:56], line[77:80]))
+    return frozenset(keys)
 
 _PERM_SAT_RE = re.compile(r"^([MJSUN])(\d{3})S$")
 _PROV_SAT_RE = re.compile(r"^([IJK])(\d{2})([MJSUN])([0-9A-Za-z])(\d)0$")
@@ -242,8 +287,22 @@ def _parse_space_coord(field: str, label: str) -> str:
     return compact
 
 
-def parse_mpc80_lines(lines: list[str], source_name: str = "<input>") -> tuple[list[dict[str, str]], dict[str, int]]:
-    """Parse MPC80 lines (including paired ``S``/``s`` spacecraft records) into ADES row dicts."""
+def parse_mpc80_lines(
+    lines: list[str],
+    source_name: str = "<input>",
+    *,
+    jmrd_override: str | frozenset[tuple[str, str]] | None = None,
+) -> tuple[list[dict[str, str]], dict[str, int]]:
+    """Parse MPC80 lines (including paired ``S``/``s`` spacecraft records) into ADES row dicts.
+
+    When ``jmrd_override`` is ``"direct"``, rows passing :func:`is_our_jmrd_obs` are tagged
+    with ``astCat="Gaia3"`` and :func:`jmrd_pos_rms`. When ``jmrd_override`` is a key set
+    from :func:`load_our_jmrd_keys`, matching ``(line[15:56], line[77:80])`` rows receive
+    the same enrichment.
+    """
+    if jmrd_override is not None and jmrd_override != "direct" and not isinstance(jmrd_override, (set, frozenset)):
+        raise ValueError(f"Unsupported jmrd_override: {jmrd_override!r}")
+
     non_blank: list[tuple[int, str]] = []
     for lineno, raw in enumerate(lines, 1):
         line = raw.rstrip("\r\n")
@@ -255,6 +314,7 @@ def parse_mpc80_lines(lines: list[str], source_name: str = "<input>") -> tuple[l
 
     rows: list[dict[str, str]] = []
     merged_space_pairs = 0
+    jmrd_enriched = 0
     idx = 0
 
     while idx < len(non_blank):
@@ -295,6 +355,21 @@ def parse_mpc80_lines(lines: list[str], source_name: str = "<input>") -> tuple[l
         stn = line[77:80].strip()
         if not stn:
             raise ValueError(f"{source_name}:{lineno}: blank observatory code")
+
+        if jmrd_override == "direct":
+            enrich = is_our_jmrd_obs(line)
+        elif isinstance(jmrd_override, (set, frozenset)):
+            enrich = (line[15:56], line[77:80]) in jmrd_override
+        else:
+            enrich = False
+
+        if enrich:
+            ast_cat = "Gaia3"
+            rms = jmrd_pos_rms(stn, yr)
+            jmrd_enriched += 1
+        else:
+            ast_cat = MPC80_ASTCAT_TO_ADES[cat_ch]
+            rms = ""
 
         disc = "*" if line[12] == "*" else ""
         note1 = line[13]
@@ -352,7 +427,9 @@ def parse_mpc80_lines(lines: list[str], source_name: str = "<input>") -> tuple[l
             "obsTime": obs_time,
             "ra": ra_str,
             "dec": dec_str,
-            "astCat": MPC80_ASTCAT_TO_ADES[cat_ch],
+            "rmsRA": rms,
+            "rmsDec": rms,
+            "astCat": ast_cat,
             "mag": mag,
             "band": band,
             "sys": sys_code,
@@ -373,6 +450,7 @@ def parse_mpc80_lines(lines: list[str], source_name: str = "<input>") -> tuple[l
         "input_records": len(non_blank),
         "output_rows": len(rows),
         "merged_space_pairs": merged_space_pairs,
+        "jmrd_enriched": jmrd_enriched,
     }
     return rows, stats
 
@@ -407,12 +485,16 @@ def format_ades_psv(rows: list[dict[str, str]], columns: list[str] | None = None
     return "\n".join(out) + "\n"
 
 
-def convert_mpc80_file_to_ades_psv(path: str | Path) -> tuple[str, list[str], dict[str, int]]:
+def convert_mpc80_file_to_ades_psv(
+    path: str | Path,
+    *,
+    jmrd_override: str | frozenset[tuple[str, str]] | None = None,
+) -> tuple[str, list[str], dict[str, int]]:
     """Read an MPC80 file and return ``(psv_text, columns, stats)``."""
     p = Path(path)
     with p.open("r", encoding="utf-8") as fh:
         lines = fh.readlines()
-    rows, stats = parse_mpc80_lines(lines, source_name=str(p))
+    rows, stats = parse_mpc80_lines(lines, source_name=str(p), jmrd_override=jmrd_override)
     cols = select_psv_columns(rows)
     return format_ades_psv(rows, cols), cols, stats
 
