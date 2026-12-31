@@ -47,7 +47,7 @@ MPC80_ASTCAT_TO_ADES = {
     "b": "USNOSA1",
     "c": "USNOA2",
     "d": "USNOSA2",
-    "g": "Tycho2",
+    "g": "Tyc2",
     "i": "GSC1.1",
     "l": "ACT",
     "m": "GSCACT",
@@ -98,6 +98,7 @@ CANONICAL_COLUMNS = (
     "disc",
     "notes",
     "ref",
+    "subFrm",
 )
 
 CORE_COLUMNS = frozenset({"mode", "stn", "obsTime", "ra", "dec", "astCat"})
@@ -394,7 +395,8 @@ def parse_mpc80_lines(
             if not math.isfinite(mag_val):
                 raise ValueError(f"{source_name}:{lineno}: non-finite magnitude {mag!r}")
 
-        band = line[70].strip()
+        # ADES requires a band with a magnitude and forbids a band on its own.
+        band = (line[70].strip() or "UNK") if mag else ""
         stn = line[77:80].strip()
         if not stn:
             raise ValueError(f"{source_name}:{lineno}: blank observatory code")
@@ -501,6 +503,8 @@ def parse_mpc80_lines(
             "disc": disc,
             "notes": notes,
             "ref": ref,
+            # A records identify the original submission frame, not a request to precess.
+            "subFrm": "B1950.0" if mode_ch == "A" else "",
         }
         for col, val in row.items():
             if "|" in val or "\n" in val or "\r" in val:

@@ -309,9 +309,20 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                 max_sep = 0.003 if (ra_dec >= 3 and dec_dec >= 2) else (0.03 if (ra_dec >= 2 and dec_dec >= 1) else 0.3)
                 self.assertLess(sep, max_sep, f"{ctx}: sep={sep}")
 
-                # Exact auxiliary field matches.
+                # ADES photometry is a pair, even for incomplete MPC80 records.
                 self.assertEqual(rec.get("mag", ""), raw_ln[65:70].strip(), ctx)
-                self.assertEqual(rec.get("band", ""), raw_ln[70].strip(), ctx)
+                if rec.get("mag"):
+                    self.assertEqual(rec["band"], raw_ln[70].strip() or "UNK", ctx)
+                else:
+                    self.assertFalse(rec.get("band"), ctx)
+
+                if raw_ln[71] == "g":
+                    self.assertEqual(rec["astCat"], "Tyc2", ctx)
+                if raw_ln[14] == "A":
+                    self.assertEqual(rec["mode"], "PHO", ctx)
+                    self.assertEqual(rec["subFrm"], "B1950.0", ctx)
+                else:
+                    self.assertFalse(rec.get("subFrm"), ctx)
                 self.assertEqual(rec.get("disc", ""), "*" if raw_ln[12] == "*" else "", ctx)
                 self.assertEqual(rec.get("ref", ""), raw_ln[72:77].strip(), ctx)
 
