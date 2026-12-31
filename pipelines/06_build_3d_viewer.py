@@ -181,6 +181,18 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
             if cm.get("aliases"):
                 cat_aliases[cm["name"]] = cm["aliases"]
 
+    def source_links(name):
+        # EMv primaries are new candidates; EMv aliases identify recoveries.
+        links = list(EXTRA_LINKS.get(name, ()))
+        if re.fullmatch(r"EMv\d+", name):
+            slug = "jupiter-forty-one-moon-candidates"
+        elif any(re.fullmatch(r"EMv\d+", a) for a in cat_aliases.get(name, ())):
+            slug = "jupiter-twelve-moons-longer-paths"
+        else:
+            return links
+        links.append({"label": "Skydex (E. M. Magvas)", "url": f"https://skydex.org/{slug}"})
+        return links
+
     def compact(x, candidate):
         name = x["name"]
         fit = None if candidate else atlas["known_refits"].get(name)
@@ -225,7 +237,7 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
                 row["alias"] = alias_str
         if x.get("fixed_e") is not None:
             row["fixed_e"] = x["fixed_e"]
-        links = EXTRA_LINKS.get(name)
+        links = source_links(name)
         if links:
             row["links"] = links
         if x.get("note"):
@@ -267,7 +279,7 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
         alias_str = _merge_aliases(name, alias_parts)
         if alias_str:
             row["alias"] = alias_str
-        links = EXTRA_LINKS.get(name)
+        links = source_links(name)
         if links:
             row["links"] = links
         if x.get("note"):

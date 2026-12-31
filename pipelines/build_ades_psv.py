@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate ADES 2022 PSV equivalents for all MPC80 astrometry files.
 
-Converts the 8 MPC80 `.mpc` files in `data/astrometry/` and
+Converts the MPC80 `.mpc` files in `data/astrometry/` and
 `catalog/multi_opp_moons_astrometry.mpc` to sibling `.psv` files without
 modifying any source MPC80 file or anything under `data/mpc_submissions/`.
 """
@@ -47,9 +47,15 @@ def target_specs(
         if src.name in JMRD_DIRECT_FILES:
             override: str | frozenset[tuple[str, str]] | None = "direct"
             row_unc = unc_table.get(src.name)
+        elif src.name == "jmrd_recoveries.mpc":
+            # Original alias measurements retain their JMRD uncertainties;
+            # the independent remeasurements have their own published errors.
+            override = jmrd_keys
+            row_unc = unc_table.get(src.name)
         elif src.name == "multi_opp_moons_astrometry.mpc":
             override = jmrd_keys
-            row_unc = unc_table.get("extra_unpublished_moons.mpc")
+            row_unc = {**unc_table.get("extra_unpublished_moons.mpc", {}),
+                       **unc_table.get("jmrd_recoveries.mpc", {})}
         else:
             override = None
             row_unc = unc_table.get(src.name)

@@ -57,7 +57,7 @@ class OrbitLinkageTest(unittest.TestCase):
 
     def test_publication_catalog(self):
         info = cli.load_dispositions()
-        self.assertEqual(set(info), {f"JMRD{i}" for i in range(201, 266)} | {f"JMRD{i}" for i in range(301, 308)})
+        self.assertEqual(set(info), {f"JMRD{i}" for i in range(201, 266)} | {f"JMRD{i}" for i in range(301, 308)} | {"JMRDS49"})
         self.assertEqual(info["JMRD205"]["alias_of"], "JMRD227")
         self.assertEqual(info["JMRD211"]["alias_of"], "JMRD261")
         self.assertEqual(
@@ -70,11 +70,31 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertEqual(len(parse_mpc80_file(LINKS)), 12)
         catalog = json.loads((ORBITS_DIR / "jmrd_orbits.json").read_text())
         rows = {r["name"]: r for r in catalog}
-        self.assertEqual(len(rows), 27)
+        self.assertEqual(len(rows), 37)
         self.assertEqual(set(rows), {k for k, v in info.items() if v["group"]})
-        self.assertEqual(sum(r["multi_year"] for r in catalog), 24)
-        self.assertEqual(sum(r["n_obs"] for r in catalog), 622)
-        self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 20, "Ananke": 4, "Himalia": 2, "Carpo": 1})
+        self.assertEqual(sum(r["multi_year"] for r in catalog), 34)
+        self.assertEqual(sum(r["n_obs"] for r in catalog), 822)
+        self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 26, "Ananke": 5, "Himalia": 2, "Carpo": 1, "Pasiphae": 3})
+        for alias, primary in (("JMRD206", "JMRD251"), ("JMRD216", "JMRD304")):
+            self.assertNotIn(alias, rows)
+            self.assertEqual(rows[primary]["merged_from"], alias)
+            for visit in obs[alias]:
+                self.assertIn(visit, obs[primary])
+        # Imported ITF astrometry reaches 2026; repeated frames (including
+        # alternate station codes) must not count as additional observations.
+        expected = {
+            "JMRD201": (18, 4), "JMRD203": (19, 5), "JMRD214": (25, 9),
+            "JMRD231": (20, 6), "JMRD243": (17, 5), "JMRD251": (27, 8),
+            "JMRD302": (18, 6), "JMRD303": (15, 5), "JMRD304": (18, 5), "JMRDS49": (23, 6),
+        }
+        self.assertEqual(set(parse_mpc80_file(ASTROMETRY_DIR / "jmrd_recoveries.mpc")), set(expected))
+        self.assertEqual(rows["JMRD214"]["date_end"], "2026-01-20")
+        for name, counts in expected.items():
+            self.assertEqual((rows[name]["n_obs"], rows[name]["n_opp"]), counts, name)
+            limit = {"JMRD214": 0.95, "JMRDS49": 0.80}.get(name, 0.6)
+            self.assertLess(rows[name]["max_res_arcsec"], limit, name)
+            times = [o["mjd"] for o in obs[name]]
+            self.assertTrue(all((b - a) * 86400 > 2 for a, b in zip(times, times[1:])), name)
         self.assertEqual(rows["JMRD204"]["n_opp"], 5)
         self.assertEqual(rows["JMRD210"]["n_opp"], 7)
         self.assertEqual(rows["JMRD210"]["group"], "Carpo")

@@ -10,7 +10,7 @@ Reads only tracked repository files (zero network or work/ dependencies):
 
 Writes:
   - catalog/tracklet_crosswalk.csv   (long-format reverse lookup)
-  - catalog/TRACKLET_CROSSWALK.md    (human-readable tables for all 102 moons)
+  - catalog/TRACKLET_CROSSWALK.md    (human-readable tables by planet)
 """
 from __future__ import annotations
 
@@ -33,6 +33,8 @@ OUT_MD = CAT_DIR / "TRACKLET_CROSSWALK.md"
 
 PACKED_MPC_RE = re.compile(r"^(?:SK\d{2}[JSU]\d{2}[0-9A-Z]|J\d{3}S)$")
 JMRD_ALIAS_RE = re.compile(r"^JMRD\d+$")
+EMV_RE = re.compile(r"^EMv\d+$")
+SUBARU_PUBLIC_RE = re.compile(r"^S0[23]B\d{3}$")
 SAT_PUBLIC_RE = re.compile(r"^S-[0-9A-F]{6}$")
 
 ARCHIVAL_NOTES = {
@@ -45,6 +47,9 @@ ARCHIVAL_NOTES = {
 }
 
 SPECIAL_ITF_NOTES = {
+    ("Jupiter", "JMRD251", "S85180"): "four exposures already fitted as T09",
+    ("Jupiter", "JMRD243", "S85279b"): "four exposures already fitted as T09",
+    ("Jupiter", "EMv17", "jcc8sep"): "comparison only; two 2021-09-03 positions likely unrelated",
     ("Jupiter", "S/2017 J 17", "jw14930"): "",
     ("Jupiter", "S/2021 J 8", "J1wc5"): "",
     ("Saturn", "S/2019 S 32", "T09655"): "2007-01-17 only",
@@ -74,17 +79,18 @@ CSV_COLS = [
 
 
 def parse_sources_jupiter() -> tuple[dict[str, list[str]], set[str]]:
-    """Parse the 24-row Jupiter summary table in SOURCES.md.
+    """Parse the Jupiter summary table in SOURCES.md.
 
     Returns (public_ids_by_local_name, project_linkage_names).
     """
     text = SOURCES_MD.read_text(encoding="utf-8")
-    m = re.search(r"## Summary Table \(25 Candidates\)(.*?)\n---\n", text, re.S)
+    m = re.search(r"## Summary Table \((\d+) Candidates\)(.*?)\n---\n", text, re.S)
     if not m:
-        raise ValueError("Could not locate Jupiter Summary Table (25 Candidates) in SOURCES.md")
+        raise ValueError("Could not locate Jupiter Summary Table in SOURCES.md")
     pub_ids: dict[str, list[str]] = {}
     project_names: set[str] = set()
-    for ln in m.group(1).splitlines():
+    count = int(m.group(1))
+    for ln in m.group(2).splitlines():
         if not ln.startswith("| `"):
             continue
         cols = [c.strip() for c in ln.strip().strip("|").split("|")]
@@ -105,8 +111,8 @@ def parse_sources_jupiter() -> tuple[dict[str, list[str]], set[str]]:
                 continue
             cleaned.append(t)
         pub_ids[local_name] = cleaned
-    if len(pub_ids) != 25:
-        raise ValueError(f"Expected 25 rows in SOURCES.md Jupiter table, got {len(pub_ids)}")
+    if len(pub_ids) != count:
+        raise ValueError(f"Expected {count} rows in SOURCES.md Jupiter table, got {len(pub_ids)}")
     if project_names != {"S229424", "j4c0371", "j1c0071", "jw14948"}:
         raise ValueError(f"Unexpected project_names from SOURCES.md: {sorted(project_names)}")
     return pub_ids, project_names
@@ -115,6 +121,8 @@ def parse_sources_jupiter() -> tuple[dict[str, list[str]], set[str]]:
 def classify_jupiter_token(tok: str) -> str:
     if tok in ARCHIVAL_NOTES:
         return "archival_tag"
+    if EMV_RE.match(tok) or SUBARU_PUBLIC_RE.match(tok):
+        return "public_id"
     if JMRD_ALIAS_RE.match(tok):
         return "jmrd_alias"
     return "itf_tracklet"
@@ -143,6 +151,8 @@ def add_token(
     special_key = (planet, moon_name, tok)
     if special_key in SPECIAL_ITF_NOTES:
         note = SPECIAL_ITF_NOTES[special_key]
+    elif planet == "Jupiter" and EMV_RE.match(moon_name) and id_type == "itf_tracklet":
+        note = "comparison only"
     elif not note:
         note = ARCHIVAL_NOTES.get(tok, "")
     if tok in store:
@@ -167,8 +177,10 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
     disp_alias = {r["designation"]: r["alias_of"] for r in disp_rows if r["status"] in ("alias", "known")}
     expected_disp = {
         "JMRD205": "JMRD227",
+        "JMRD206": "JMRD251",
         "JMRD211": "JMRD261",
         "JMRD213": "S/2011 J 4",
+        "JMRD216": "JMRD304",
         "JMRD221": "S/2021 J 7",
         "JMRD224": "S/2021 J 7",
         "JMRD265": "S/2021 J 8",
@@ -197,18 +209,23 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
             category = "published"
 
         tokens: dict[str, tuple[str, str]] = {}
-        # Include the primary local ITF tracklet name for extra_unpublished candidates
-        if category in ("project_linkage", "external_public"):
-            add_token(tokens, name, "Jupiter", name, forced_type="itf_tracklet")
+        # EMv primaries are public IDs. JMRDS names (including the primary
+        # JMRDS49) are survey tracklets, unlike numbered JMRD designations.
+        if category in ("project_linkage", "external_public") or name.startswith("JMRDS"):
+            add_token(tokens, name, "Jupiter", name)
             for pid in pub_ids_map.get(name, []):
                 add_token(tokens, pid, "Jupiter", name, forced_type="public_id")
         for raw in r["aliases"].split(";"):
             add_token(tokens, raw, "Jupiter", name)
         # Ensure ext_sources tags (e.g. JMRD213(+6), j5w8417(+2)) are represented too
         for raw in r["ext_sources"].split(";"):
-            tag = re.sub(r"\(\+\d+\)$", "", raw.strip())
+            tag, _, count = raw.strip().partition("(+")
             if tag:
-                add_token(tokens, tag, "Jupiter", name)
+                # Distinguish added ITF measurements from same-exposure aliases.
+                note = ""
+                if count and src in ("jmrd", "extra_unpublished_extended"):
+                    note = f"+{count.removesuffix(')')} fitted"
+                add_token(tokens, tag, "Jupiter", name, forced_note=note)
 
         span = f"{r['date_start'][:7]}–{r['date_end'][:7]}" if r["date_start"] and r["date_end"] else ""
         moons.append({
@@ -362,6 +379,7 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         return [m for m in moons if m["planet"] == planet and m["category"] in cats]
 
     j_jmrd = subset("Jupiter", ("jmrd", "jmrd_single_opp"))
+    j_single = sum(m["category"] == "jmrd_single_opp" for m in j_jmrd)
     j_proj = subset("Jupiter", ("project_linkage",))
     j_ext = subset("Jupiter", ("external_public",))
     j_pub = subset("Jupiter", ("published_extended", "published"))
@@ -376,7 +394,7 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         "Consolidated lookup mapping moons with linked ITF/survey tracklets, JMRD aliases, public designations, and local archival recovery tags across **Jupiter**, **Saturn**, and **Uranus**.",
         "",
         f"- **Moons covered:** `{len(moons)}` total — **Jupiter** `{by_p['Jupiter']}` "
-        f"(`{len(j_jmrd)}` JMRD2, `{len(j_proj)}` project non-JMRD linkages, "
+        f"(`{len(j_jmrd)}` JMRD, `{len(j_proj)}` project non-JMRD linkages, "
         f"`{len(j_ext)}` external public, `{len(j_pub)}` published) · "
         f"**Saturn** `{by_p['Saturn']}` (`{len(s_ext)}` external public, `{len(s_pub)}` extended published) · "
         f"**Uranus** `{by_p['Uranus']}` (`{len(u_ext)}` external public, `{len(u_pub)}` extended published).",
@@ -388,15 +406,15 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         "",
         f"## Jupiter (`{by_p['Jupiter']}` Moons)",
         "",
-        f"### JMRD2 Candidates (`{len(j_jmrd)}`: `24` multi-opp + `3` single-opp)",
+        f"### JMRD Candidates (`{len(j_jmrd)}`: `{len(j_jmrd) - j_single}` multi-opp + `{j_single}` single-opp)",
         "",
-        "| Moon | Group | Opp | Obs | Date Span | Linked ITF Tracklets | JMRD Aliases |",
-        "|---|---|---:|---:|---|---|---|",
+        "| Moon | Group | Opp | Obs | Date Span | Linked ITF/Survey Tracklets | JMRD Aliases | Public ID(s) |",
+        "|---|---|---:|---:|---|---|---|---|",
     ]
     for m in j_jmrd:
         lines.append(
             f"| `{m['moon_name']}` | {fmt_group(m)} | {m['n_opp']} | {m['n_obs']} | {m['span']} | "
-            f"{fmt_tokens(m, 'itf_tracklet')} | {fmt_tokens(m, 'jmrd_alias')} |"
+            f"{fmt_tokens(m, 'itf_tracklet')} | {fmt_tokens(m, 'jmrd_alias')} | {fmt_tokens(m, 'public_id')} |"
         )
 
     lines += [
@@ -416,12 +434,15 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         "",
         f"### External Public Candidates (`{len(j_ext)}`)",
         "",
-        "| Local ID | Public ID(s) | Group | Opp | Obs | Date Span | Linked ITF Tracklets |",
+        "`EMv` names are [Skydex](../SOURCES.md) public IDs. For candidates named `EMv…`, the ITF positions "
+        "are comparisons, not observations used in the published fits.",
+        "",
+        "| Primary ID | Other Public ID(s) | Group | Opp | Obs | Date Span | Linked ITF Tracklets |",
         "|---|---|---|---:|---:|---|---|",
     ]
     for m in j_ext:
         lines.append(
-            f"| `{m['moon_name']}` | {fmt_tokens(m, 'public_id')} | {fmt_group(m)} | {m['n_opp']} | {m['n_obs']} | "
+            f"| `{m['moon_name']}` | {fmt_tokens(m, 'public_id', exclude_self=True)} | {fmt_group(m)} | {m['n_opp']} | {m['n_obs']} | "
             f"{m['span']} | {fmt_tokens(m, 'itf_tracklet')} |"
         )
 

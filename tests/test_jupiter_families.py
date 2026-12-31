@@ -43,9 +43,18 @@ class JupiterFamilyPlotsTest(unittest.TestCase):
           const rows = readCatalog(cat);
           const group = (data, name) => data.filter(m => member(m, name));
           const byName = name => rows.find(m => m.name === name);
-          assert.ok(!byName('Io') && !byName('Valetudo'));
-          for (const name of ['Himalia', 'Carpo', 'Ananke', 'Carme', 'Pasiphae']) {
-            assert.equal(group(rows, name).length, cat.moons.filter(m => m.group === name).length);
+          assert.ok(!byName('Io') && !byName('Valetudo') && !byName('EMv29') && !byName('EMv44'));
+          // New candidates and recoveries retain distinct source filters.
+          assert.equal(byName('EMv13').group, 'Himalia');
+          assert.equal(byName('EMv13').source, 'Other candidates');
+          assert.equal(byName('jw8120c').source, 'Other candidates');
+          assert.equal(byName('JMRDS49').source, 'JMRD');
+          assert.equal(byName('JMRD251').source, 'JMRD');
+          assert.ok(!byName('EMv11') && !byName('EMv39') && !byName('JMRD206'));
+          const counts = {Himalia: 16, Carpo: 3, Ananke: 42, Carme: 105, Pasiphae: 37};
+          for (const [name, count] of Object.entries(counts)) {
+            assert.equal(group(rows, name).length, count, name);
+            assert.equal(cat.moons.filter(m => m.group === name).length, count, name);
           }
           for (const [moon, family] of [['Ananke','Core Ananke'], ['Hermippe','Hermippe'],
                                        ['Euporie','Euporie']]) {

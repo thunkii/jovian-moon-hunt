@@ -29,16 +29,16 @@ class TrackletCrosswalkTest(unittest.TestCase):
     def test_counts_and_uniqueness(self):
         moons, rows = cw.build_crosswalk_data()
         by_planet = Counter(m["planet"] for m in moons)
-        self.assertEqual(len(moons), 109)
-        self.assertEqual(by_planet["Jupiter"], 85)
+        self.assertEqual(len(moons), 160)
+        self.assertEqual(by_planet["Jupiter"], 136)
         self.assertEqual(by_planet["Saturn"], 19)
         self.assertEqual(by_planet["Uranus"], 5)
 
         by_j_cat = Counter(m["category"] for m in moons if m["planet"] == "Jupiter")
-        self.assertEqual(by_j_cat["jmrd"], 24)
+        self.assertEqual(by_j_cat["jmrd"], 34)
         self.assertEqual(by_j_cat["jmrd_single_opp"], 3)
         self.assertEqual(by_j_cat["project_linkage"], 4)
-        self.assertEqual(by_j_cat["external_public"], 21)
+        self.assertEqual(by_j_cat["external_public"], 62)
         self.assertEqual(by_j_cat["published_extended"], 28)
         self.assertEqual(by_j_cat["published"], 5)
 
@@ -79,6 +79,52 @@ class TrackletCrosswalkTest(unittest.TestCase):
                 for trk in rf.get("itf_tracklets") or []:
                     self.assertEqual(owner_map.get((planet, trk)), rf["name"])
 
+    def test_skydex_public_ids_and_comparisons(self):
+        moons, rows = cw.build_crosswalk_data()
+        emv = [r for r in rows if r["tracklet_id"].startswith("EMv")]
+        self.assertEqual(len(emv), 53)
+        self.assertTrue(all(r["id_type"] == "public_id" for r in emv))
+        recovered = {
+            r["tracklet_id"]: r["moon_name"] for r in emv
+            if r["tracklet_id"] != r["moon_name"]
+        }
+        self.assertEqual(recovered, {
+            "EMv11": "jw8120c", "EMv15": "j4c103b", "EMv37": "JMRD302",
+            "EMv38": "JMRD203", "EMv39": "JMRD251", "EMv40": "JMRD303",
+            "EMv41": "JMRD201", "EMv47": "JMRDS49", "EMv60": "JMRD214",
+            "EMv61": "JMRD231", "EMv64": "JMRD304", "EMv67": "JMRD243",
+        })
+        comparisons = [
+            r for r in rows if r["moon_name"].startswith("EMv") and r["id_type"] == "itf_tracklet"
+        ]
+        self.assertEqual(len(comparisons), 57)
+        self.assertEqual(len({r["moon_name"] for r in comparisons}), 41)
+        for r in comparisons:
+            self.assertIn("comparison only", r["note"], r["tracklet_id"])
+
+        matches = [r for r in rows if r["moon_name"] in recovered.values()
+                   and r["id_type"] == "itf_tracklet" and r["tracklet_id"] != r["moon_name"]]
+        recovery_ids = {r["tracklet_id"]: r["moon_name"] for r in matches}
+        self.assertEqual({r["tracklet_id"] for r in matches if "already fitted" in r["note"]},
+                         {"S85180", "S85279b"})
+        self.assertEqual(sum(int(r["note"].split()[0]) for r in matches if r["note"].startswith("+")), 50)
+        self.assertEqual(recovery_ids, {
+            "J4c8": "j4c103b", "K705508": "JMRD302", "j1c010a": "JMRD203",
+            "j3c130a": "JMRD251", "as09c6c": "JMRD251", "S85180": "JMRD251",
+            "j1c040a": "JMRD303", "j4c1101": "JMRDS49", "S2011225": "JMRDS49",
+            "j1133c8": "JMRD214", "S3511526": "JMRD214", "j1c137c": "JMRD231",
+            "JMRDS10": "JMRD231", "j4c016a": "JMRD304", "j4c114a": "JMRD243",
+            "S85279b": "JMRD243",
+        })
+
+        # Public aliases must also appear on the correct row of the human-readable table.
+        md_rows = {
+            line.split("`")[1]: line for line in cw.render_markdown(moons, rows).splitlines()
+            if line.startswith("| `")
+        }
+        for alias, primary in recovered.items():
+            self.assertIn(f"`{alias}`", md_rows[primary])
+
     def test_spot_checks(self):
         with CSV_PATH.open(newline="", encoding="utf-8") as f:
             by_tid = {r["tracklet_id"]: r for r in csv.DictReader(f)}
@@ -86,6 +132,13 @@ class TrackletCrosswalkTest(unittest.TestCase):
         checks = [
             ("J1wc1", "Jupiter", "JMRD227", "itf_tracklet"),
             ("JMRD205", "Jupiter", "JMRD227", "jmrd_alias"),
+            ("JMRD206", "Jupiter", "JMRD251", "jmrd_alias"),
+            ("JMRD216", "Jupiter", "JMRD304", "jmrd_alias"),
+            ("JMRDS49", "Jupiter", "JMRDS49", "itf_tracklet"),
+            ("JMRDS07", "Jupiter", "EMv53", "itf_tracklet"),
+            ("S02B003", "Jupiter", "JMRD214", "public_id"),
+            ("S03B005", "Jupiter", "JMRD231", "public_id"),
+            ("S03B008", "Jupiter", "JMRD251", "public_id"),
             ("JMRD213", "Jupiter", "S/2011 J 4", "jmrd_alias"),
             ("JMRD221", "Jupiter", "S/2021 J 7", "jmrd_alias"),
             ("JMRD224", "Jupiter", "S/2021 J 7", "jmrd_alias"),
