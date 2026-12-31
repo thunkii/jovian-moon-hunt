@@ -79,6 +79,9 @@ EXTRA_LINKS = {
     "j4c0041": [
         {"label": "MoonSearch JQ-6FCE8A2D18 (A. Sibilev)", "url": "https://sso.fullnode.pro/n-sats/jq-6fce8a2d18/"},
     ],
+    "j4c103b": [
+        {"label": "MoonSearch JUL0005 (A. Sibilev)", "url": "https://sso.fullnode.pro/n-sats/jul0005/"},
+    ],
 }
 
 JUPITER_PROVISIONALS = {
