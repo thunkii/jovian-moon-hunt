@@ -29,9 +29,9 @@ class TrackletCrosswalkTest(unittest.TestCase):
     def test_counts_and_uniqueness(self):
         moons, rows = cw.build_crosswalk_data()
         by_planet = Counter(m["planet"] for m in moons)
-        self.assertEqual(len(moons), 102)
+        self.assertEqual(len(moons), 108)
         self.assertEqual(by_planet["Jupiter"], 84)
-        self.assertEqual(by_planet["Saturn"], 13)
+        self.assertEqual(by_planet["Saturn"], 19)
         self.assertEqual(by_planet["Uranus"], 5)
 
         by_j_cat = Counter(m["category"] for m in moons if m["planet"] == "Jupiter")
