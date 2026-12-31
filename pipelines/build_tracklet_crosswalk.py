@@ -46,10 +46,20 @@ ARCHIVAL_NOTES = {
     "j21j5ar": "unreviewed archival recovery; excluded from MPC ADES",
 }
 
+# Qualify net additions without assigning unrelated dates under reused IDs.
+JUPITER_FIT_QUALIFIERS = {
+    "jcc8sep": "2021-09-05 only",
+    "K1047c8": "2022-10-15 only",
+    "118a12": "2003 only",
+    "j3c036c": "singleton with j4c036c",
+}
+
 SPECIAL_ITF_NOTES = {
     ("Jupiter", "JMRD251", "S85180"): "four exposures already fitted as T09",
     ("Jupiter", "JMRD243", "S85279b"): "four exposures already fitted as T09",
-    ("Jupiter", "EMv17", "jcc8sep"): "comparison only; two 2021-09-03 positions likely unrelated",
+    ("Jupiter", "JMRDS27", "JMRDS27"): "five frames already in 2010 CFHT stacks",
+    ("Jupiter", "JMRDS07", "JMRDS07"): "nine frames already in 2010 CFHT stacks",
+    ("Jupiter", "K705520", "K705520"): "both exposures already fitted as W84",
     ("Jupiter", "S/2017 J 17", "jw14930"): "",
     ("Jupiter", "S/2021 J 8", "J1wc5"): "",
     ("Saturn", "S/2019 S 32", "T09655"): "2007-01-17 only",
@@ -151,8 +161,6 @@ def add_token(
     special_key = (planet, moon_name, tok)
     if special_key in SPECIAL_ITF_NOTES:
         note = SPECIAL_ITF_NOTES[special_key]
-    elif planet == "Jupiter" and EMV_RE.match(moon_name) and id_type == "itf_tracklet":
-        note = "comparison only"
     elif not note:
         note = ARCHIVAL_NOTES.get(tok, "")
     if tok in store:
@@ -209,8 +217,7 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
             category = "published"
 
         tokens: dict[str, tuple[str, str]] = {}
-        # EMv primaries are public IDs. JMRDS names (including the primary
-        # JMRDS49) are survey tracklets, unlike numbered JMRD designations.
+        # JMRDS names are survey tracklets, unlike numbered JMRD designations.
         if category in ("project_linkage", "external_public") or name.startswith("JMRDS"):
             add_token(tokens, name, "Jupiter", name)
             for pid in pub_ids_map.get(name, []):
@@ -225,6 +232,8 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
                 note = ""
                 if count and src in ("jmrd", "extra_unpublished_extended"):
                     note = f"+{count.removesuffix(')')} fitted"
+                    if tag in JUPITER_FIT_QUALIFIERS:
+                        note += "; " + JUPITER_FIT_QUALIFIERS[tag]
                 add_token(tokens, tag, "Jupiter", name, forced_note=note)
 
         span = f"{r['date_start'][:7]}–{r['date_end'][:7]}" if r["date_start"] and r["date_end"] else ""
@@ -434,8 +443,9 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         "",
         f"### External Public Candidates (`{len(j_ext)}`)",
         "",
-        "`EMv` names are [Skydex](../SOURCES.md) public IDs. For candidates named `EMv…`, the ITF positions "
-        "are comparisons, not observations used in the published fits.",
+        "Local names use the earliest linked ITF observation, not an archival precovery. "
+        "`EMv` aliases are [Skydex](../SOURCES.md) public IDs. `+N fitted` counts additional "
+        "positions in our joint fits, excluding repeated exposures.",
         "",
         "| Primary ID | Other Public ID(s) | Group | Opp | Obs | Date Span | Linked ITF Tracklets |",
         "|---|---|---|---:|---:|---|---|",

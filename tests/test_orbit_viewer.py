@@ -110,7 +110,7 @@ class OrbitViewerTest(unittest.TestCase):
             total_obs += m["n_obs"]
             first_ln = mpc_lines[m["mpc_first_line"] - 1]
             self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
-        self.assertEqual(total_obs, 25828)
+        self.assertEqual(total_obs, 26020)
         self.assertEqual(total_obs, cat_j["astrometry"]["observations"])
         ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.mpc"
         self.assertTrue(ast_path.is_file())
@@ -120,25 +120,38 @@ class OrbitViewerTest(unittest.TestCase):
         for r in self.atlas["extra_moons"]:
             self.assertIn(r["name"], sources_md)
 
+    def test_itf_joint_fit_inputs(self):
+        path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.mpc"
+        lines = path.read_text(encoding="ascii").splitlines()
+
+        def days(name, month):
+            return [l[23:25] for l in lines if l[:12].strip() == name and l[15:22] == month]
+
+        self.assertEqual(days("jcc8sep", "2021 09"), ["05"] * 4 + ["06"] * 2)
+        self.assertEqual(days("K1047c8", "2022 10"), ["15"] * 2)
+        # Five JMRDS27 frames contribute to two stacks, not seven observations.
+        self.assertEqual(days("JMRDS27", "2010 10"), ["02", "02"])
+        self.assertEqual(days("J4c8", "2010 09"), ["11"] * 3 + ["12"] * 3)
+
     def test_skydex_designations_and_links(self):
         rows = {m["n"]: m for m in self.payload["extra"] + self.payload["jmrd"]}
-        candidates = {n for n in rows if n.startswith("EMv")}
-        self.assertEqual(len(candidates), 41)
-        self.assertEqual(sum(rows[n]["nobs"] for n in candidates), 476)
         catalog = json.loads((REPO_ROOT / "catalog/multi_opp_moons_catalog.json").read_text())
         aliases = {m["name"]: set(m["aliases"]) - {m["name"]} for m in catalog["moons"]}
-        recovered = {n for n, ids in aliases.items() if any(a.startswith("EMv") for a in ids)}
-        self.assertEqual(len(recovered), 12)
-        self.assertEqual(sum(len(aliases[n]) for n in candidates), 57)
+        self.assertFalse(any(n.startswith("EMv") for n in rows))
+        recovered = {"jw8120c", "J4c8", "JMRD302", "JMRD203", "JMRD251", "JMRD303",
+                     "JMRD201", "JMRDS49", "JMRD214", "JMRD231", "JMRD304", "JMRD243"}
+        candidates = {n for n, ids in aliases.items() if any(a.startswith("EMv") for a in ids)} - recovered
+        self.assertEqual(len(candidates), 41)
+        self.assertEqual(sum(rows[n]["nobs"] for n in candidates), 476 + 192)
         for name in candidates | recovered:
             m = rows[name]
             self.assertIn("mean", m, name)
-            self.assertEqual(bool(m.get("x")), not name.startswith("JMRD"), name)
+            self.assertEqual(bool(m.get("x")), name in candidates or name in {"jw8120c", "J4c8"}, name)
             displayed = (m.get("desig") or m["alias"]).split(", ")
             self.assertTrue(aliases[name].issubset(displayed), name)
             slug = "jupiter-twelve-moons-longer-paths" if name in recovered else "jupiter-forty-one-moon-candidates"
             self.assertIn("https://skydex.org/" + slug, [link["url"] for link in m["links"]], name)
-        for name in ("jw8120c", "j4c103b"):
+        for name in ("jw8120c", "J4c8"):
             self.assertEqual(len(rows[name]["links"]), 2, name)
         for name, alias in (("JMRD251", "JMRD206"), ("JMRD304", "JMRD216")):
             self.assertNotIn(alias, rows)

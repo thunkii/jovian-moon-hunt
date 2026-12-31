@@ -24,7 +24,7 @@ All code and other files in this repo, excluding the supplied astrometry and fam
 
 ## Other moon projects and catalogue of irregulars
 
-James Mifflin, Anton Sibilev, Matthew Lee, Paul Friend and Eric Michael Magvas have published **62** additional Jovian moon candidates. Magvas [reported 41 candidates](https://skydex.org/jupiter-forty-one-moon-candidates) and added astrometry for `jw8120c` and `JUL0005` (`j4c103b`), already in the catalog. **4** additional 3–6-opposition ITF + archival linkages (`S229424`, `j4c0371`, `j1c0071`, `jw14948`) have been added by this project, with details and links in [`SOURCES.md`](SOURCES.md). Some additional arc extensions and corrections for known Jupiter moons are provided by K Ly and Maia K (with three pending review).
+James Mifflin, Anton Sibilev, Matthew Lee, Paul Friend and Eric Michael Magvas have published **62** additional Jovian moon candidates. Magvas [reported 41 candidates](https://skydex.org/jupiter-forty-one-moon-candidates) and added astrometry for `jw8120c` and `JUL0005` (`J4c8`, formerly `j4c103b`), already in the catalog. **4** additional 3–6-opposition ITF + archival linkages (`S229424`, `j4c0371`, `j1c0071`, `jw14948`) have been added by this project, with details and links in [`SOURCES.md`](SOURCES.md). Some additional arc extensions and corrections for known Jupiter moons are provided by K Ly and Maia K (with three pending review).
 
 The Jovian extra-moon astrometry is copied in [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc); the Saturn and Uranus candidate astrometry is in [`data/astrometry/outer_extra_moons.mpc`](data/astrometry/outer_extra_moons.mpc) (plus eleven Saturn and one Uranus published-moon precovery extensions in [`data/astrometry/saturn_published_extensions.mpc`](data/astrometry/saturn_published_extensions.mpc) and [`data/astrometry/uranus_published_extensions.mpc`](data/astrometry/uranus_published_extensions.mpc)); their osculating elements and N-body means (1,000 years for Saturn, 100,000 years for Uranus) are in [`data/orbits/outer_extra_moons.json`](data/orbits/outer_extra_moons.json).
 
@@ -72,8 +72,6 @@ The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`
 | `JMRD252` | 4 | 6788.0 | 27 | 0.262″ | 0.185″ | 23.970 | 0.1613 | 164.50 | 758.1 | 17.16 | Carme | 2003-02–2021-09 |
 | `JMRD201` | 4 | 6383.6 | 18 | 0.260″ | 0.184″ | 22.294 | 0.2157 | 165.00 | 680.0 | 17.77 | Carme | 2005-03–2022-09 |
 | `JMRD236` | 5 | 5965.9 | 33 | 0.323″ | 0.228″ | 22.706 | 0.2232 | 162.50 | 699.0 | 17.06 | Carme | 2002-01–2018-05 |
-| `JMRD304` | 4 | 5965.9 | 14 | 0.152″ | 0.108″ | 23.443 | 0.3416 | 164.46 | 733.3 | 17.54 | Carme | 2002-01–2018-05 |
-| `JMRDS49` | 5 | 5965.9 | 17 | 0.151″ | 0.107″ | 22.757 | 0.3094 | 163.24 | 701.3 | 17.54 | Carme | 2002-01–2018-05 |
 
 ### Single-opposition candidates (3)
 The orbital elements are given for the **2003 observation epoch**, and with an assumed Carme-like eccentricity of 0.26 for the short-arc moons `JMRD237` and `JMRD239`. There is not enough data to fit an unconstrained orbit, and other solutions are possible.

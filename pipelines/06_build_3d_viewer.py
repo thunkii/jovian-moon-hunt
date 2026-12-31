@@ -79,7 +79,7 @@ EXTRA_LINKS = {
     "j4c0041": [
         {"label": "MoonSearch JQ-6FCE8A2D18 (A. Sibilev)", "url": "https://sso.fullnode.pro/n-sats/jq-6fce8a2d18/"},
     ],
-    "j4c103b": [
+    "J4c8": [
         {"label": "MoonSearch JUL0005 (A. Sibilev)", "url": "https://sso.fullnode.pro/n-sats/jul0005/"},
     ],
     "jw8120c": [
@@ -182,14 +182,14 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
                 cat_aliases[cm["name"]] = cm["aliases"]
 
     def source_links(name):
-        # EMv primaries are new candidates; EMv aliases identify recoveries.
         links = list(EXTRA_LINKS.get(name, ()))
-        if re.fullmatch(r"EMv\d+", name):
-            slug = "jupiter-forty-one-moon-candidates"
-        elif any(re.fullmatch(r"EMv\d+", a) for a in cat_aliases.get(name, ())):
-            slug = "jupiter-twelve-moons-longer-paths"
-        else:
+        # Both reports use EMv IDs; local names follow the first ITF tracklet.
+        emv = next((a for a in cat_aliases.get(name, ()) if re.fullmatch(r"EMv\d+", a)), None)
+        if not emv:
             return links
+        recoveries = {"EMv11", "EMv15", "EMv37", "EMv38", "EMv39", "EMv40",
+                      "EMv41", "EMv47", "EMv60", "EMv61", "EMv64", "EMv67"}
+        slug = "jupiter-twelve-moons-longer-paths" if emv in recoveries else "jupiter-forty-one-moon-candidates"
         links.append({"label": "Skydex (E. M. Magvas)", "url": f"https://skydex.org/{slug}"})
         return links
 

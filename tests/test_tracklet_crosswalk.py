@@ -79,37 +79,47 @@ class TrackletCrosswalkTest(unittest.TestCase):
                 for trk in rf.get("itf_tracklets") or []:
                     self.assertEqual(owner_map.get((planet, trk)), rf["name"])
 
-    def test_skydex_public_ids_and_comparisons(self):
+    def test_skydex_public_ids_and_joint_fits(self):
         moons, rows = cw.build_crosswalk_data()
         emv = [r for r in rows if r["tracklet_id"].startswith("EMv")]
         self.assertEqual(len(emv), 53)
         self.assertTrue(all(r["id_type"] == "public_id" for r in emv))
+        owners = {r["tracklet_id"]: r["moon_name"] for r in emv}
+        self.assertFalse(any(n.startswith("EMv") for n in owners.values()))
         recovered = {
-            r["tracklet_id"]: r["moon_name"] for r in emv
-            if r["tracklet_id"] != r["moon_name"]
-        }
-        self.assertEqual(recovered, {
-            "EMv11": "jw8120c", "EMv15": "j4c103b", "EMv37": "JMRD302",
+            "EMv11": "jw8120c", "EMv15": "J4c8", "EMv37": "JMRD302",
             "EMv38": "JMRD203", "EMv39": "JMRD251", "EMv40": "JMRD303",
             "EMv41": "JMRD201", "EMv47": "JMRDS49", "EMv60": "JMRD214",
             "EMv61": "JMRD231", "EMv64": "JMRD304", "EMv67": "JMRD243",
-        })
-        comparisons = [
-            r for r in rows if r["moon_name"].startswith("EMv") and r["id_type"] == "itf_tracklet"
-        ]
-        self.assertEqual(len(comparisons), 57)
-        self.assertEqual(len({r["moon_name"] for r in comparisons}), 41)
-        for r in comparisons:
-            self.assertIn("comparison only", r["note"], r["tracklet_id"])
+        }
+        for alias, name in recovered.items():
+            self.assertEqual(owners[alias], name)
+        candidates = set(owners.values()) - set(recovered.values())
+        self.assertEqual(len(candidates), 41)
+        tracks = {r["tracklet_id"]: r for r in rows
+                  if r["moon_name"] in candidates and r["id_type"] == "itf_tracklet"}
+        self.assertEqual(len(tracks), 62)
+        for name in candidates:
+            self.assertEqual(tracks[name]["moon_name"], name)
+        self.assertEqual(sum(int(r["note"].split()[0]) for r in tracks.values()
+                             if r["note"].startswith("+")), 192)
+        self.assertIn("2021-09-05 only", tracks["jcc8sep"]["note"])
+        self.assertIn("2022-10-15 only", tracks["K1047c8"]["note"])
+        for alias, name in {"EMv10": "S1011322", "EMv30": "S2911225", "EMv57": "S2711826",
+                            "EMv45": "JMRDS27", "EMv53": "JMRDS07", "EMv17": "jcc8sep",
+                            "EMv36": "118a12", "EMv14": "j2067c4", "EMv25": "j4c124b"}.items():
+            self.assertEqual(owners[alias], name)
+        self.assertEqual(tracks["j3c036c"]["moon_name"], "S1011322")
+        self.assertNotIn("jw14908", tracks)
 
         matches = [r for r in rows if r["moon_name"] in recovered.values()
-                   and r["id_type"] == "itf_tracklet" and r["tracklet_id"] != r["moon_name"]]
+                   and r["id_type"] == "itf_tracklet" and r["note"]]
         recovery_ids = {r["tracklet_id"]: r["moon_name"] for r in matches}
         self.assertEqual({r["tracklet_id"] for r in matches if "already fitted" in r["note"]},
                          {"S85180", "S85279b"})
         self.assertEqual(sum(int(r["note"].split()[0]) for r in matches if r["note"].startswith("+")), 50)
         self.assertEqual(recovery_ids, {
-            "J4c8": "j4c103b", "K705508": "JMRD302", "j1c010a": "JMRD203",
+            "J4c8": "J4c8", "K705508": "JMRD302", "j1c010a": "JMRD203",
             "j3c130a": "JMRD251", "as09c6c": "JMRD251", "S85180": "JMRD251",
             "j1c040a": "JMRD303", "j4c1101": "JMRDS49", "S2011225": "JMRDS49",
             "j1133c8": "JMRD214", "S3511526": "JMRD214", "j1c137c": "JMRD231",
@@ -122,7 +132,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
             line.split("`")[1]: line for line in cw.render_markdown(moons, rows).splitlines()
             if line.startswith("| `")
         }
-        for alias, primary in recovered.items():
+        for alias, primary in owners.items():
             self.assertIn(f"`{alias}`", md_rows[primary])
 
     def test_spot_checks(self):
@@ -135,7 +145,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
             ("JMRD206", "Jupiter", "JMRD251", "jmrd_alias"),
             ("JMRD216", "Jupiter", "JMRD304", "jmrd_alias"),
             ("JMRDS49", "Jupiter", "JMRDS49", "itf_tracklet"),
-            ("JMRDS07", "Jupiter", "EMv53", "itf_tracklet"),
+            ("JMRDS07", "Jupiter", "JMRDS07", "itf_tracklet"),
             ("S02B003", "Jupiter", "JMRD214", "public_id"),
             ("S03B005", "Jupiter", "JMRD231", "public_id"),
             ("S03B008", "Jupiter", "JMRD251", "public_id"),
@@ -150,8 +160,8 @@ class TrackletCrosswalkTest(unittest.TestCase):
             ("j1c026a", "Jupiter", "S/2010 J 5", "itf_tracklet"),
             ("MLJ01", "Jupiter", "as09c2b", "public_id"),
             ("as09c2b", "Jupiter", "as09c2b", "itf_tracklet"),
-            ("JUL0005", "Jupiter", "j4c103b", "public_id"),
-            ("j4c103b", "Jupiter", "j4c103b", "itf_tracklet"),
+            ("JUL0005", "Jupiter", "J4c8", "public_id"),
+            ("j4c103b", "Jupiter", "J4c8", "itf_tracklet"),
             ("jw8120c", "Jupiter", "jw8120c", "itf_tracklet"),
             ("JMRDS12", "Jupiter", "S229424", "itf_tracklet"),
             ("j1c142b", "Jupiter", "S229424", "itf_tracklet"),

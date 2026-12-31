@@ -43,10 +43,10 @@ class JupiterFamilyPlotsTest(unittest.TestCase):
           const rows = readCatalog(cat);
           const group = (data, name) => data.filter(m => member(m, name));
           const byName = name => rows.find(m => m.name === name);
-          assert.ok(!byName('Io') && !byName('Valetudo') && !byName('EMv29') && !byName('EMv44'));
+          assert.ok(!byName('Io') && !byName('Valetudo') && !byName('j4c0161') && !byName('j1c101a'));
           // New candidates and recoveries retain distinct source filters.
-          assert.equal(byName('EMv13').group, 'Himalia');
-          assert.equal(byName('EMv13').source, 'Other candidates');
+          assert.equal(byName('j4c032a').group, 'Himalia');
+          assert.equal(byName('j4c032a').source, 'Other candidates');
           assert.equal(byName('jw8120c').source, 'Other candidates');
           assert.equal(byName('JMRDS49').source, 'JMRD');
           assert.equal(byName('JMRD251').source, 'JMRD');

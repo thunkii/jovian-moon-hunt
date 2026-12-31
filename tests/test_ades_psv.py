@@ -32,7 +32,7 @@ from pipelines.build_ades_psv import target_specs
 
 EXPECTED_COUNTS = {
     "data/astrometry/additional_moon_links.psv": 281,
-    "data/astrometry/extra_unpublished_moons.psv": 1171,
+    "data/astrometry/extra_unpublished_moons.psv": 1363,
     "data/astrometry/jmrd_all_combined.psv": 804,
     "data/astrometry/jmrd_t09_linked_confirmed.psv": 67,
     "data/astrometry/outer_extra_moons.psv": 185,
@@ -40,7 +40,7 @@ EXPECTED_COUNTS = {
     "data/astrometry/subaru_blind_all.psv": 79,
     "data/astrometry/uranus_published_extensions.psv": 20,
     "data/astrometry/jmrd_recoveries.psv": 165,
-    "catalog/multi_opp_moons_astrometry.psv": 25828,
+    "catalog/multi_opp_moons_astrometry.psv": 26020,
 }
 
 EXPECTED_JMRD_ENRICHED = {
@@ -190,7 +190,7 @@ class TestGeneratedAdesPsv(unittest.TestCase):
             self.assertEqual(stats["rms_rows"], EXPECTED_RMS_ROWS[rel_dst], rel_dst)
             total_rows += stats["output_rows"]
 
-        self.assertEqual(total_rows, 28803)
+        self.assertEqual(total_rows, 29187)
 
     def test_schema_and_full_round_trip(self):
         for src, dst, override, row_unc in target_specs(ROOT):
@@ -373,12 +373,12 @@ class TestGeneratedAdesPsv(unittest.TestCase):
     def test_saturn_and_uranus_astcat_distributions(self):
         expected = {
             "data/astrometry/extra_unpublished_moons.psv": {
-                "Gaia3": 696,
-                "Gaia2": 240,
-                "USNOA2": 88,
-                "Gaia1": 18,
+                "Gaia3": 705,
+                "Gaia2": 404,
+                "USNOA2": 101,
+                "Gaia1": 22,
                 "PS1_DR2": 7,
-                "UNK": 122,
+                "UNK": 124,
             },
             "data/astrometry/saturn_published_extensions.psv": {
                 "Gaia3": 53,
