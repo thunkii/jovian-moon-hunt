@@ -46,11 +46,14 @@ def target_specs(
     for src in sources:
         if src.name in JMRD_DIRECT_FILES:
             override: str | frozenset[tuple[str, str]] | None = "direct"
+            row_unc = unc_table.get(src.name)
         elif src.name == "multi_opp_moons_astrometry.mpc":
             override = jmrd_keys
+            row_unc = unc_table.get("extra_unpublished_moons.mpc")
         else:
             override = None
-        specs.append((src, src.with_suffix(".psv"), override, unc_table.get(src.name)))
+            row_unc = unc_table.get(src.name)
+        specs.append((src, src.with_suffix(".psv"), override, row_unc))
     return specs
 
 
