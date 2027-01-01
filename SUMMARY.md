@@ -84,7 +84,7 @@ jovian-moon-hunt/
 
 The fitted catalog excludes the 25 unresolved cases, the four aliases (`JMRD205` = `JMRD227`, `JMRD206` = `JMRD251`, `JMRD211` = `JMRD261`, `JMRD216` = `JMRD304`), four designations of three known moons (`JMRD213` = S/2011 J 4; `JMRD221` = `JMRD224` = S/2021 J 7; `JMRD265` = S/2021 J 8), and the three unbound objects (`JMRD219`, `JMRD220`, `JMRD225`). The [replication guide](REPLICATION.md) describes the fit and constraints.
 
-Across the 42 Ananke-group moons in the master catalog, three subgroups are labeled via the `subgroup` field: **Euporie** (7 moons, `⟨i_jorb⟩ = 144.15°–145.67°`, including `JMRD256` and `JMRD301`), **Core Ananke** (23 moons, `⟨i_jorb⟩ = 147.3°–148.7°`, including `JMRD263` and `Iocaste`) and **Hermippe** (8 moons, `⟨i_jorb⟩ = 150.0°–150.9°`, including `JMRD257`, `j4c0371`, and `j4c1201`), leaving `j3135c1`, `JMRD251`, `Helike` and `S/2017 J 9` without a subgroup label.
+In the December 2026 snapshot of the master catalog (42 Ananke-group moons; see [Family Summary](catalog/MEAN_ELEMENTS_1000YR.md#family-summary) for live counts), three subgroups are labeled via the `subgroup` field: **Euporie** (7 moons, `⟨i_jorb⟩ = 144.15°–145.67°`, including `JMRD256` and `JMRD301`), **Core Ananke** (23 moons, `⟨i_jorb⟩ = 147.3°–148.7°`, including `JMRD263` and `Iocaste`) and **Hermippe** (8 moons, `⟨i_jorb⟩ = 150.0°–150.9°`, including `JMRD257`, `j4c0371`, and `j4c1201`), leaving `j3135c1`, `JMRD251`, `Helike` and `S/2017 J 9` without a subgroup label.
 
 ### Long-arc candidates (34)
 

@@ -545,15 +545,20 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertIn("m.links && m.links.length", jup)
         jup_raw = json.loads(jup.split("const RAW = ")[1].split(";\n", 1)[0])
         local_only = {"S229424", "j4c0371", "j1c0071", "jw14948"}
-        self.assertEqual(len(jup_raw["extra"]), 66)
+        catalog = json.loads((REPO / "catalog/multi_opp_moons_catalog.json").read_text(encoding="utf-8"))
+        reports = {m["name"]: m.get("external_updates", []) for m in catalog["moons"]
+                   if m["source"].startswith("extra_unpublished")}
+        self.assertCountEqual((m["n"] for m in jup_raw["extra"]), reports.keys())
         for m in jup_raw["extra"]:
-            if m["n"] in local_only:
+            updates = reports[m["n"]]
+            if m["n"] in local_only and not updates:
                 self.assertNotIn("links", m, m["n"])
                 self.assertIn("See SOURCES.md.", m.get("note", ""), m["n"])
             else:
                 self.assertTrue(m.get("links"), f"Missing links for {m['n']}")
                 self.assertTrue(all(ln["url"].startswith("https://") for ln in m["links"]), m["n"])
                 self.assertNotIn("See SOURCES.md", m.get("note", ""), m["n"])
+                self.assertLessEqual({r["url"] for r in updates}, {ln["url"] for ln in m["links"]}, m["n"])
 
         # Outer extra candidate Skydex links
         _, sat_raw, _ = extract_payload(SAT_HTML)

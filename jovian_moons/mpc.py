@@ -12,45 +12,50 @@ def parse_mpc80_file(path):
     Uses strict fixed-column slicing so discovery flags (`*`) and note flags in columns
     12-15 (e.g. `JMRD253*5C`, `JMRD253 KC`) are handled without splitting errors.
     """
-    obs = defaultdict(list)
     with open(Path(path), "r", encoding="utf-8", errors="replace") as f:
-        for ln in f:
-            if len(ln) < 79:
-                continue
-            des = ln[0:12].strip().rstrip("*").strip()
-            if not des or des.startswith("#"):
-                continue
-            try:
-                yr = int(ln[15:19])
-                mo = int(ln[20:22])
-                day = float(ln[23:32])
-                rh = int(ln[32:34])
-                rm = int(ln[35:37])
-                rs = float(ln[38:44])
-                dsgn = -1.0 if ln[44] == "-" else 1.0
-                dd = int(ln[45:47])
-                dm = int(ln[48:50])
-                ds = float(ln[51:56])
-            except Exception:
-                continue
-            iday = int(day)
-            fday = day - iday
-            mjd = Time(f"{yr:04d}-{mo:02d}-{iday:02d}T00:00:00", format="isot", scale="utc").mjd + fday
-            ra = 15.0 * (rh + rm / 60.0 + rs / 3600.0)
-            dec = dsgn * (dd + dm / 60.0 + ds / 3600.0)
-            mag_s = ln[65:70].strip()
-            band = ln[70:71].strip()
-            mag = float(mag_s) if mag_s else None
-            stn = ln[77:80].strip()
-            obs[des].append({
-                "mjd": float(mjd),
-                "ra": float(ra),
-                "dec": float(dec),
-                "mag": mag,
-                "band": band,
-                "stn": stn,
-                "note": ln[12:15],
-            })
+        return parse_mpc80_lines(f)
+
+
+def parse_mpc80_lines(lines):
+    """Parse optical observations from an iterable, skipping unparseable lines as for files."""
+    obs = defaultdict(list)
+    for ln in lines:
+        if len(ln) < 79:
+            continue
+        des = ln[0:12].strip().rstrip("*").strip()
+        if not des or des.startswith("#"):
+            continue
+        try:
+            yr = int(ln[15:19])
+            mo = int(ln[20:22])
+            day = float(ln[23:32])
+            rh = int(ln[32:34])
+            rm = int(ln[35:37])
+            rs = float(ln[38:44])
+            dsgn = -1.0 if ln[44] == "-" else 1.0
+            dd = int(ln[45:47])
+            dm = int(ln[48:50])
+            ds = float(ln[51:56])
+        except Exception:
+            continue
+        iday = int(day)
+        fday = day - iday
+        mjd = Time(f"{yr:04d}-{mo:02d}-{iday:02d}T00:00:00", format="isot", scale="utc").mjd + fday
+        ra = 15.0 * (rh + rm / 60.0 + rs / 3600.0)
+        dec = dsgn * (dd + dm / 60.0 + ds / 3600.0)
+        mag_s = ln[65:70].strip()
+        band = ln[70:71].strip()
+        mag = float(mag_s) if mag_s else None
+        stn = ln[77:80].strip()
+        obs[des].append({
+            "mjd": float(mjd),
+            "ra": float(ra),
+            "dec": float(dec),
+            "mag": mag,
+            "band": band,
+            "stn": stn,
+            "note": ln[12:15],
+        })
     for des in obs:
         obs[des].sort(key=lambda o: o["mjd"])
     return dict(obs)

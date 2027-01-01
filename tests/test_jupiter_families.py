@@ -43,18 +43,31 @@ class JupiterFamilyPlotsTest(unittest.TestCase):
           const rows = readCatalog(cat);
           const group = (data, name) => data.filter(m => member(m, name));
           const byName = name => rows.find(m => m.name === name);
-          assert.ok(!byName('Io') && !byName('Valetudo') && !byName('j4c0161') && !byName('j1c101a'));
+          assert.ok(!byName('Io') && !byName('Valetudo'));
+          // Unclassified progrades stay off the plots, including external candidates.
+          for (const m of cat.moons.filter(m => m.group === 'Other Prograde')) {
+            assert.ok(!byName(m.name));
+          }
+          const master = require('./catalog/multi_opp_moons_catalog.json');
+          const examples = {j4c0161:'Other Prograde', j1c101a:'Other Prograde', j4c032a:'Himalia', jw8120c:'Carme'};
+          for (const [name, original] of Object.entries(examples)) {
+            const updates = master.moons.find(m => m.name === name).external_updates || [];
+            const family = updates.reduce((prev, r) => r.group || prev, original);
+            assert.equal(cat.moons.find(m => m.name === name).group, family);
+          }
           // New candidates and recoveries retain distinct source filters.
-          assert.equal(byName('j4c032a').group, 'Himalia');
-          assert.equal(byName('j4c032a').source, 'Other candidates');
-          assert.equal(byName('jw8120c').source, 'Other candidates');
           assert.equal(byName('JMRDS49').source, 'JMRD');
           assert.equal(byName('JMRD251').source, 'JMRD');
           assert.ok(!byName('EMv11') && !byName('EMv39') && !byName('JMRD206'));
-          const counts = {Himalia: 16, Carpo: 3, Ananke: 42, Carme: 105, Pasiphae: 37};
-          for (const [name, count] of Object.entries(counts)) {
-            assert.equal(group(rows, name).length, count, name);
-            assert.equal(cat.moons.filter(m => m.group === name).length, count, name);
+          const fixed = {Himalia: 13, Carpo: 3, Ananke: 34, Carme: 64, Pasiphae: 25};
+          const names = moons => moons.map(m => m.name).sort();
+          for (const [name, count] of Object.entries(fixed)) {
+            const plotted = group(rows, name);
+            const catalog = cat.moons.filter(m => m.group === name);
+            assert.equal(plotted.filter(m => m.source !== 'Other candidates').length, count, name);
+            assert.deepEqual(names(plotted), names(catalog), name);
+            assert.deepEqual(names(plotted.filter(m => m.source === 'Other candidates')),
+                             names(catalog.filter(m => m.source.startsWith('extra_unpublished'))), name);
           }
           for (const [moon, family] of [['Ananke','Core Ananke'], ['Hermippe','Hermippe'],
                                        ['Euporie','Euporie']]) {
@@ -71,7 +84,7 @@ class JupiterFamilyPlotsTest(unittest.TestCase):
             assert.equal(m.e, source.e_mean);
             assert.equal(m.inv, 1 / source.diameter_km);
           }
-          const extra = {...cat.moons.find(m => m.group === 'Carme'), name:'Test', diameter_km:2.5};
+          const extra = {...cat.moons.find(m => m.group === 'Carme'), name:'Test moon', diameter_km:2.5};
           cat.moons.push(extra);
           cat.n_moons++;
           const carme = data => rankSize(group(data, 'Carme'));

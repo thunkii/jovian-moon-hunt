@@ -17,6 +17,7 @@ class OrbitViewerTest(unittest.TestCase):
         cls.known = json.loads((ORBITS_DIR / "known_moons_elements.json").read_text())
         cls.jmrd = json.loads((ORBITS_DIR / "jmrd_orbits.json").read_text())
         cls.atlas = json.loads((ORBITS_DIR / "viewer_atlas.json").read_text())
+        cls.catalog = json.loads((REPO_ROOT / "catalog/multi_opp_moons_catalog.json").read_text())
         cls.html = (VIZ_DIR / "jupiter_jmrd_3d_orbits.html").read_text(encoding="utf-8")
         cls.payload = json.loads(cls.html.split("const RAW = ")[1].split(";\n", 1)[0])
 
@@ -34,7 +35,7 @@ class OrbitViewerTest(unittest.TestCase):
         self.assertEqual((len(self.known), len(self.jmrd), len(names)), (115, 37, 152))
         extra = self.atlas["extra_moons"]
         extra_names = {r["name"] for r in extra}
-        self.assertEqual((len(extra), len(extra_names)), (66, 66))
+        self.assertEqual(len(extra_names), len(extra))
         self.assertFalse(names & extra_names)
         singles = {r["name"] for r in self.jmrd if not r["multi_year"]}
         self.assertEqual(singles, {"JMRD235", "JMRD237", "JMRD239"})
@@ -44,6 +45,9 @@ class OrbitViewerTest(unittest.TestCase):
                 self.assertEqual((m["n"], m["g"]), (row["name"], row["group"]))
                 if key == "extra":
                     self.assertEqual((m["x"], m["j"], m["my"]), (1, 0, 1))
+                    self.assertEqual((m["nobs"], m["opp"]), (row["n_obs"], row["n_opp"]))
+                    displayed = {m["n"], *m.get("alias", "").split(", ")}
+                    self.assertLessEqual(set(row["aliases"]), displayed, m["n"])
                 if m["n"] in singles:
                     self.assertNotIn("mean", m)
                     continue
@@ -56,12 +60,15 @@ class OrbitViewerTest(unittest.TestCase):
         for m in all_rows.values():
             if "sg" in m:
                 self.assertEqual(m["g"], "Ananke", m["n"])
-                sg_counts[m["sg"]] += 1
-        self.assertEqual(sg_counts, {"Core Ananke": 23, "Hermippe": 8, "Euporie": 7})
+                if m["n"] not in extra_names:
+                    sg_counts[m["sg"]] += 1
+        self.assertEqual(sg_counts, {"Core Ananke": 18, "Hermippe": 6, "Euporie": 7})
         for nm in ("Ananke", "Iocaste", "JMRD263"):
             self.assertEqual(all_rows[nm]["sg"], "Core Ananke", nm)
+        overrides = {m["name"]: r["subgroup"] for m in self.catalog["moons"] if m["name"] in extra_names
+                     for r in m.get("external_updates", []) if "subgroup" in r}
         for nm in ("Hermippe", "JMRD257", "j4c0371", "j4c1201"):
-            self.assertEqual(all_rows[nm]["sg"], "Hermippe", nm)
+            self.assertEqual(all_rows[nm].get("sg"), overrides.get(nm, "Hermippe"), nm)
         for nm in ("Euporie", "Orthosie", "S/2003 J 18", "S/2016 J 1", "S/2017 J 10", "JMRD256", "JMRD301"):
             self.assertEqual(all_rows[nm]["sg"], "Euporie", nm)
         for nm in ("S/2017 J 9", "Helike"):
@@ -84,12 +91,28 @@ class OrbitViewerTest(unittest.TestCase):
         for fn in ("multi_opp_moons_catalog.csv", "multi_opp_moons_catalog.json",
                    "mean_elements_1000yr.csv", "mean_elements_1000yr.json", "MEAN_ELEMENTS_1000YR.md"):
             self.assertTrue((cat_dir / fn).is_file(), fn)
-        cat_j = json.loads((cat_dir / "multi_opp_moons_catalog.json").read_text())
+        cat_j = self.catalog
         mean_j = json.loads((cat_dir / "mean_elements_1000yr.json").read_text())
-        self.assertEqual(cat_j["counts"]["total_confirmed"], 215)
+        extras = {m["name"]: (m["group"], m["n_obs"], m["n_opp"]) for m in self.atlas["extra_moons"]}
+        total = 115 + 34 + len(extras)  # published, multi-opposition JMRD, external
+        baseline = 0
+        for m in cat_j["moons"]:
+            if m["name"] not in extras:
+                self.assertFalse(m.get("external_updates"), m["name"])
+                continue
+            added = sum(r["added"] for r in m.get("external_updates", []))
+            self.assertLessEqual(added, m["n_obs"], m["name"])
+            baseline += added < m["n_obs"]
+        self.assertEqual(baseline, 66)
+        self.assertEqual(cat_j["counts"]["total_confirmed"], total)
+        self.assertEqual(mean_j["n_moons"], total)
         for data in (cat_j, mean_j):
-            self.assertEqual(len(data["moons"]), 215)
+            self.assertEqual(len(data["moons"]), total)
             self.assertEqual({m["name"] for m in data["moons"]}, self.atlas["means"].keys())
+            self.assertEqual({m["name"]: (m["group"], m["n_obs"], m["n_opp"]) for m in data["moons"]
+                              if m["source"] in ("extra_unpublished", "extra_unpublished_extended")}, extras)
+            for field in ("source", "group"):
+                self.assertEqual(Counter(m[field] for m in data["moons"]), cat_j["counts"]["by_" + field])
         raw_cat = (cat_dir / "multi_opp_moons_catalog.json").read_text()
         for token in ("ITF_moons_2026-12-22", "astrometry_sources.csv"):
             self.assertNotIn(token, raw_cat)
@@ -101,7 +124,9 @@ class OrbitViewerTest(unittest.TestCase):
         parsed = parse_mpc80_file(mpc_path)
         expected_ids = {m["mpc_id"] for m in cat_j["moons"] if m["n_obs"]}
         self.assertEqual(set(parsed), expected_ids)
-        self.assertEqual(len(expected_ids), 207)
+        self.assertEqual(len(expected_ids), total - 8)  # Inner and Galilean moons have no MPC observations
+        self.assertEqual(len(expected_ids), cat_j["astrometry"]["objects"])
+        self.assertEqual(len(mpc_lines), cat_j["astrometry"]["lines"])
         total_obs = 0
         for m in cat_j["moons"]:
             if not m["n_obs"]:
@@ -110,12 +135,22 @@ class OrbitViewerTest(unittest.TestCase):
             total_obs += m["n_obs"]
             first_ln = mpc_lines[m["mpc_first_line"] - 1]
             self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
-        self.assertEqual(total_obs, 26020)
+        self.assertEqual(total_obs - sum(m["n_obs"] for m in self.atlas["extra_moons"]), 24631)
         self.assertEqual(total_obs, cat_j["astrometry"]["observations"])
         ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.mpc"
         self.assertTrue(ast_path.is_file())
-        desigs = {l[:12].strip() for l in ast_path.read_text(encoding="ascii").splitlines() if l}
-        self.assertEqual(desigs, {r["name"] for r in self.atlas["extra_moons"]})
+        # Three earlier ITF extensions were published only in the combined
+        # catalog. No other candidate measurements should differ across files.
+        def positions(lines):
+            return Counter((l[:12].strip(), l[15:56], l[77:80]) for l in lines if l[:12].strip() in extras)
+
+        original = ast_path.read_text(encoding="ascii").splitlines()
+        self.assertEqual({l[:12].strip() for l in original if l}, extras.keys())
+        combined = positions(mpc_lines)
+        individual = positions(original)
+        self.assertLessEqual(individual, combined)
+        missing = Counter(name for name, _, _ in (combined - individual).elements())
+        self.assertEqual(missing, Counter(j17W59b=11, j17W29a=4, j17E09a=11))
         sources_md = (REPO_ROOT / "SOURCES.md").read_text(encoding="utf-8")
         for r in self.atlas["extra_moons"]:
             self.assertIn(r["name"], sources_md)
@@ -135,14 +170,22 @@ class OrbitViewerTest(unittest.TestCase):
 
     def test_skydex_designations_and_links(self):
         rows = {m["n"]: m for m in self.payload["extra"] + self.payload["jmrd"]}
-        catalog = json.loads((REPO_ROOT / "catalog/multi_opp_moons_catalog.json").read_text())
-        aliases = {m["name"]: set(m["aliases"]) - {m["name"]} for m in catalog["moons"]}
-        self.assertFalse(any(n.startswith("EMv") for n in rows))
+        aliases = {m["name"]: set(m["aliases"]) - {m["name"]} for m in self.catalog["moons"]}
+        # Scope the Skydex checks to the two original reports, not future EMv IDs.
+        with (REPO_ROOT / "data/astrometry/ades_uncertainties.csv").open(newline="") as f:
+            reports = {r["source"].removeprefix("magvas_"): r["desig"] for r in csv.DictReader(f)
+                       if r["source"].startswith("magvas_EMv")}
+        self.assertEqual(len(reports), 53)
+        for alias, name in reports.items():
+            self.assertIn(alias, aliases[name])
+            self.assertNotIn(alias, rows)
         recovered = {"jw8120c", "J4c8", "JMRD302", "JMRD203", "JMRD251", "JMRD303",
                      "JMRD201", "JMRDS49", "JMRD214", "JMRD231", "JMRD304", "JMRD243"}
-        candidates = {n for n, ids in aliases.items() if any(a.startswith("EMv") for a in ids)} - recovered
+        candidates = set(reports.values()) - recovered
         self.assertEqual(len(candidates), 41)
-        self.assertEqual(sum(rows[n]["nobs"] for n in candidates), 476 + 192)
+        added = sum(r["added"] for m in self.catalog["moons"] if m["name"] in candidates
+                    for r in m.get("external_updates", []))
+        self.assertEqual(sum(rows[n]["nobs"] for n in candidates), 476 + 192 + added)
         for name in candidates | recovered:
             m = rows[name]
             self.assertIn("mean", m, name)
@@ -151,8 +194,10 @@ class OrbitViewerTest(unittest.TestCase):
             self.assertTrue(aliases[name].issubset(displayed), name)
             slug = "jupiter-twelve-moons-longer-paths" if name in recovered else "jupiter-forty-one-moon-candidates"
             self.assertIn("https://skydex.org/" + slug, [link["url"] for link in m["links"]], name)
-        for name in ("jw8120c", "J4c8"):
-            self.assertEqual(len(rows[name]["links"]), 2, name)
+        self.assertIn("https://skydex.org/jupiter-irregular-moon-candidate-2003-2018",
+                      [link["url"] for link in rows["jw8120c"]["links"]])
+        self.assertIn("https://sso.fullnode.pro/n-sats/jul0005/",
+                      [link["url"] for link in rows["J4c8"]["links"]])
         for name, alias in (("JMRD251", "JMRD206"), ("JMRD304", "JMRD216")):
             self.assertNotIn(alias, rows)
             m = rows[name]

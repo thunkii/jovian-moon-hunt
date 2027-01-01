@@ -16,11 +16,12 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 from collections import Counter
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(os.environ.get("JOVIAN_HUNT_ROOT", Path(__file__).resolve().parent.parent))
 CAT_DIR = REPO / "catalog"
 JUP_CAT = CAT_DIR / "multi_opp_moons_catalog.csv"
 JMRD_ORBITS = REPO / "data/orbits/jmrd_orbits.csv"
@@ -115,7 +116,7 @@ def parse_sources_jupiter() -> tuple[dict[str, list[str]], set[str]]:
         cleaned = []
         for tok in tokens:
             t = tok.strip()
-            if not t or t == local_name:
+            if not t or (t == local_name and "(no ITF match)" not in pub_col):
                 continue
             if t in ITF_LIKE_IN_SOURCES:
                 continue
@@ -219,8 +220,9 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
         tokens: dict[str, tuple[str, str]] = {}
         # JMRDS names are survey tracklets, unlike numbered JMRD designations.
         if category in ("project_linkage", "external_public") or name.startswith("JMRDS"):
-            add_token(tokens, name, "Jupiter", name)
-            for pid in pub_ids_map.get(name, []):
+            public = pub_ids_map.get(name, [])
+            add_token(tokens, name, "Jupiter", name, forced_type="public_id" if name in public else None)
+            for pid in public:
                 add_token(tokens, pid, "Jupiter", name, forced_type="public_id")
         for raw in r["aliases"].split(";"):
             add_token(tokens, raw, "Jupiter", name)
@@ -434,9 +436,13 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         "|---|---|---:|---:|---|---|",
     ]
     for m in j_proj:
+        linked = fmt_tokens(m, "itf_tracklet")
+        public = fmt_tokens(m, "public_id")
+        if public != "—":
+            linked += f" · Public IDs: {public}"
         lines.append(
             f"| `{m['moon_name']}` | {fmt_group(m)} | {m['n_opp']} | {m['n_obs']} | {m['span']} | "
-            f"{fmt_tokens(m, 'itf_tracklet')} |"
+            f"{linked} |"
         )
 
     lines += [
@@ -450,6 +456,8 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         "| Primary ID | Other Public ID(s) | Group | Opp | Obs | Date Span | Linked ITF Tracklets |",
         "|---|---|---|---:|---:|---|---|",
     ]
+    if any(m["tokens"][m["moon_name"]][0] == "public_id" for m in j_ext):
+        lines.insert(-3, "Candidates with no verified ITF match use their public ID provisionally.")
     for m in j_ext:
         lines.append(
             f"| `{m['moon_name']}` | {fmt_tokens(m, 'public_id', exclude_self=True)} | {fmt_group(m)} | {m['n_opp']} | {m['n_obs']} | "

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 import csv
+import json
 import math
 from pathlib import Path
 import re
@@ -30,6 +31,11 @@ from jovian_moons.ades import (
 )
 from pipelines.build_ades_psv import target_specs
 
+EXTRA_PSV = "data/astrometry/extra_unpublished_moons.psv"
+CATALOG_PSV = "catalog/multi_opp_moons_astrometry.psv"
+
+# December 2026 baseline. Only the two exports containing external Jovian
+# candidates can grow; the same sidecar uncertainties must reach both.
 EXPECTED_COUNTS = {
     "data/astrometry/additional_moon_links.psv": 281,
     "data/astrometry/extra_unpublished_moons.psv": 1363,
@@ -165,10 +171,27 @@ class TestAdesHelpers(unittest.TestCase):
 
 
 class TestGeneratedAdesPsv(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with (ROOT / "data/astrometry/ades_uncertainties.csv").open(encoding="utf-8", newline="") as fh:
+            cls.sidecar = list(csv.DictReader(fh))
+        imported = [r for r in cls.sidecar if r["source"].startswith("external_")]
+        cls.rms_rows = EXPECTED_RMS_ROWS.copy()
+        cls.rms_corr_rows = EXPECTED_RMS_CORR_ROWS.copy()
+        for path in (EXTRA_PSV, CATALOG_PSV):
+            cls.rms_rows[path] += len(imported)
+            cls.rms_corr_rows[path] += sum(bool(r["rmsCorr"]) for r in imported)
+
     def test_target_count_and_freshness(self):
         specs = target_specs(ROOT)
         self.assertEqual(len(specs), 10)
-        total_rows = 0
+        catalog = json.loads((ROOT / "catalog/multi_opp_moons_catalog.json").read_text())
+        added = sum(r["added"] for m in catalog["moons"] for r in m.get("external_updates", []))
+        expected = EXPECTED_COUNTS.copy()
+        for path in (EXTRA_PSV, CATALOG_PSV):
+            expected[path] += added
+        self.assertEqual(expected[CATALOG_PSV], catalog["astrometry"]["observations"])
+        self.assertEqual({dst.relative_to(ROOT).as_posix() for _, dst, _, _ in specs}, expected.keys())
 
         for src, dst, override, row_unc in specs:
             rel_dst = dst.relative_to(ROOT).as_posix()
@@ -185,12 +208,9 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                 row_uncertainties=row_unc,
             )
             self.assertEqual(raw.decode("utf-8"), expected_text, f"Stale PSV file: {rel_dst}")
-            self.assertEqual(stats["output_rows"], EXPECTED_COUNTS[rel_dst], rel_dst)
+            self.assertEqual(stats["output_rows"], expected[rel_dst], rel_dst)
             self.assertEqual(stats["jmrd_enriched"], EXPECTED_JMRD_ENRICHED[rel_dst], rel_dst)
-            self.assertEqual(stats["rms_rows"], EXPECTED_RMS_ROWS[rel_dst], rel_dst)
-            total_rows += stats["output_rows"]
-
-        self.assertEqual(total_rows, 29187)
+            self.assertEqual(stats["rms_rows"], self.rms_rows[rel_dst], rel_dst)
 
     def test_schema_and_full_round_trip(self):
         for src, dst, override, row_unc in target_specs(ROOT):
@@ -350,14 +370,14 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                         self.assertEqual(rec.get(col, ""), "", f"{ctx} {col}")
 
             self.assertEqual(enriched_seen, EXPECTED_JMRD_ENRICHED[rel_dst], rel_dst)
-            self.assertEqual(rms_seen, EXPECTED_RMS_ROWS[rel_dst], rel_dst)
-            self.assertEqual(rms_corr_seen, EXPECTED_RMS_CORR_ROWS[rel_dst], rel_dst)
+            self.assertEqual(rms_seen, self.rms_rows[rel_dst], rel_dst)
+            self.assertEqual(rms_corr_seen, self.rms_corr_rows[rel_dst], rel_dst)
 
     def test_uncertainty_sidecar_count(self):
-        unc_csv = ROOT / "data" / "astrometry" / "ades_uncertainties.csv"
-        with unc_csv.open("r", encoding="utf-8", newline="") as fh:
-            rows = list(csv.DictReader(fh))
+        rows = [r for r in self.sidecar if not r["source"].startswith("external_")]
         self.assertEqual(len(rows), 1037)
+        self.assertTrue(all(r["file"] == "extra_unpublished_moons.mpc" for r in self.sidecar
+                            if r["source"].startswith("external_")))
         self.assertEqual(
             dict(Counter(r["file"] for r in rows)),
             {
@@ -402,7 +422,11 @@ class TestGeneratedAdesPsv(unittest.TestCase):
         }
         for rel_path, exp_counts in expected.items():
             _, rows = parse_ades_psv(ROOT / rel_path)
-            self.assertEqual(dict(Counter(r["astCat"] for r in rows)), exp_counts, rel_path)
+            counts = Counter(r["astCat"] for r in rows)
+            if rel_path == EXTRA_PSV:
+                self.assertGreaterEqual(counts, Counter(exp_counts), rel_path)
+            else:
+                self.assertEqual(counts, exp_counts, rel_path)
 
 
 if __name__ == "__main__":

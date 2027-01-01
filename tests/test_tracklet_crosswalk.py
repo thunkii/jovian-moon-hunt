@@ -29,8 +29,11 @@ class TrackletCrosswalkTest(unittest.TestCase):
     def test_counts_and_uniqueness(self):
         moons, rows = cw.build_crosswalk_data()
         by_planet = Counter(m["planet"] for m in moons)
-        self.assertEqual(len(moons), 160)
-        self.assertEqual(by_planet["Jupiter"], 136)
+        catalog = json.loads((REPO / "catalog/multi_opp_moons_catalog.json").read_text())
+        extras = {m["name"]: m for m in catalog["moons"] if m["source"].startswith("extra_unpublished")}
+        self.assertGreaterEqual(len(extras), 66)
+        self.assertEqual(len(moons), 94 + len(extras))
+        self.assertEqual(by_planet["Jupiter"], 70 + len(extras))
         self.assertEqual(by_planet["Saturn"], 19)
         self.assertEqual(by_planet["Uranus"], 5)
 
@@ -38,9 +41,17 @@ class TrackletCrosswalkTest(unittest.TestCase):
         self.assertEqual(by_j_cat["jmrd"], 34)
         self.assertEqual(by_j_cat["jmrd_single_opp"], 3)
         self.assertEqual(by_j_cat["project_linkage"], 4)
-        self.assertEqual(by_j_cat["external_public"], 62)
+        self.assertEqual(by_j_cat["external_public"], len(extras) - 4)
         self.assertEqual(by_j_cat["published_extended"], 28)
         self.assertEqual(by_j_cat["published"], 5)
+
+        candidates = [m for m in moons if m["planet"] == "Jupiter" and
+                      m["category"] in ("project_linkage", "external_public")]
+        self.assertCountEqual((m["moon_name"] for m in candidates), extras.keys())
+        for m in candidates:
+            source = extras[m["moon_name"]]
+            self.assertIn(source["name"], m["tokens"])
+            self.assertEqual((int(m["n_obs"]), int(m["n_opp"])), (source["n_obs"], source["n_opp"]))
 
         # Every tracklet_id maps uniquely to a single (planet, moon_name)
         seen = {}
@@ -81,10 +92,14 @@ class TrackletCrosswalkTest(unittest.TestCase):
 
     def test_skydex_public_ids_and_joint_fits(self):
         moons, rows = cw.build_crosswalk_data()
-        emv = [r for r in rows if r["tracklet_id"].startswith("EMv")]
-        self.assertEqual(len(emv), 53)
+        # Only the original two reports have these specific joint-fit totals.
+        catalog = json.loads((REPO / "catalog/multi_opp_moons_catalog.json").read_text())
+        new_ids = {alias for m in catalog["moons"] for report in m.get("external_updates", [])
+                   for alias in report["new_aliases"]}
+        emv = [r for r in rows if re.fullmatch(r"EMv\d+", r["tracklet_id"])]
         self.assertTrue(all(r["id_type"] == "public_id" for r in emv))
-        owners = {r["tracklet_id"]: r["moon_name"] for r in emv}
+        owners = {r["tracklet_id"]: r["moon_name"] for r in emv if r["tracklet_id"] not in new_ids}
+        self.assertEqual(len(owners), 53)
         self.assertFalse(any(n.startswith("EMv") for n in owners.values()))
         recovered = {
             "EMv11": "jw8120c", "EMv15": "J4c8", "EMv37": "JMRD302",
@@ -97,7 +112,8 @@ class TrackletCrosswalkTest(unittest.TestCase):
         candidates = set(owners.values()) - set(recovered.values())
         self.assertEqual(len(candidates), 41)
         tracks = {r["tracklet_id"]: r for r in rows
-                  if r["moon_name"] in candidates and r["id_type"] == "itf_tracklet"}
+                  if r["moon_name"] in candidates and r["id_type"] == "itf_tracklet"
+                  and r["tracklet_id"] not in new_ids}
         self.assertEqual(len(tracks), 62)
         for name in candidates:
             self.assertEqual(tracks[name]["moon_name"], name)
@@ -112,7 +128,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
         self.assertEqual(tracks["j3c036c"]["moon_name"], "S1011322")
         self.assertNotIn("jw14908", tracks)
 
-        matches = [r for r in rows if r["moon_name"] in recovered.values()
+        matches = [r for r in rows if r["moon_name"] in recovered.values() and r["tracklet_id"] not in new_ids
                    and r["id_type"] == "itf_tracklet" and r["note"]]
         recovery_ids = {r["tracklet_id"]: r["moon_name"] for r in matches}
         self.assertEqual({r["tracklet_id"] for r in matches if "already fitted" in r["note"]},

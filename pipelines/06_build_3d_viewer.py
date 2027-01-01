@@ -175,22 +175,32 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
     if atlas["epoch_jdtdb"] != 2460676.5 or atlas["span_years"] != 1000:
         raise ValueError("Expected 2025-01-01 TDB elements and 1000-year means")
     cat_aliases = {}
+    reports = {}
     cat_path = REPO_ROOT / "catalog/multi_opp_moons_catalog.json"
     if cat_path.is_file():
         for cm in json.loads(cat_path.read_text(encoding="utf-8")).get("moons", []):
+            if cm.get("external_updates"):
+                reports[cm["name"]] = cm["external_updates"]
             if cm.get("aliases"):
                 cat_aliases[cm["name"]] = cm["aliases"]
 
     def source_links(name):
         links = list(EXTRA_LINKS.get(name, ()))
-        # Both reports use EMv IDs; local names follow the first ITF tracklet.
-        emv = next((a for a in cat_aliases.get(name, ()) if re.fullmatch(r"EMv\d+", a)), None)
+        # Only legacy EMv aliases belong to the two December 2026 reports.
+        new_ids = set()
+        for report in reports.get(name, ()):
+            new_ids.update(report["new_aliases"])
+            if not any(link["url"] == report["url"] for link in links):
+                links.append({"label": report["credit"], "url": report["url"]})
+        emv = next((a for a in cat_aliases.get(name, ()) if a not in new_ids and re.fullmatch(r"EMv\d+", a)), None)
         if not emv:
             return links
         recoveries = {"EMv11", "EMv15", "EMv37", "EMv38", "EMv39", "EMv40",
                       "EMv41", "EMv47", "EMv60", "EMv61", "EMv64", "EMv67"}
         slug = "jupiter-twelve-moons-longer-paths" if emv in recoveries else "jupiter-forty-one-moon-candidates"
-        links.append({"label": "Skydex (E. M. Magvas)", "url": f"https://skydex.org/{slug}"})
+        url = f"https://skydex.org/{slug}"
+        if not any(link["url"] == url for link in links):
+            links.append({"label": "Skydex (E. M. Magvas)", "url": url})
         return links
 
     def compact(x, candidate):
@@ -320,8 +330,7 @@ def main():
     n_k = len(payload["known"])
     n_multi = sum(row["my"] for row in payload["jmrd"])
     html = (
-        tpl.replace("__MOONS_DATA__", json.dumps(payload, separators=(",", ":")))
-        .replace("__ATLAS_JS__", (VIZ_DIR / "orbital_atlas.js").read_text(encoding="utf-8"))
+        tpl.replace("__ATLAS_JS__", (VIZ_DIR / "orbital_atlas.js").read_text(encoding="utf-8"))
         .replace("__N_REFITS__", str(sum("fit" in m for m in payload["known"])))
         .replace("__N_JMRD__", str(n_j))
         .replace("__N_EXTRA__", str(n_x))
@@ -329,6 +338,7 @@ def main():
         .replace("__N_SINGLE__", str(n_j - n_multi))
         .replace("__N_KNOWN__", str(n_k))
         .replace("__N_TOTAL__", str(n_j + n_x + n_k))
+        .replace("__MOONS_DATA__", json.dumps(payload, separators=(",", ":")).replace("<", r"\u003c"))
     )
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
