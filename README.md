@@ -20,8 +20,6 @@ On 31 December 2026, Eric Michael Magvas [independently recovered ten JMRD candi
 
 All of these candidates are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 26 are in the Carme group, 3 in Pasiphae, 5 in Ananke (`JMRD251` and `JMRD263` in Iocaste, `JMRD257` Hermippe, `JMRD256` and `JMRD301` in the Euporie subgroup), 2 in the Himalia group (`JMRD223`, `JMRD218`), and 1 in the Carpo group (`JMRD210`).
 
-The [catalog](catalog/MEAN_ELEMENTS_1000YR.md#family-summary) groups six prograde objects together as **Carpo**: Carpo, `S/2018 J 4`, Valetudo, `JMRD210`, and Magvas’s two candidates `j4c0161` (`EMv29`) and `j1c101a` (`EMv44`). Themisto remains in **Other Prograde**.
-
 All code and other files in this repo, excluding the supplied astrometry and family classifications, are AI-generated. They are provided for the purposes of replication, documentation, and completeness. Instructions for recreating the moon searches are given in `REPLICATION.md`.
 
 ## Other moon projects and catalogue of irregulars

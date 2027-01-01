@@ -130,7 +130,7 @@ Local names use the earliest ITF tracklet by matching observation time, excludin
   - **`S039419`** (`j03r94a19`, Pasiphae group) — 2010-09-08 CFHT ITF tracklet (`S039419`, 5 pre-Gaia `568` obs; confirmed as `j03r94a19` in Ashton, Beaudoin & Gladman 2020, Table 3), linked and recovered via shift-and-stack across `2003`, `2010`, `2011` (`T14`), and `2018` (`W84`; `4` oppositions, `19` Gaia-DR3-calibrated positions, `2003-02-25`–`2018-05-12`).
   - **`jw8120c`** (Carme group, Dec 31, 2026) — 2-night `2018-04-12/13` Blanco ITF tracklet (`jw8120c`, `807`, 4 obs), linked via Gaia-DR3 shift-and-stack across `2003-02-28`, `2003-03-25/27` (`T14`, 3 frames each), `2017-03-24/26` (`W84`, 9 frames each, up to `17.7σ`), and `2018-05-11/12` (`W84`, 6 frames each; `3` oppositions, `11` obs, `2003-02-28`–`2018-05-12`, `0.209″` 2D RMS; note the author's caveat that the `2003` CFHT combined score `7.9` is only slightly above his best scrambled search `7.2`, though the `2017–2018` orbit predicts `2003` within `7″`).
 
-### 7. This project — 4 additional ITF + archival linkages (Dec 24–29, 2026, pending collaborator review)
+### 7. This project — 4 additional ITF + archival linkages (Dec 24–29, 2026)
 - **`S229424`** (`j22r94a24` in Ashton, Beaudoin & Gladman 2020, Table 3; Carme group, 4 oppositions, 33 obs, 2010–2026) — ITF tracklets: `S229424` (`2010-09-08`, `675`/`568`), `JMRDS12` (`2010-10-02`, `T14`), `j1c142b` (`2024-12-02/03`, `T09`), `j3131c5` (`2026-01-19/20/21`, `269`), plus 7 archival `2011-08-05` CFHT MegaCam (`T14`) detections.
 - **`j4c0371`** (Ananke group / Hermippe subgroup, 4 oppositions, 17 obs, 2010–2025) — 8 archival `2010-07-08` CFHT MegaCam (`T14`) detections, plus ITF tracklets: `j4c0371` (`2021-09-05/06`, `568`), `j3c115a` (`2024-12-02/03`, `T09`), `j2055c2` (`2025-12-23`, `269`).
 - **`j1c0071`** (Carme group, 4 oppositions, 12 obs, 2018–2024) — 2 archival `2018-05-11/12` DECam (`W84`) per-night stack centroids (from 8 + 6 frames), plus ITF tracklets: `j1c0071` (`2021-09-05/06`, `568`), `K705616` (`2022-08-30`, `807` — confirmed distinct from `S/2017 J 12`, separated by `138.3″` on `2022-08-30`), `j1c125a` (`2024-12-02/03`, `T09`).
@@ -182,8 +182,10 @@ The local fits use the published ICRF states as initial guesses for full-arc N-b
 - For **`j17E09a`**, **`j17W29a`**, and **`j17W59b`**, the catalog orbits and 1,000-year mean elements also incorporate additional public MPC ITF observations overlapping those tracklets (bringing their December 2026 fitted counts to `34`, `40`, and `43` observations, respectively).
 - All 66 orbits were fit locally (common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
 
-## Unreviewed Archival Extensions (Published Moons)
-The following archival precovery/recovery extensions of previously 2-opposition published moons are included provisionally in [`catalog/`](catalog/) and [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html), are **unreviewed / pending manual remeasurement**, and are **excluded from the MPC ADES submission package**:
+## Additional Archival Extensions (Published Moons)
+
+These three archival extensions have been reviewed and are considered reasonably secure. The [catalog](catalog/) and [orbit viewer](viz/jupiter_jmrd_3d_orbits.html) use the extended arcs. The additional observations remain outside the MPC ADES submission package.
+
 - **`S/2017 J 7`** (Core Ananke subgroup, `2 → 6` oppositions, `18 → 34` obs, `2003-02–2019-09`, `+16` archival CFHT/DECam obs)
 - **`S/2021 J 3`** (Core Ananke subgroup, `2 → 5` oppositions, `15 → 21` obs, `2003-12–2022-10`, `+6` archival CFHT/DECam obs)
 - **`S/2021 J 5`** (`2 → 5` oppositions, `12 → 24` obs, `2003-12–2022-10`, `+12` archival CFHT/DECam obs)

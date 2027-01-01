@@ -156,11 +156,11 @@ Local names use the earliest linked ITF observation, not an archival precovery. 
 | `S/2017 J 17` | `SK17J170` | extended | Himalia | 6 | 23 | `K705620`, `j17W39a`, `j1c145c`, `jw14930` | — | — |
 | `S/2017 J 18` | `SK17J180` | extended | Carme | 5 | 31 | `j17E35b`, `j2c056c`, `je0429a` | — | — |
 | `S/2017 J 5` | `J066S` | extended | Carme | 4 | 24 | `402a11`, `702a11` | — | — |
-| `S/2017 J 7` | `J068S` | extended | Ananke (Core Ananke) | 6 | 34 | — | — | `j17j7ar` (unreviewed archival recovery; excluded from MPC ADES) |
+| `S/2017 J 7` | `J068S` | extended | Ananke (Core Ananke) | 6 | 34 | — | — | `j17j7ar` (archival recovery; not yet in MPC ADES submission package) |
 | `S/2017 J 9` | `J070S` | extended | Ananke | 4 | 37 | `403a4`, `503b7`, `703b7` | — | — |
-| `S/2021 J 3` | `SK21J030` | extended | Ananke (Core Ananke) | 5 | 21 | — | — | `j21j3ar` (unreviewed archival recovery; excluded from MPC ADES) |
+| `S/2021 J 3` | `SK21J030` | extended | Ananke (Core Ananke) | 5 | 21 | — | — | `j21j3ar` (archival recovery; not yet in MPC ADES submission package) |
 | `S/2021 J 4` | `SK21J040` | extended | Carme | 5 | 18 | `702a23`, `j4c010b` | — | — |
-| `S/2021 J 5` | `SK21J050` | extended | Carme | 5 | 24 | — | — | `j21j5ar` (unreviewed archival recovery; excluded from MPC ADES) |
+| `S/2021 J 5` | `SK21J050` | extended | Carme | 5 | 24 | — | — | `j21j5ar` (archival recovery; not yet in MPC ADES submission package) |
 | `S/2021 J 7` | `SK21J070` | extended | Ananke (Core Ananke) | 6 | 33 | `j1c116a`, `j4c1281` | `JMRD221`, `JMRD224` | — |
 | `S/2021 J 8` | `SK21J080` | extended | Ananke (Core Ananke) | 5 | 33 | `J1wc5`, `j4c1561` | `JMRD265` | `j8t0917` (2017 Subaru HSC archival (A. Sibilev)) |
 | `Philophrosyne` | `J058S` | alias only | Pasiphae | 4 | 25 | `j17E10a` | — | — |

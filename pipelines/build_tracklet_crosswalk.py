@@ -42,9 +42,9 @@ ARCHIVAL_NOTES = {
     "j5w8417": "2017 DECam archival",
     "j5w8418": "2018 DECam archival",
     "j8t0917": "2017 Subaru HSC archival (A. Sibilev)",
-    "j17j7ar": "unreviewed archival recovery; excluded from MPC ADES",
-    "j21j3ar": "unreviewed archival recovery; excluded from MPC ADES",
-    "j21j5ar": "unreviewed archival recovery; excluded from MPC ADES",
+    "j17j7ar": "archival recovery; not yet in MPC ADES submission package",
+    "j21j3ar": "archival recovery; not yet in MPC ADES submission package",
+    "j21j5ar": "archival recovery; not yet in MPC ADES submission package",
 }
 
 SPECIAL_ITF_NOTES = {
