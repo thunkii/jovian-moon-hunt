@@ -47,17 +47,13 @@ ARCHIVAL_NOTES = {
     "j21j5ar": "unreviewed archival recovery; excluded from MPC ADES",
 }
 
-# Qualify net additions without assigning unrelated dates under reused IDs.
-JUPITER_FIT_QUALIFIERS = {
-    "jcc8sep": "2021-09-05 only",
-    "K1047c8": "2022-10-15 only",
-    "118a12": "2003 only",
-    "j3c036c": "singleton with j4c036c",
-}
-
 SPECIAL_ITF_NOTES = {
-    ("Jupiter", "JMRD251", "S85180"): "four exposures already fitted as T09",
-    ("Jupiter", "JMRD243", "S85279b"): "four exposures already fitted as T09",
+    ("Jupiter", "jcc8sep", "jcc8sep"): "2021-09-05 only",
+    ("Jupiter", "K1047c8", "K1047c8"): "2022-10-15 only",
+    ("Jupiter", "118a12", "118a12"): "2003 only",
+    ("Jupiter", "S1011322", "j3c036c"): "singleton with j4c036c",
+    ("Jupiter", "JMRD251", "S85180"): "T09 reductions used instead",
+    ("Jupiter", "JMRD243", "S85279b"): "T09 reductions used instead",
     ("Jupiter", "S/2017 J 17", "jw14930"): "",
     ("Jupiter", "S/2021 J 8", "J1wc5"): "",
     ("Saturn", "S/2019 S 32", "T09655"): "2007-01-17 only",
@@ -142,16 +138,15 @@ def add_token(
     planet: str,
     moon_name: str,
     forced_type: str | None = None,
-    forced_note: str = "",
 ) -> None:
     tok = raw_tok.strip()
     if not tok or PACKED_MPC_RE.match(tok):
         return
-    note = forced_note
+    note = ""
     if "@" in tok:
         base, qualifier = tok.split("@", 1)
         tok = base.strip()
-        if qualifier.strip() and not note:
+        if qualifier.strip():
             note = f"{qualifier.strip()} only"
     if not tok or PACKED_MPC_RE.match(tok):
         return
@@ -225,15 +220,8 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
             add_token(tokens, raw, "Jupiter", name)
         # Ensure ext_sources tags (e.g. JMRD213(+6), j5w8417(+2)) are represented too
         for raw in r["ext_sources"].split(";"):
-            tag, _, count = raw.strip().partition("(+")
-            if tag:
-                # Distinguish added ITF measurements from same-exposure aliases.
-                note = ""
-                if count and src in ("jmrd", "extra_unpublished_extended"):
-                    note = f"+{count.removesuffix(')')} fitted"
-                    if tag in JUPITER_FIT_QUALIFIERS:
-                        note += "; " + JUPITER_FIT_QUALIFIERS[tag]
-                add_token(tokens, tag, "Jupiter", name, forced_note=note)
+            tag = raw.strip().partition("(+")[0]
+            add_token(tokens, tag, "Jupiter", name)
 
         span = f"{r['date_start'][:7]}–{r['date_end'][:7]}" if r["date_start"] and r["date_end"] else ""
         moons.append({
@@ -447,8 +435,7 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         f"### External Public Candidates (`{len(j_ext)}`)",
         "",
         "Local names use the earliest linked ITF observation, not an archival precovery. "
-        "`EMv` aliases are [Skydex](../SOURCES.md) public IDs. `+N fitted` counts tracklet "
-        "positions in the joint fit, including those used instead of overlapping remeasurements.",
+        "`EMv` aliases are [Skydex](../SOURCES.md) public IDs.",
         "",
         "| Primary ID | Other Public ID(s) | Group | Opp | Obs | Date Span | Linked ITF Tracklets |",
         "|---|---|---|---:|---:|---|---|",
