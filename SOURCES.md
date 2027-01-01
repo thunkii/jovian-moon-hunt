@@ -56,7 +56,7 @@ Local names use the earliest ITF tracklet by matching observation time, excludin
 | `j4c124b` | `EMv25` | Ananke (Core Ananke) | 6 | 18 | 8362.2 | 2002-01–2024-12 | 0.140″ | 17.55 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j18W28c` | `EMv26` | Carme | 4 | 14 | 3661.7 | 2009-08–2019-09 | 0.259″ | 17.47 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c100b` | `EMv27` | Ananke (Core Ananke) | 4 | 12 | 4869.0 | 2011-08–2024-12 | 0.171″ | 18.01 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `j3135c1` | `EMv28` | Ananke | 5 | 14 | 8384.8 | 2003-02–2026-01 | 0.144″ | 17.73 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `j3135c1` | `EMv28` | Ananke (Hermippe) | 5 | 14 | 8384.8 | 2003-02–2026-01 | 0.144″ | 17.73 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c0161` | `EMv29` | Carpo | 4 | 16 | 7208.9 | 2001-12–2021-09 | 0.184″ | 17.46 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `S2911225` | `EMv30` | Carme | 4 | 15 | 5200.2 | 2010-09–2024-12 | 0.288″ | 18.14 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j3c132a` | `EMv31` | Pasiphae | 5 | 12 | 7950.2 | 2003-02–2024-12 | 0.106″ | 17.87 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
@@ -173,7 +173,7 @@ The [replacement table](data/astrometry/itf_replacements.csv) pairs each superse
 
 **Processing.** We combined nightly `trkSub` suffixes, converted UTC and coordinates to MPC80 precision and `Sr` to `r`, and kept the per-axis errors of retained measurements in `ades_uncertainties.csv`. Errors from retired stacks are not assigned to their replacements.
 
-The local fits use the published ICRF states as initial guesses for full-arc N-body correction to the catalog epoch, not the published 2017 elements as 2025 elements. The ten JMRD fits also reproduce via Stage 5 without those seeds. The report leaves `EMv29` and `EMv44` ungrouped. This catalog places both in Carpo alongside Valetudo, Carpo, `S/2018 J 4` and `JMRD210`. `EMv17`, `EMv22`, `EMv25`, `EMv27` and `EMv66` fall within the catalog’s Core Ananke mean-inclination range; `JMRD251` and `EMv28` are left without a subgroup.
+The local fits use the published ICRF states as initial guesses for full-arc N-body correction to the catalog epoch, not the published 2017 elements as 2025 elements. The ten JMRD fits also reproduce via Stage 5 without those seeds. The report leaves `EMv29` and `EMv44` ungrouped. This catalog places both in Carpo alongside Valetudo, Carpo, `S/2018 J 4` and `JMRD210`. `EMv17`, `EMv22`, `EMv25`, `EMv27` and `EMv66` fall within the catalog’s Core Ananke mean-inclination range. `EMv28` (`j3135c1`) belongs to Hermippe. `JMRD251` (`EMv39`) and `JMRD263` form the Iocaste subgroup with Iocaste.
 
 **Cautions from the reports.** The original `EMv17` and `EMv66` arcs covered only 2017–19; the joint fits extend to 2023 and 2024 respectively. `EMv40` and `EMv41` need 2018 to distinguish orbit solutions. The author’s Dec 31 notes flag `EMv44` (2003-02-28), `EMv53` (2010-10-02), `EMv60` (2019-09-01) and the first `EMv66` position on 2018-04-13. The `EMv53` stacks are replaced by `JMRDS07` positions; the other flagged measurements are retained as published.
 

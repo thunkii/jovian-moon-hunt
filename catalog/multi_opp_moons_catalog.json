@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T07:39:12",
+  "generated_at": "2027-01-01T17:28:20",
   "epoch_jdtdb": 2460676.5,
   "epoch_label": "2025-01-01 00:00 TDB",
   "counts": {
@@ -23,8 +23,9 @@
     },
     "by_subgroup": {
       "Euporie": 7,
-      "Core Ananke": 23,
-      "Hermippe": 8
+      "Core Ananke": 21,
+      "Hermippe": 9,
+      "Iocaste": 3
     },
     "single_opp_published": 0,
     "extended_published": 28,
@@ -2209,7 +2210,7 @@
       "name": "Iocaste",
       "source": "published",
       "group": "Ananke",
-      "subgroup": "Core Ananke",
+      "subgroup": "Iocaste",
       "cid": "524",
       "n_opp_pub": 7,
       "arc_days_pub": 8776.2,
@@ -2690,7 +2691,7 @@
       "name": "JMRD263",
       "source": "jmrd",
       "group": "Ananke",
-      "subgroup": "Core Ananke",
+      "subgroup": "Iocaste",
       "cid": null,
       "n_opp_pub": null,
       "arc_days_pub": null,
@@ -2820,7 +2821,7 @@
       "name": "j3135c1",
       "source": "extra_unpublished_extended",
       "group": "Ananke",
-      "subgroup": null,
+      "subgroup": "Hermippe",
       "cid": null,
       "n_opp_pub": 4,
       "arc_days_pub": 5573.8,
@@ -2867,7 +2868,7 @@
       "name": "JMRD251",
       "source": "jmrd",
       "group": "Ananke",
-      "subgroup": null,
+      "subgroup": "Iocaste",
       "cid": null,
       "n_opp_pub": null,
       "arc_days_pub": null,

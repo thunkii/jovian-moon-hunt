@@ -18,7 +18,7 @@ After initial publication, [Aditya Singh](https://github.com/adonis-singh) was a
 
 On 31 December 2026, Eric Michael Magvas [independently recovered ten JMRD candidates](https://skydex.org/jupiter-twelve-moons-longer-paths) over 16–21 years, including `JMRDS49` and the pairs `JMRD206` = `JMRD251` and `JMRD216` = `JMRD304`. That brings the JMRD catalog to **34 multi-opposition and 3 single-opposition candidates**. The new positions are in [`jmrd_recoveries.mpc`](data/astrometry/jmrd_recoveries.mpc); the original submissions are unchanged. The joint fits include 48 ITF positions across nine of these JMRDs ([tracklet breakdown](SOURCES.md#8-eric-michael-magvas--two-skydex-reports-dec-31-2026)).
 
-All of these candidates are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 26 are in the Carme group, 3 in Pasiphae, 5 in Ananke (`JMRD251` unassigned to a subgroup, `JMRD263` core Ananke, `JMRD257` Hermippe, `JMRD256` and `JMRD301` in the Euporie subgroup), 2 in the Himalia group (`JMRD223`, `JMRD218`), and 1 in the Carpo group (`JMRD210`).
+All of these candidates are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 26 are in the Carme group, 3 in Pasiphae, 5 in Ananke (`JMRD251` and `JMRD263` in Iocaste, `JMRD257` Hermippe, `JMRD256` and `JMRD301` in the Euporie subgroup), 2 in the Himalia group (`JMRD223`, `JMRD218`), and 1 in the Carpo group (`JMRD210`).
 
 The [catalog](catalog/MEAN_ELEMENTS_1000YR.md#family-summary) groups six prograde objects together as **Carpo**: Carpo, `S/2018 J 4`, Valetudo, `JMRD210`, and Magvas’s two candidates `j4c0161` (`EMv29`) and `j1c101a` (`EMv44`). Themisto remains in **Other Prograde**.
 
@@ -53,7 +53,7 @@ The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`
 | `JMRD257` | 4 | 8385.7 | 31 | 0.230″ | 0.162″ | 21.566 | 0.2548 | 150.97 | 647.0 | 17.34 | Ananke (Hermippe) | 2003-02–2026-01 |
 | `JMRD223` | 4 | 8384.8 | 27 | 0.243″ | 0.172″ | 12.155 | 0.2195 | 31.22 | 273.8 | 17.34 | Himalia | 2003-02–2026-01 |
 | `JMRD258` | 4 | 8384.7 | 23 | 0.213″ | 0.151″ | 23.887 | 0.2700 | 164.05 | 754.2 | 17.72 | Carme | 2003-02–2026-01 |
-| `JMRD251` | 8 | 8363.3 | 27 | 0.266″ | 0.188″ | 21.156 | 0.2531 | 147.31 | 628.6 | 17.24 | Ananke | 2002-01–2024-12 |
+| `JMRD251` | 8 | 8363.3 | 27 | 0.266″ | 0.188″ | 21.156 | 0.2531 | 147.31 | 628.6 | 17.24 | Ananke (Iocaste) | 2002-01–2024-12 |
 | `JMRD234` | 5 | 8363.3 | 22 | 0.121″ | 0.086″ | 23.700 | 0.2091 | 164.22 | 745.4 | 17.36 | Carme | 2002-01–2024-12 |
 | `JMRD253` | 4 | 8363.3 | 23 | 0.274″ | 0.194″ | 24.324 | 0.1967 | 165.08 | 775.0 | 18.09 | Carme | 2002-01–2024-12 |
 | `JMRD210` | 7 | 8363.3 | 28 | 0.226″ | 0.160″ | 17.900 | 0.3450 | 49.45 | 489.3 | 17.00 | Carpo | 2002-01–2024-12 |
@@ -65,7 +65,7 @@ The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`
 | `JMRD243` | 5 | 7972.2 | 17 | 0.172″ | 0.122″ | 22.850 | 0.2467 | 146.83 | 705.6 | 17.93 | Pasiphae | 2003-02–2024-12 |
 | `JMRD250` | 4 | 7972.2 | 24 | 0.229″ | 0.162″ | 23.041 | 0.2258 | 166.41 | 714.5 | 17.85 | Carme | 2003-02–2024-12 |
 | `JMRD256` | 4 | 7972.1 | 21 | 0.153″ | 0.108″ | 20.861 | 0.3334 | 145.17 | 615.6 | 17.82 | Ananke (Euporie) | 2003-02–2024-12 |
-| `JMRD263` | 4 | 7972.1 | 23 | 0.213″ | 0.151″ | 21.059 | 0.1964 | 147.79 | 624.3 | 18.34 | Ananke (Core) | 2003-02–2024-12 |
+| `JMRD263` | 4 | 7972.1 | 23 | 0.213″ | 0.151″ | 21.059 | 0.1964 | 147.79 | 624.3 | 18.34 | Ananke (Iocaste) | 2003-02–2024-12 |
 | `JMRD233` | 5 | 7971.2 | 21 | 0.173″ | 0.122″ | 22.569 | 0.2307 | 165.29 | 692.7 | 18.00 | Carme | 2003-02–2024-12 |
 | `JMRD301` | 5 | 7953.2 | 20 | 0.164″ | 0.116″ | 20.110 | 0.1839 | 144.75 | 582.6 | 17.15 | Ananke (Euporie) | 2003-02–2024-12 |
 | `JMRD306` | 5 | 7619.6 | 17 | 0.252″ | 0.178″ | 23.211 | 0.2296 | 164.04 | 722.4 | 18.06 | Carme | 2005-03–2026-01 |

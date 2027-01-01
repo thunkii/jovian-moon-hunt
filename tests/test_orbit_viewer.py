@@ -62,12 +62,13 @@ class OrbitViewerTest(unittest.TestCase):
                 self.assertEqual(m["g"], "Ananke", m["n"])
                 if m["n"] not in extra_names:
                     sg_counts[m["sg"]] += 1
-        self.assertEqual(sg_counts, {"Core Ananke": 18, "Hermippe": 6, "Euporie": 7})
-        for nm in ("Ananke", "Iocaste", "JMRD263"):
-            self.assertEqual(all_rows[nm]["sg"], "Core Ananke", nm)
+        self.assertEqual(sg_counts, {"Core Ananke": 16, "Iocaste": 3, "Hermippe": 6, "Euporie": 7})
+        self.assertEqual(all_rows["Ananke"]["sg"], "Core Ananke")
+        for nm in ("Iocaste", "JMRD251", "JMRD263"):
+            self.assertEqual(all_rows[nm]["sg"], "Iocaste", nm)
         overrides = {m["name"]: r["subgroup"] for m in self.catalog["moons"] if m["name"] in extra_names
                      for r in m.get("external_updates", []) if "subgroup" in r}
-        for nm in ("Hermippe", "JMRD257", "j4c0371", "j4c1201"):
+        for nm in ("Hermippe", "JMRD257", "j4c0371", "j4c1201", "j3135c1"):
             self.assertEqual(all_rows[nm].get("sg"), overrides.get(nm, "Hermippe"), nm)
         for nm in ("Euporie", "Orthosie", "S/2003 J 18", "S/2016 J 1", "S/2017 J 10", "JMRD256", "JMRD301"):
             self.assertEqual(all_rows[nm]["sg"], "Euporie", nm)

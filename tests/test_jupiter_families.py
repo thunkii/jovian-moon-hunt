@@ -93,6 +93,12 @@ class JupiterFamilyPlotsTest(unittest.TestCase):
                                        ['Euporie','Euporie']]) {
             assert.ok(member(byName(moon), 'Ananke') && member(byName(moon), family));
           }
+          const iocaste = group(rows, 'Iocaste');
+          assert.deepEqual(names(iocaste.filter(m => m.source !== 'Other candidates')),
+                           ['Iocaste', 'JMRD251', 'JMRD263']);
+          assert.ok(iocaste.every(m => member(m, 'Ananke') && !member(m, 'Core Ananke')));
+          const window = families.find(f => f.name === 'Iocaste').windows[0];
+          assert.ok(!fitWindow(rankSize(iocaste), ...window).error);
           assert.ok(!member(byName('Helike'), 'Euporie'));
           // Subgroup membership comes from the catalog, not an inclination cut.
           assert.ok(!member({...byName('Euporie'), subgroup: null}, 'Euporie'));

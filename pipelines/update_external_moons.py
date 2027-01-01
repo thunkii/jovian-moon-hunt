@@ -24,7 +24,9 @@ from jovian_moons.ades_input import read_candidates, mpc_line
 from jovian_moons.config import REPO_ROOT
 from jovian_moons.external_fit import fit_candidate
 from jovian_moons.long_term import compute_means, el_to_icrf
-from pipelines.external_products import CAT, EXTRA, MASTER, MEAN, UNC, ATLAS, VIEW, read_json, render
+from pipelines.external_products import (
+    ANANKE_SUBGROUPS, CAT, EXTRA, MASTER, MEAN, UNC, ATLAS, VIEW, read_json, render,
+)
 
 # Only these files can be installed. The other inputs are read-only even on --apply.
 PRODUCTS = (
@@ -263,7 +265,7 @@ def build(root, args):
         if moon["group"] not in ("Himalia", "Carpo", "Other Prograde", "Ananke", "Carme", "Pasiphae"):
             raise ValueError(f"{name}: invalid irregular group")
         if moon.get("subgroup") is not None and (moon["group"] != "Ananke"
-                or moon["subgroup"] not in ("Euporie", "Core Ananke", "Hermippe")):
+                or moon["subgroup"] not in ANANKE_SUBGROUPS):
             raise ValueError(f"{name}: invalid subgroup")
         check_orbit(moon, catalog["moons"])
         new_aliases = [a for a in aliases if a not in moon["aliases"]]

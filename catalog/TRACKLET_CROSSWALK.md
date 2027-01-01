@@ -35,14 +35,14 @@ Consolidated lookup mapping moons with linked ITF/survey tracklets, JMRD aliases
 | `JMRD242` | Carme | 4 | 35 | 2003-02–2026-02 | `J0c2`, `j006c2`, `j1067c2` | — | — |
 | `JMRD243` | Pasiphae | 5 | 17 | 2003-02–2024-12 | `S85279b` (T09 reductions used instead), `j4c114a` | — | `EMv67` |
 | `JMRD250` | Carme | 4 | 24 | 2003-02–2024-12 | `JMRDS34`, `j1c021a` | — | — |
-| `JMRD251` | Ananke | 8 | 27 | 2002-01–2024-12 | `S85180` (T09 reductions used instead), `as09c6c`, `j3c130a` | `JMRD206` | `EMv39`, `S03B008` |
+| `JMRD251` | Ananke (Iocaste) | 8 | 27 | 2002-01–2024-12 | `S85180` (T09 reductions used instead), `as09c6c`, `j3c130a` | `JMRD206` | `EMv39`, `S03B008` |
 | `JMRD252` | Carme | 4 | 27 | 2003-02–2021-09 | `j3c0161` | — | — |
 | `JMRD253` | Carme | 4 | 23 | 2002-01–2024-12 | `S85283`, `j2c122a` | — | — |
 | `JMRD256` | Ananke (Euporie) | 4 | 21 | 2003-02–2024-12 | `j2c118b`, `j4c042a` | — | — |
 | `JMRD257` | Ananke (Hermippe) | 4 | 31 | 2003-02–2026-01 | `j1c128a`, `j3135c2` | — | — |
 | `JMRD258` | Carme | 4 | 23 | 2003-02–2026-01 | `S85294b`, `j1150c8`, `j3c023a`, `j4c1111` | — | — |
 | `JMRD261` | Carme | 4 | 21 | 2002-01–2022-08 | `S85292` | `JMRD211` | — |
-| `JMRD263` | Ananke (Core Ananke) | 4 | 23 | 2003-02–2024-12 | `j1c041a` | — | — |
+| `JMRD263` | Ananke (Iocaste) | 4 | 23 | 2003-02–2024-12 | `j1c041a` | — | — |
 | `JMRD301` | Ananke (Euporie) | 5 | 20 | 2003-02–2024-12 | `j2c115a`, `j4c155b` | — | — |
 | `JMRD302` | Pasiphae | 6 | 18 | 2003-02–2022-09 | `K705508` | — | `EMv37` |
 | `JMRD303` | Carme | 5 | 15 | 2005-03–2024-12 | `j1c040a` | — | `EMv40` |
@@ -107,7 +107,7 @@ Local names use the earliest linked ITF observation, not an archival precovery. 
 | `j2139c8` | `EMv18` | Carme | 6 | 20 | 2005-03–2026-01 | `j2139c8` |
 | `j2c0091` | `EMv9` | Carme | 5 | 16 | 2010-09–2021-09 | `j2c0091` |
 | `j2c016b` | `EMv66` | Ananke (Core Ananke) | 4 | 18 | 2017-02–2024-12 | `j2c016b` |
-| `j3135c1` | `EMv28` | Ananke | 5 | 14 | 2003-02–2026-01 | `j3135c1` |
+| `j3135c1` | `EMv28` | Ananke (Hermippe) | 5 | 14 | 2003-02–2026-01 | `j3135c1` |
 | `j3c0451` | `EMv54` | Pasiphae | 6 | 16 | 2002-01–2024-12 | `j3c0451`, `j4c006a` |
 | `j3c103a` | `EMv51` | Carme | 5 | 14 | 2001-12–2024-12 | `j3c103a` |
 | `j3c132a` | `EMv31` | Pasiphae | 5 | 12 | 2003-02–2024-12 | `j3c132a` |

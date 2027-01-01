@@ -274,6 +274,7 @@ const atlas = (() => {
       const anchors = [
         ["Pasiphae", -44, -85],
         ["Ananke", 68, -70],
+        ["Iocaste", 62, -44],
         ["Hermippe", 56, -18],
         ["Euporie", 78, 17],
         ["Carme", -32, 48],
@@ -515,6 +516,7 @@ const atlas = (() => {
     group.add(new Option(l.label, l.key));
     if (l.key === "Ananke") {
       group.add(new Option("  ↳ core", "sg:Core Ananke"));
+      group.add(new Option("  ↳ Iocaste", "sg:Iocaste"));
       group.add(new Option("  ↳ Hermippe", "sg:Hermippe"));
       group.add(new Option("  ↳ Euporie", "sg:Euporie"));
     }

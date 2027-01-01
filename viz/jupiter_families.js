@@ -11,6 +11,8 @@ const families = [
   {name: 'Carpo', color: 'cyan', windows: [[1.5, Infinity]]},
   {name: 'Ananke', color: 'gold', windows: [[3, 6]]},
   {name: 'Core Ananke', color: 'orange', windows: [[3, 6]]},
+  // Include all three Iocaste members, including JMRD263 at 1.43 km.
+  {name: 'Iocaste', color: 'violet', windows: [[1, Infinity]]},
   {name: 'Hermippe', color: 'olive', windows: [[1.5, Infinity]]},
   {name: 'Euporie', color: 'green', windows: [[1.5, Infinity]]},
   {name: 'Carme', color: 'red', windows: [[3.5, 6], [2.2, 3.5]]},
@@ -18,10 +20,7 @@ const families = [
 ];
 
 function member(m, family) {
-  if (family === 'Euporie' || family === 'Core Ananke' || family === 'Hermippe') {
-    return m.group === 'Ananke' && m.subgroup === family;
-  }
-  return m.group === family;
+  return m.group === family || (m.group === 'Ananke' && m.subgroup === family);
 }
 
 function readCatalog(catalog) {

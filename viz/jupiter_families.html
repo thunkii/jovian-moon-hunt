@@ -9,7 +9,7 @@
   color-scheme: light;
   --bg:#f3f6fa; --surface:white; --ink:#12253d; --muted:#52667e; --line:#d7e0ea; --grid:#e1e8ef;
   --accent:#036a79; --soft:#e0f3f4; --fit:#d91c89;
-  --blue:#2862d7; --cyan:#008b9c; --gold:#a36f00; --orange:#da6205; --olive:#818000;
+  --blue:#2862d7; --cyan:#008b9c; --gold:#a36f00; --orange:#da6205; --olive:#818000; --violet:#7544bd;
   --green:#138153; --red:#d4364d; --slate:#556780;
 }
 @media(prefers-color-scheme:dark) {
@@ -17,7 +17,7 @@
     color-scheme:dark;
     --bg:#080f1c; --surface:#101c2d; --ink:#eff6ff; --muted:#a3b5cb; --line:#2a3b52; --grid:#25364a;
     --accent:#61e1ec; --soft:#143642; --fit:#ff82d0;
-    --blue:#77aaff; --cyan:#3ed6dc; --gold:#f0bf47; --orange:#ffa756; --olive:#c3d662;
+    --blue:#77aaff; --cyan:#3ed6dc; --gold:#f0bf47; --orange:#ffa756; --olive:#c3d662; --violet:#c5a4ff;
     --green:#56d898; --red:#ff748a; --slate:#bccce2;
   }
 }
@@ -143,7 +143,7 @@ footer {margin:16px 0}
   </section>
   <details><summary>Data, fit convention &amp; limitations</summary>
     <p>Based on K Ly’s Jovian size and V-shape plots. This page reads the <a href="../catalog/mean_elements_1000yr.json">mean-elements catalog</a> when opened. Counts and fits change with the catalog and source filters. The five families exclude regular satellites, other progrades and objects without multi-opposition means.</p>
-    <p><b>Samples.</b> Core Ananke, Hermippe and Euporie use the catalog subgroup field. All three are also included in Ananke. Carme’s two panels use the same moons with different fit intervals. CSV rows are per panel, so a moon can appear more than once.</p>
+    <p><b>Samples.</b> Core Ananke, Iocaste, Hermippe and Euporie use the catalog subgroup field. All four are also included in Ananke. Carme’s two panels use the same moons with different fit intervals. CSV rows are per panel, so a moon can appear more than once.</p>
     <p><b>Size–frequency.</b> Diameter D is in km, from measured radii where available and otherwise estimated from H<sub>V</sub> assuming geometric albedo 0.04. Rank 1 is the largest. For ties in the rounded catalog, successive ranks are plotted at the same D; the highest rank there is N(≥D). To match the reference, we fit log(rank) = b − q<sub>c</sub> log(D) by unweighted least squares using all ranks inside the inclusive limits. Blank maximum means no upper cutoff. The dashed line spans the fitted points; dotted marks show the chosen limits. Fitting requires at least three points and two distinct diameters.</p>
     <p><b>Interpretation.</b> The ± value is the formal slope standard error, not a population uncertainty. Cumulative ranks are correlated, some samples are tiny, and the fits do not correct for survey selection, linkage efficiency or uncertain diameters. These are descriptive slopes, not completeness estimates.</p>
     <p><b>V-shapes.</b> The three projections compare 1/D with 1,000-year mean semimajor axis (au), eccentricity and inclination to Jupiter’s instantaneous orbital plane. These numerical means are proxies, not formal proper elements. A V-shaped pattern alone does not establish Yarkovsky drift.</p>

@@ -12,6 +12,8 @@ from pathlib import Path
 from jovian_moons.ades import convert_mpc80_file_to_ades_psv
 from pipelines.build_ades_psv import target_specs
 
+ANANKE_SUBGROUPS = ("Euporie", "Core Ananke", "Iocaste", "Hermippe")
+
 CAT = "catalog/multi_opp_moons_catalog"
 MEAN = "catalog/mean_elements_1000yr"
 MASTER = "catalog/multi_opp_moons_astrometry.mpc"
@@ -78,7 +80,7 @@ def mean_markdown(out_j):
             continue
         summary(gname, gm)
         if gname == "Ananke":
-            for sg_name in ("Euporie", "Core Ananke", "Hermippe"):
+            for sg_name in ANANKE_SUBGROUPS:
                 sm = [r for r in gm if r.get("subgroup") == sg_name]
                 if sm:
                     summary(f"↳ {sg_name}", sm)
