@@ -118,7 +118,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
         for name in candidates:
             self.assertEqual(tracks[name]["moon_name"], name)
         self.assertEqual(sum(int(r["note"].split()[0]) for r in tracks.values()
-                             if r["note"].startswith("+")), 192)
+                             if r["note"].startswith("+")), 230)
         self.assertIn("2021-09-05 only", tracks["jcc8sep"]["note"])
         self.assertIn("2022-10-15 only", tracks["K1047c8"]["note"])
         for alias, name in {"EMv10": "S1011322", "EMv30": "S2911225", "EMv57": "S2711826",
@@ -133,7 +133,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
         recovery_ids = {r["tracklet_id"]: r["moon_name"] for r in matches}
         self.assertEqual({r["tracklet_id"] for r in matches if "already fitted" in r["note"]},
                          {"S85180", "S85279b"})
-        self.assertEqual(sum(int(r["note"].split()[0]) for r in matches if r["note"].startswith("+")), 50)
+        self.assertEqual(sum(int(r["note"].split()[0]) for r in matches if r["note"].startswith("+")), 54)
         self.assertEqual(recovery_ids, {
             "J4c8": "J4c8", "K705508": "JMRD302", "j1c010a": "JMRD203",
             "j3c130a": "JMRD251", "as09c6c": "JMRD251", "S85180": "JMRD251",

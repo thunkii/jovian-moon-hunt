@@ -58,9 +58,6 @@ JUPITER_FIT_QUALIFIERS = {
 SPECIAL_ITF_NOTES = {
     ("Jupiter", "JMRD251", "S85180"): "four exposures already fitted as T09",
     ("Jupiter", "JMRD243", "S85279b"): "four exposures already fitted as T09",
-    ("Jupiter", "JMRDS27", "JMRDS27"): "five frames already in 2010 CFHT stacks",
-    ("Jupiter", "JMRDS07", "JMRDS07"): "nine frames already in 2010 CFHT stacks",
-    ("Jupiter", "K705520", "K705520"): "both exposures already fitted as W84",
     ("Jupiter", "S/2017 J 17", "jw14930"): "",
     ("Jupiter", "S/2021 J 8", "J1wc5"): "",
     ("Saturn", "S/2019 S 32", "T09655"): "2007-01-17 only",
@@ -450,8 +447,8 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         f"### External Public Candidates (`{len(j_ext)}`)",
         "",
         "Local names use the earliest linked ITF observation, not an archival precovery. "
-        "`EMv` aliases are [Skydex](../SOURCES.md) public IDs. `+N fitted` counts additional "
-        "positions in our joint fits, excluding repeated exposures.",
+        "`EMv` aliases are [Skydex](../SOURCES.md) public IDs. `+N fitted` counts tracklet "
+        "positions in the joint fit, including those used instead of overlapping remeasurements.",
         "",
         "| Primary ID | Other Public ID(s) | Group | Opp | Obs | Date Span | Linked ITF Tracklets |",
         "|---|---|---|---:|---:|---|---|",

@@ -41,6 +41,17 @@ class ExternalUpdateTest(unittest.TestCase):
     def snapshot(self):
         return {p: ext.digest(self.root / p) for p in ext.PRODUCTS}
 
+    def test_superseded_stack_replay(self):
+        self.checkout()
+        # EMv10a: the stack reference falls between the fitted S1011322 and
+        # remaining CFHT positions, not within two seconds of either one.
+        self.table.write_text(self.header + "\nEMv10a|CCD|T14|2010-09-08T10:45:51.379Z|"
+                              "359.3404842|-1.3748736|Gaia3|||||\n")
+        args = self.args({"EMv10": {"rows": ["EMv10a"], "target": "S1011322"}}, "--apply")
+        before = self.snapshot()
+        self.assertEqual(ext.update(self.root, args), [])
+        self.assertEqual(before, self.snapshot())
+
     def test_invalid_mapping_and_untrusted_input(self):
         self.table.write_text(self.header + "\nTestA|CCD|568|2021-01-01T00:00:00Z|0|2|Gaia3|23|r|||\n")
         for spec in ({}, {"TestA": {"itf": {}, "unknown": 1}}, {"TestA": {"rows": ["TestA"]}},

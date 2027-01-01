@@ -34,19 +34,19 @@ from pipelines.build_ades_psv import target_specs
 EXTRA_PSV = "data/astrometry/extra_unpublished_moons.psv"
 CATALOG_PSV = "catalog/multi_opp_moons_astrometry.psv"
 
-# December 2026 baseline. Only the two exports containing external Jovian
+# January 2027 baseline. Only the two exports containing external Jovian
 # candidates can grow; the same sidecar uncertainties must reach both.
 EXPECTED_COUNTS = {
     "data/astrometry/additional_moon_links.psv": 281,
-    "data/astrometry/extra_unpublished_moons.psv": 1363,
+    "data/astrometry/extra_unpublished_moons.psv": 1378,
     "data/astrometry/jmrd_all_combined.psv": 804,
     "data/astrometry/jmrd_t09_linked_confirmed.psv": 67,
     "data/astrometry/outer_extra_moons.psv": 185,
     "data/astrometry/saturn_published_extensions.psv": 203,
     "data/astrometry/subaru_blind_all.psv": 79,
     "data/astrometry/uranus_published_extensions.psv": 20,
-    "data/astrometry/jmrd_recoveries.psv": 165,
-    "catalog/multi_opp_moons_astrometry.psv": 26020,
+    "data/astrometry/jmrd_recoveries.psv": 161,
+    "catalog/multi_opp_moons_astrometry.psv": 26031,
 }
 
 EXPECTED_JMRD_ENRICHED = {
@@ -64,15 +64,15 @@ EXPECTED_JMRD_ENRICHED = {
 
 EXPECTED_RMS_ROWS = {
     "data/astrometry/additional_moon_links.psv": 155,
-    "data/astrometry/extra_unpublished_moons.psv": 710,
+    "data/astrometry/extra_unpublished_moons.psv": 687,
     "data/astrometry/jmrd_all_combined.psv": 574,
     "data/astrometry/jmrd_t09_linked_confirmed.psv": 67,
     "data/astrometry/outer_extra_moons.psv": 119,
     "data/astrometry/saturn_published_extensions.psv": 75,
     "data/astrometry/subaru_blind_all.psv": 0,
     "data/astrometry/uranus_published_extensions.psv": 20,
-    "data/astrometry/jmrd_recoveries.psv": 121,
-    "catalog/multi_opp_moons_astrometry.psv": 1271,
+    "data/astrometry/jmrd_recoveries.psv": 113,
+    "catalog/multi_opp_moons_astrometry.psv": 1240,
 }
 
 EXPECTED_RMS_CORR_ROWS = {
@@ -375,7 +375,7 @@ class TestGeneratedAdesPsv(unittest.TestCase):
 
     def test_uncertainty_sidecar_count(self):
         rows = [r for r in self.sidecar if not r["source"].startswith("external_")]
-        self.assertEqual(len(rows), 1037)
+        self.assertEqual(len(rows), 1006)
         self.assertTrue(all(r["file"] == "extra_unpublished_moons.mpc" for r in self.sidecar
                             if r["source"].startswith("external_")))
         self.assertEqual(
@@ -384,8 +384,8 @@ class TestGeneratedAdesPsv(unittest.TestCase):
                 "uranus_published_extensions.mpc": 20,
                 "outer_extra_moons.mpc": 119,
                 "saturn_published_extensions.mpc": 75,
-                "extra_unpublished_moons.mpc": 710,
-                "jmrd_recoveries.mpc": 113,
+                "extra_unpublished_moons.mpc": 687,
+                "jmrd_recoveries.mpc": 105,
             },
         )
         self.assertEqual(sum(1 for r in rows if r["rmsCorr"]), 105)
@@ -393,9 +393,9 @@ class TestGeneratedAdesPsv(unittest.TestCase):
     def test_saturn_and_uranus_astcat_distributions(self):
         expected = {
             "data/astrometry/extra_unpublished_moons.psv": {
-                "Gaia3": 705,
-                "Gaia2": 404,
-                "USNOA2": 101,
+                "Gaia3": 709,
+                "Gaia2": 406,
+                "USNOA2": 110,
                 "Gaia1": 22,
                 "PS1_DR2": 7,
                 "UNK": 124,

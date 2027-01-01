@@ -16,9 +16,11 @@ In the final phase of the project, I (Maia K) used AI tools (Gemini 4 Neon, GPT-
 
 After initial publication, [Aditya Singh](https://github.com/adonis-singh) was able to recover 11 of the single-opposition and unlinked moon candidates from later archival astrometry and the ITF using AI assistance (Gemini 4 Neon; see [repo](https://github.com/adonis-singh/jovian-candidate) and [Skydex entry](https://skydex.org/jmrd258) for `JMRD258`). We subsequently recovered 3 more candidates to multi-year arcs and eliminated some as precoveries of known moons or unbound to Jupiter. Sam has since reviewed and confirmed the linkages, bringing the total count of recovered moons from 19 to 27 (of which 8->24 are multi-opposition). The Phase 1–2 combined JMRD astrometry is found in `data/astrometry/jmrd_all_combined.mpc`; additional linkage astrometry is found in `data/astrometry/additional_moon_links.mpc`. Phase 2 (new archival astrometry, 2002 timing corrections, and unlinked 2005 Subaru candidates) was submitted to the MPC on 30 December 2026. All Phase-1 and Phase-2 ADES submission files are archived in `data/mpc_submissions/`.
 
-On 31 December 2026, Eric Michael Magvas [independently recovered ten JMRD candidates](https://skydex.org/jupiter-twelve-moons-longer-paths) over 16–21 years, including `JMRDS49` and the pairs `JMRD206` = `JMRD251` and `JMRD216` = `JMRD304`. That brings the JMRD catalog to **34 multi-opposition and 3 single-opposition candidates**. The new positions are in [`jmrd_recoveries.mpc`](data/astrometry/jmrd_recoveries.mpc); the original submissions are unchanged. The joint fits include 44 additional ITF positions across nine of these JMRDs ([tracklet breakdown](SOURCES.md#8-eric-michael-magvas--two-skydex-reports-dec-31-2026)).
+On 31 December 2026, Eric Michael Magvas [independently recovered ten JMRD candidates](https://skydex.org/jupiter-twelve-moons-longer-paths) over 16–21 years, including `JMRDS49` and the pairs `JMRD206` = `JMRD251` and `JMRD216` = `JMRD304`. That brings the JMRD catalog to **34 multi-opposition and 3 single-opposition candidates**. The new positions are in [`jmrd_recoveries.mpc`](data/astrometry/jmrd_recoveries.mpc); the original submissions are unchanged. The joint fits include 48 ITF positions across nine of these JMRDs ([tracklet breakdown](SOURCES.md#8-eric-michael-magvas--two-skydex-reports-dec-31-2026)).
 
-All of these candidates are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 26 are in the Carme group, 3 in Pasiphae, 5 in Ananke (`JMRD251` unassigned to a subgroup, `JMRD263` core Ananke, `JMRD257` Hermippe, `JMRD256` and `JMRD301` in the Euporie subgroup), 2 in the Himalia group (`JMRD223`, `JMRD218`), and 1 in a newly-identified Carpo group (`JMRD210`).
+All of these candidates are tiny, with `H_v` greater than 16.5, and will likely not receive permanent names. 26 are in the Carme group, 3 in Pasiphae, 5 in Ananke (`JMRD251` unassigned to a subgroup, `JMRD263` core Ananke, `JMRD257` Hermippe, `JMRD256` and `JMRD301` in the Euporie subgroup), 2 in the Himalia group (`JMRD223`, `JMRD218`), and 1 in the Carpo group (`JMRD210`).
+
+The [catalog](catalog/MEAN_ELEMENTS_1000YR.md#family-summary) groups six prograde objects together as **Carpo**: Carpo, `S/2018 J 4`, Valetudo, `JMRD210`, and Magvas’s two candidates `j4c0161` (`EMv29`) and `j1c101a` (`EMv44`). Themisto remains in **Other Prograde**.
 
 All code and other files in this repo, excluding the supplied astrometry and family classifications, are AI-generated. They are provided for the purposes of replication, documentation, and completeness. Instructions for recreating the moon searches are given in `REPLICATION.md`.
 
@@ -44,7 +46,7 @@ The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`
 | `JMRD204` | 5 | 8776.9 | 23 | 0.343″ | 0.242″ | 22.344 | 0.3288 | 166.27 | 682.3 | 17.35 | Carme | 2002-01–2026-01 |
 | `JMRD212` | 5 | 8776.9 | 19 | 0.297″ | 0.210″ | 22.173 | 0.3415 | 162.51 | 674.5 | 17.32 | Carme | 2002-01–2026-01 |
 | `JMRD218` | 6 | 8776.9 | 20 | 0.245″ | 0.173″ | 11.779 | 0.1890 | 29.50 | 261.2 | 17.24 | Himalia | 2002-01–2026-01 |
-| `JMRD214` | 9 | 8775.9 | 25 | 0.370″ | 0.262″ | 22.990 | 0.1847 | 165.04 | 712.2 | 16.72 | Carme | 2002-01–2026-01 |
+| `JMRD214` | 9 | 8775.9 | 23 | 0.374″ | 0.265″ | 22.990 | 0.1847 | 165.04 | 712.2 | 16.74 | Carme | 2002-01–2026-01 |
 | `JMRD242` | 4 | 8414.8 | 35 | 0.388″ | 0.274″ | 22.397 | 0.2806 | 164.56 | 684.8 | 16.98 | Carme | 2003-02–2026-02 |
 | `JMRD238` | 5 | 8394.1 | 29 | 0.248″ | 0.175″ | 24.567 | 0.1907 | 166.80 | 786.6 | 17.44 | Carme | 2001-12–2024-12 |
 | `JMRD203` | 5 | 8394.0 | 19 | 0.178″ | 0.126″ | 22.465 | 0.2140 | 164.96 | 687.9 | 17.46 | Carme | 2001-12–2024-12 |
@@ -57,7 +59,7 @@ The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`
 | `JMRD210` | 7 | 8363.3 | 28 | 0.226″ | 0.160″ | 17.900 | 0.3450 | 49.45 | 489.3 | 17.00 | Carpo | 2002-01–2024-12 |
 | `JMRD304` | 5 | 8363.3 | 18 | 0.153″ | 0.108″ | 23.443 | 0.3416 | 164.46 | 733.3 | 17.54 | Carme | 2002-01–2024-12 |
 | `JMRD227` | 7 | 8362.4 | 35 | 0.360″ | 0.254″ | 23.071 | 0.2061 | 165.84 | 715.9 | 17.26 | Carme | 2002-01–2024-12 |
-| `JMRD231` | 6 | 8361.2 | 20 | 0.256″ | 0.181″ | 23.067 | 0.5030 | 154.90 | 715.7 | 17.70 | Pasiphae | 2002-01–2024-12 |
+| `JMRD231` | 6 | 8361.2 | 20 | 0.291″ | 0.206″ | 23.067 | 0.5030 | 154.90 | 715.7 | 17.68 | Pasiphae | 2002-01–2024-12 |
 | `JMRD226` | 5 | 7972.2 | 30 | 0.327″ | 0.231″ | 24.574 | 0.2744 | 166.96 | 787.0 | 17.05 | Carme | 2003-02–2024-12 |
 | `JMRD241` | 5 | 7972.2 | 26 | 0.275″ | 0.195″ | 24.110 | 0.3171 | 163.67 | 764.8 | 18.14 | Carme | 2003-02–2024-12 |
 | `JMRD243` | 5 | 7972.2 | 17 | 0.172″ | 0.122″ | 22.850 | 0.2467 | 146.83 | 705.6 | 17.93 | Pasiphae | 2003-02–2024-12 |
@@ -69,8 +71,8 @@ The orbital elements are given in the table below as of **`2025-01-01 00:00 TDB`
 | `JMRD306` | 5 | 7619.6 | 17 | 0.252″ | 0.178″ | 23.211 | 0.2296 | 164.04 | 722.4 | 18.06 | Carme | 2005-03–2026-01 |
 | `JMRD261` | 4 | 7537.0 | 21 | 0.231″ | 0.163″ | 23.803 | 0.3089 | 164.18 | 750.2 | 17.22 | Carme | 2002-01–2022-08 |
 | `JMRD303` | 5 | 7207.0 | 15 | 0.238″ | 0.168″ | 23.501 | 0.3014 | 163.38 | 736.0 | 17.75 | Carme | 2005-03–2024-12 |
-| `JMRDS49` | 6 | 7179.2 | 23 | 0.319″ | 0.226″ | 22.757 | 0.3094 | 163.24 | 701.3 | 17.58 | Carme | 2002-01–2021-09 |
-| `JMRD302` | 6 | 7129.8 | 18 | 0.197″ | 0.139″ | 23.377 | 0.4285 | 139.28 | 730.2 | 17.37 | Pasiphae | 2003-02–2022-09 |
+| `JMRDS49` | 6 | 7179.2 | 21 | 0.323″ | 0.229″ | 22.757 | 0.3094 | 163.24 | 701.3 | 17.58 | Carme | 2002-01–2021-09 |
+| `JMRD302` | 6 | 7129.8 | 18 | 0.209″ | 0.148″ | 23.377 | 0.4285 | 139.28 | 730.2 | 17.42 | Pasiphae | 2003-02–2022-09 |
 | `JMRD252` | 4 | 6788.0 | 27 | 0.262″ | 0.185″ | 23.970 | 0.1613 | 164.50 | 758.1 | 17.16 | Carme | 2003-02–2021-09 |
 | `JMRD201` | 4 | 6383.6 | 18 | 0.260″ | 0.184″ | 22.294 | 0.2157 | 165.00 | 680.0 | 17.77 | Carme | 2005-03–2022-09 |
 | `JMRD236` | 5 | 5965.9 | 33 | 0.323″ | 0.228″ | 22.706 | 0.2232 | 162.50 | 699.0 | 17.06 | Carme | 2002-01–2018-05 |

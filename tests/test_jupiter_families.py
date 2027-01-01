@@ -1,4 +1,5 @@
-"""Exercise the same plot math as the static Jovian family page, without a DOM."""
+"""Check Jovian family assignments and the static family plots without a DOM."""
+import json
 import shutil
 import subprocess
 import unittest
@@ -6,6 +7,20 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class JupiterFamilyClassificationTest(unittest.TestCase):
+    def test_carpo_refits(self):
+        from jovian_moons.dynamics import classify_group
+
+        master = json.loads((ROOT / "catalog/multi_opp_moons_catalog.json").read_text())
+        rows = {m["name"]: m for m in master["moons"]}
+        for name in ("Carpo", "S/2018 J 4", "JMRD210", "Valetudo", "j4c0161", "j1c101a", "Themisto"):
+            m = rows[name]
+            expected = "Other Prograde" if name == "Themisto" else "Carpo"
+            self.assertEqual(classify_group(m["a_mkm"], m["e"], m["i_deg"], name), expected, name)
+        # Valetudo's assignment does not expand the cut for unknown objects.
+        self.assertEqual(classify_group(18.8, 0.2, 35.2), "Other Prograde")
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js required to exercise the plot calculations")
@@ -43,23 +58,28 @@ class JupiterFamilyPlotsTest(unittest.TestCase):
           const rows = readCatalog(cat);
           const group = (data, name) => data.filter(m => member(m, name));
           const byName = name => rows.find(m => m.name === name);
-          assert.ok(!byName('Io') && !byName('Valetudo'));
+          assert.ok(!byName('Io') && !byName('Themisto'));
+          for (const name of ['Carpo', 'S/2018 J 4', 'Valetudo', 'JMRD210']) {
+            assert.ok(member(byName(name), 'Carpo'), name);
+          }
           // Unclassified progrades stay off the plots, including external candidates.
           for (const m of cat.moons.filter(m => m.group === 'Other Prograde')) {
             assert.ok(!byName(m.name));
           }
           const master = require('./catalog/multi_opp_moons_catalog.json');
-          const examples = {j4c0161:'Other Prograde', j1c101a:'Other Prograde', j4c032a:'Himalia', jw8120c:'Carme'};
+          const examples = {j4c0161:'Carpo', j1c101a:'Carpo', j4c032a:'Himalia', jw8120c:'Carme'};
           for (const [name, original] of Object.entries(examples)) {
-            const updates = master.moons.find(m => m.name === name).external_updates || [];
+            const moon = master.moons.find(m => m.name === name);
+            const updates = moon.external_updates || [];
             const family = updates.reduce((prev, r) => r.group || prev, original);
+            assert.equal(moon.group, family);
             assert.equal(cat.moons.find(m => m.name === name).group, family);
           }
           // New candidates and recoveries retain distinct source filters.
           assert.equal(byName('JMRDS49').source, 'JMRD');
           assert.equal(byName('JMRD251').source, 'JMRD');
           assert.ok(!byName('EMv11') && !byName('EMv39') && !byName('JMRD206'));
-          const fixed = {Himalia: 13, Carpo: 3, Ananke: 34, Carme: 64, Pasiphae: 25};
+          const fixed = {Himalia: 13, Carpo: 4, Ananke: 34, Carme: 64, Pasiphae: 25};
           const names = moons => moons.map(m => m.name).sort();
           for (const [name, count] of Object.entries(fixed)) {
             const plotted = group(rows, name);

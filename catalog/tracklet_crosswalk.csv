@@ -11,10 +11,10 @@ Jupiter,j1c100a,itf_tracklet,JMRD210,jmrd,Carpo,,JMRD210,7,28,
 Jupiter,j17E41b,itf_tracklet,JMRD212,jmrd,Carme,,JMRD212,5,19,
 Jupiter,j1c0121,itf_tracklet,JMRD212,jmrd,Carme,,JMRD212,5,19,
 Jupiter,j2123c5,itf_tracklet,JMRD212,jmrd,Carme,,JMRD212,5,19,
-Jupiter,S3511526,itf_tracklet,JMRD214,jmrd,Carme,,JMRD214,9,25,+4 fitted
-Jupiter,j1133c8,itf_tracklet,JMRD214,jmrd,Carme,,JMRD214,9,25,+4 fitted
-Jupiter,EMv60,public_id,JMRD214,jmrd,Carme,,JMRD214,9,25,
-Jupiter,S02B003,public_id,JMRD214,jmrd,Carme,,JMRD214,9,25,
+Jupiter,S3511526,itf_tracklet,JMRD214,jmrd,Carme,,JMRD214,9,23,+4 fitted
+Jupiter,j1133c8,itf_tracklet,JMRD214,jmrd,Carme,,JMRD214,9,23,+4 fitted
+Jupiter,EMv60,public_id,JMRD214,jmrd,Carme,,JMRD214,9,23,
+Jupiter,S02B003,public_id,JMRD214,jmrd,Carme,,JMRD214,9,23,
 Jupiter,EJc0016,itf_tracklet,JMRD218,jmrd,Himalia,,JMRD218,6,20,
 Jupiter,j2074c7,itf_tracklet,JMRD218,jmrd,Himalia,,JMRD218,6,20,
 Jupiter,j2139c3,itf_tracklet,JMRD218,jmrd,Himalia,,JMRD218,6,20,
@@ -28,7 +28,7 @@ Jupiter,JMRDS37,itf_tracklet,JMRD227,jmrd,Carme,,JMRD227,7,35,
 Jupiter,j2c1061,itf_tracklet,JMRD227,jmrd,Carme,,JMRD227,7,35,
 Jupiter,j3c103d,itf_tracklet,JMRD227,jmrd,Carme,,JMRD227,7,35,
 Jupiter,JMRD205,jmrd_alias,JMRD227,jmrd,Carme,,JMRD227,7,35,
-Jupiter,JMRDS10,itf_tracklet,JMRD231,jmrd,Pasiphae,,JMRD231,6,20,+3 fitted
+Jupiter,JMRDS10,itf_tracklet,JMRD231,jmrd,Pasiphae,,JMRD231,6,20,+5 fitted
 Jupiter,j1c137c,itf_tracklet,JMRD231,jmrd,Pasiphae,,JMRD231,6,20,+2 fitted
 Jupiter,EMv61,public_id,JMRD231,jmrd,Pasiphae,,JMRD231,6,20,
 Jupiter,S03B005,public_id,JMRD231,jmrd,Pasiphae,,JMRD231,6,20,
@@ -72,7 +72,7 @@ Jupiter,JMRD211,jmrd_alias,JMRD261,jmrd,Carme,,JMRD261,4,21,
 Jupiter,j1c041a,itf_tracklet,JMRD263,jmrd,Ananke,Core Ananke,JMRD263,4,23,
 Jupiter,j2c115a,itf_tracklet,JMRD301,jmrd,Ananke,Euporie,JMRD301,5,20,
 Jupiter,j4c155b,itf_tracklet,JMRD301,jmrd,Ananke,Euporie,JMRD301,5,20,
-Jupiter,K705508,itf_tracklet,JMRD302,jmrd,Pasiphae,,JMRD302,6,18,+2 fitted
+Jupiter,K705508,itf_tracklet,JMRD302,jmrd,Pasiphae,,JMRD302,6,18,+4 fitted
 Jupiter,EMv37,public_id,JMRD302,jmrd,Pasiphae,,JMRD302,6,18,
 Jupiter,j1c040a,itf_tracklet,JMRD303,jmrd,Carme,,JMRD303,5,15,+4 fitted
 Jupiter,EMv40,public_id,JMRD303,jmrd,Carme,,JMRD303,5,15,
@@ -82,10 +82,10 @@ Jupiter,EMv64,public_id,JMRD304,jmrd,Carme,,JMRD304,5,18,
 Jupiter,j1152c2,itf_tracklet,JMRD306,jmrd,Carme,,JMRD306,5,17,
 Jupiter,j2c042a,itf_tracklet,JMRD306,jmrd,Carme,,JMRD306,5,17,
 Jupiter,j3c7a21,itf_tracklet,JMRD306,jmrd,Carme,,JMRD306,5,17,
-Jupiter,JMRDS49,itf_tracklet,JMRDS49,jmrd,Carme,,JMRDS49,6,23,
-Jupiter,S2011225,itf_tracklet,JMRDS49,jmrd,Carme,,JMRDS49,6,23,+3 fitted
-Jupiter,j4c1101,itf_tracklet,JMRDS49,jmrd,Carme,,JMRDS49,6,23,+3 fitted
-Jupiter,EMv47,public_id,JMRDS49,jmrd,Carme,,JMRDS49,6,23,
+Jupiter,JMRDS49,itf_tracklet,JMRDS49,jmrd,Carme,,JMRDS49,6,21,
+Jupiter,S2011225,itf_tracklet,JMRDS49,jmrd,Carme,,JMRDS49,6,21,+3 fitted
+Jupiter,j4c1101,itf_tracklet,JMRDS49,jmrd,Carme,,JMRDS49,6,21,+3 fitted
+Jupiter,EMv47,public_id,JMRDS49,jmrd,Carme,,JMRDS49,6,21,
 Jupiter,JMRDS12,itf_tracklet,S229424,project_linkage,Carme,,S229424,4,33,
 Jupiter,S229424,itf_tracklet,S229424,project_linkage,Carme,,S229424,4,33,
 Jupiter,j1c142b,itf_tracklet,S229424,project_linkage,Carme,,S229424,4,33,
@@ -99,12 +99,12 @@ Jupiter,j3c115a,itf_tracklet,j4c0371,project_linkage,Ananke,Hermippe,j4c0371,4,1
 Jupiter,j4c0371,itf_tracklet,j4c0371,project_linkage,Ananke,Hermippe,j4c0371,4,17,
 Jupiter,j2140c6,itf_tracklet,jw14948,project_linkage,Carme,,jw14948,6,29,
 Jupiter,jw14948,itf_tracklet,jw14948,project_linkage,Carme,,jw14948,6,29,
-Jupiter,118a12,itf_tracklet,118a12,external_public,Carme,,118a12,6,24,+3 fitted; 2003 only
-Jupiter,LyJ1801,itf_tracklet,118a12,external_public,Carme,,118a12,6,24,+3 fitted
-Jupiter,EMv36,public_id,118a12,external_public,Carme,,118a12,6,24,
-Jupiter,EJc0059,itf_tracklet,EJc0059,external_public,Carme,,EJc0059,6,22,+6 fitted
-Jupiter,j1c110a,itf_tracklet,EJc0059,external_public,Carme,,EJc0059,6,22,+2 fitted
-Jupiter,EMv12,public_id,EJc0059,external_public,Carme,,EJc0059,6,22,
+Jupiter,118a12,itf_tracklet,118a12,external_public,Carme,,118a12,6,28,+3 fitted; 2003 only
+Jupiter,LyJ1801,itf_tracklet,118a12,external_public,Carme,,118a12,6,28,+13 fitted
+Jupiter,EMv36,public_id,118a12,external_public,Carme,,118a12,6,28,
+Jupiter,EJc0059,itf_tracklet,EJc0059,external_public,Carme,,EJc0059,6,23,+9 fitted
+Jupiter,j1c110a,itf_tracklet,EJc0059,external_public,Carme,,EJc0059,6,23,+2 fitted
+Jupiter,EMv12,public_id,EJc0059,external_public,Carme,,EJc0059,6,23,
 Jupiter,J0c6a,itf_tracklet,J0c6a,external_public,Carme,,J0c6a,6,27,
 Jupiter,K1055c5,itf_tracklet,J0c6a,external_public,Carme,,J0c6a,6,27,
 Jupiter,j1c024a,itf_tracklet,J0c6a,external_public,Carme,,J0c6a,6,27,
@@ -113,12 +113,12 @@ Jupiter,J4c8,itf_tracklet,J4c8,external_public,Carme,,J4c8,8,36,+6 fitted
 Jupiter,j4c103b,itf_tracklet,J4c8,external_public,Carme,,J4c8,8,36,
 Jupiter,EMv15,public_id,J4c8,external_public,Carme,,J4c8,8,36,
 Jupiter,JUL0005,public_id,J4c8,external_public,Carme,,J4c8,8,36,
-Jupiter,JMRDS07,itf_tracklet,JMRDS07,external_public,Carme,,JMRDS07,5,16,nine frames already in 2010 CFHT stacks
-Jupiter,j3c025a,itf_tracklet,JMRDS07,external_public,Carme,,JMRDS07,5,16,+4 fitted
-Jupiter,EMv53,public_id,JMRDS07,external_public,Carme,,JMRDS07,5,16,
-Jupiter,JMRDS27,itf_tracklet,JMRDS27,external_public,Pasiphae,,JMRDS27,7,17,five frames already in 2010 CFHT stacks
-Jupiter,j1134c1,itf_tracklet,JMRDS27,external_public,Pasiphae,,JMRDS27,7,17,+3 fitted
-Jupiter,EMv45,public_id,JMRDS27,external_public,Pasiphae,,JMRDS27,7,17,
+Jupiter,JMRDS07,itf_tracklet,JMRDS07,external_public,Carme,,JMRDS07,5,21,+9 fitted
+Jupiter,j3c025a,itf_tracklet,JMRDS07,external_public,Carme,,JMRDS07,5,21,+4 fitted
+Jupiter,EMv53,public_id,JMRDS07,external_public,Carme,,JMRDS07,5,21,
+Jupiter,JMRDS27,itf_tracklet,JMRDS27,external_public,Pasiphae,,JMRDS27,7,20,+5 fitted
+Jupiter,j1134c1,itf_tracklet,JMRDS27,external_public,Pasiphae,,JMRDS27,7,20,+3 fitted
+Jupiter,EMv45,public_id,JMRDS27,external_public,Pasiphae,,JMRDS27,7,20,
 Jupiter,K1047c8,itf_tracklet,K1047c8,external_public,Pasiphae,,K1047c8,7,20,+2 fitted; 2022-10-15 only
 Jupiter,j1c132c,itf_tracklet,K1047c8,external_public,Pasiphae,,K1047c8,7,20,+2 fitted
 Jupiter,j2116c3,itf_tracklet,K1047c8,external_public,Pasiphae,,K1047c8,7,20,+4 fitted
@@ -126,7 +126,7 @@ Jupiter,EMv50,public_id,K1047c8,external_public,Pasiphae,,K1047c8,7,20,
 Jupiter,K540424,itf_tracklet,K540424,external_public,Pasiphae,,K540424,6,20,+2 fitted
 Jupiter,j3c112a,itf_tracklet,K540424,external_public,Pasiphae,,K540424,6,20,+4 fitted
 Jupiter,EMv16,public_id,K540424,external_public,Pasiphae,,K540424,6,20,
-Jupiter,K705520,itf_tracklet,K705520,external_public,Carme,,K705520,3,10,both exposures already fitted as W84
+Jupiter,K705520,itf_tracklet,K705520,external_public,Carme,,K705520,3,10,+2 fitted
 Jupiter,EMv24,public_id,K705520,external_public,Carme,,K705520,3,10,
 Jupiter,K705622,itf_tracklet,K705622,external_public,Carme,,K705622,8,35,
 Jupiter,j1152c8,itf_tracklet,K705622,external_public,Carme,,K705622,8,35,
@@ -135,21 +135,21 @@ Jupiter,j2c046c,itf_tracklet,K705622,external_public,Carme,,K705622,8,35,
 Jupiter,J-B6419F,public_id,K705622,external_public,Carme,,K705622,8,35,
 Jupiter,S039419,itf_tracklet,S039419,external_public,Pasiphae,,S039419,4,19,
 Jupiter,j03r94a19,itf_tracklet,S039419,external_public,Pasiphae,,S039419,4,19,
-Jupiter,S1011322,itf_tracklet,S1011322,external_public,Carme,,S1011322,6,20,+1 fitted
-Jupiter,as11c7a,itf_tracklet,S1011322,external_public,Carme,,S1011322,6,20,+3 fitted
-Jupiter,j3c036c,itf_tracklet,S1011322,external_public,Carme,,S1011322,6,20,+1 fitted; singleton with j4c036c
-Jupiter,j4c036c,itf_tracklet,S1011322,external_public,Carme,,S1011322,6,20,+3 fitted
-Jupiter,EMv10,public_id,S1011322,external_public,Carme,,S1011322,6,20,
-Jupiter,S119926,itf_tracklet,S119926,external_public,Pasiphae,,S119926,5,11,+1 fitted
-Jupiter,j3c024b,itf_tracklet,S119926,external_public,Pasiphae,,S119926,5,11,+2 fitted
-Jupiter,EMv55,public_id,S119926,external_public,Pasiphae,,S119926,5,11,
-Jupiter,S2711826,itf_tracklet,S2711826,external_public,Carme,,S2711826,4,13,+1 fitted
+Jupiter,S1011322,itf_tracklet,S1011322,external_public,Carme,,S1011322,6,21,+3 fitted
+Jupiter,as11c7a,itf_tracklet,S1011322,external_public,Carme,,S1011322,6,21,+3 fitted
+Jupiter,j3c036c,itf_tracklet,S1011322,external_public,Carme,,S1011322,6,21,+1 fitted; singleton with j4c036c
+Jupiter,j4c036c,itf_tracklet,S1011322,external_public,Carme,,S1011322,6,21,+3 fitted
+Jupiter,EMv10,public_id,S1011322,external_public,Carme,,S1011322,6,21,
+Jupiter,S119926,itf_tracklet,S119926,external_public,Pasiphae,,S119926,5,13,+5 fitted
+Jupiter,j3c024b,itf_tracklet,S119926,external_public,Pasiphae,,S119926,5,13,+2 fitted
+Jupiter,EMv55,public_id,S119926,external_public,Pasiphae,,S119926,5,13,
+Jupiter,S2711826,itf_tracklet,S2711826,external_public,Carme,,S2711826,4,13,+2 fitted
 Jupiter,j3c030a,itf_tracklet,S2711826,external_public,Carme,,S2711826,4,13,+4 fitted
 Jupiter,EMv57,public_id,S2711826,external_public,Carme,,S2711826,4,13,
-Jupiter,S2911225,itf_tracklet,S2911225,external_public,Carme,,S2911225,4,15,+1 fitted
+Jupiter,S2911225,itf_tracklet,S2911225,external_public,Carme,,S2911225,4,15,+2 fitted
 Jupiter,j4c022b,itf_tracklet,S2911225,external_public,Carme,,S2911225,4,15,+4 fitted
 Jupiter,EMv30,public_id,S2911225,external_public,Carme,,S2911225,4,15,
-Jupiter,S339822,itf_tracklet,S339822,external_public,Carme,,S339822,6,18,+1 fitted
+Jupiter,S339822,itf_tracklet,S339822,external_public,Carme,,S339822,6,18,+2 fitted
 Jupiter,j1c144c,itf_tracklet,S339822,external_public,Carme,,S339822,6,18,+3 fitted
 Jupiter,j2c045d,itf_tracklet,S339822,external_public,Carme,,S339822,6,18,+2 fitted
 Jupiter,EMv49,public_id,S339822,external_public,Carme,,S339822,6,18,
@@ -218,8 +218,8 @@ Jupiter,j1c017a,itf_tracklet,j1c017a,external_public,Carme,,j1c017a,6,18,+4 fitt
 Jupiter,EMv52,public_id,j1c017a,external_public,Carme,,j1c017a,6,18,
 Jupiter,j1c034a,itf_tracklet,j1c034a,external_public,Carme,,j1c034a,4,16,+4 fitted
 Jupiter,EMv56,public_id,j1c034a,external_public,Carme,,j1c034a,4,16,
-Jupiter,j1c101a,itf_tracklet,j1c101a,external_public,Other Prograde,,j1c101a,5,10,+2 fitted
-Jupiter,EMv44,public_id,j1c101a,external_public,Other Prograde,,j1c101a,5,10,
+Jupiter,j1c101a,itf_tracklet,j1c101a,external_public,Carpo,,j1c101a,5,10,+2 fitted
+Jupiter,EMv44,public_id,j1c101a,external_public,Carpo,,j1c101a,5,10,
 Jupiter,j1c1131,itf_tracklet,j1c1131,external_public,Pasiphae,,j1c1131,4,18,+4 fitted
 Jupiter,EMv46,public_id,j1c1131,external_public,Pasiphae,,j1c1131,4,18,
 Jupiter,j1c130a,itf_tracklet,j1c130a,external_public,Carme,,j1c130a,5,16,+4 fitted
@@ -253,8 +253,8 @@ Jupiter,j4c0041,itf_tracklet,j4c0041,external_public,Carme,,j4c0041,6,19,
 Jupiter,JQ-6FCE8A2D18,public_id,j4c0041,external_public,Carme,,j4c0041,6,19,
 Jupiter,j4c005a,itf_tracklet,j4c005a,external_public,Pasiphae,,j4c005a,5,18,+4 fitted
 Jupiter,EMv20,public_id,j4c005a,external_public,Pasiphae,,j4c005a,5,18,
-Jupiter,j4c0161,itf_tracklet,j4c0161,external_public,Other Prograde,,j4c0161,4,16,+4 fitted
-Jupiter,EMv29,public_id,j4c0161,external_public,Other Prograde,,j4c0161,4,16,
+Jupiter,j4c0161,itf_tracklet,j4c0161,external_public,Carpo,,j4c0161,4,16,+4 fitted
+Jupiter,EMv29,public_id,j4c0161,external_public,Carpo,,j4c0161,4,16,
 Jupiter,j4c032a,itf_tracklet,j4c032a,external_public,Himalia,,j4c032a,6,18,+4 fitted
 Jupiter,EMv13,public_id,j4c032a,external_public,Himalia,,j4c032a,6,18,
 Jupiter,j4c036a,itf_tracklet,j4c036a,external_public,Carme,,j4c036a,4,12,+4 fitted
@@ -290,8 +290,8 @@ Jupiter,j1c1441,itf_tracklet,jcc8sep,external_public,Ananke,Core Ananke,jcc8sep,
 Jupiter,jcc8sep,itf_tracklet,jcc8sep,external_public,Ananke,Core Ananke,jcc8sep,5,22,+2 fitted; 2021-09-05 only
 Jupiter,p100010,itf_tracklet,jcc8sep,external_public,Ananke,Core Ananke,jcc8sep,5,22,+4 fitted
 Jupiter,EMv17,public_id,jcc8sep,external_public,Ananke,Core Ananke,jcc8sep,5,22,
-Jupiter,jw8120c,itf_tracklet,jw8120c,external_public,Carme,,jw8120c,6,28,
-Jupiter,EMv11,public_id,jw8120c,external_public,Carme,,jw8120c,6,28,
+Jupiter,jw8120c,itf_tracklet,jw8120c,external_public,Carme,,jw8120c,6,27,
+Jupiter,EMv11,public_id,jw8120c,external_public,Carme,,jw8120c,6,27,
 Jupiter,K705511,itf_tracklet,Dia,published_extended,Himalia,,J053S,6,44,2022-09-02 only
 Jupiter,as09c5a,itf_tracklet,Eirene,published_extended,Carme,,J057S,7,51,
 Jupiter,ast01c1,itf_tracklet,Eupheme,published_extended,Ananke,Core Ananke,J060S,4,34,

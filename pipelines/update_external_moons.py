@@ -33,7 +33,8 @@ PRODUCTS = (
     "catalog/tracklet_crosswalk.csv", "catalog/TRACKLET_CROSSWALK.md",
     "SOURCES.md", "README.md", "SUMMARY.md", "REPLICATION.md", "viz/index.html",
 )
-INPUTS = ("data/orbits/jmrd_dispositions.csv", "data/orbits/jmrd_orbits.csv", "data/orbits/jmrd_orbits.json",
+REPLACEMENTS = "data/astrometry/itf_replacements.csv"
+INPUTS = (REPLACEMENTS, "data/orbits/jmrd_dispositions.csv", "data/orbits/jmrd_orbits.csv", "data/orbits/jmrd_orbits.json",
           "data/orbits/outer_extra_moons.json", "data/orbits/known_moons_elements.json",
           "viz/template_3d.html", "viz/orbital_atlas.js")
 
@@ -202,6 +203,10 @@ def build(root, args):
     missing = {m["name"] for m in read_json(root / "data/orbits/jmrd_orbits.json") if not m["multi_year"]}
     jmrd = blocks(root / "data/astrometry/jmrd_all_combined.mpc")
     exposures = Exposures({**master, **{name: jmrd[name] for name in missing}})
+    # The reference time of a retired stack need not be an ITF exposure time.
+    # Do not reintroduce those reductions when replaying the original reports.
+    with (root / REPLACEMENTS).open(encoding="ascii", newline="") as f:
+        retired = {(r["name"], r["stn"], r["superseded_mpc_key"]) for r in csv.DictReader(f)}
     changed, uncertainties = [], []
     hashes = [digest(p) for p in args.tables]
     vector_hash = digest(args.vectors) if args.vectors else None
@@ -226,7 +231,7 @@ def build(root, args):
         additions = []
         for row in rows:
             line = mpc_line(row, name)
-            if not exposures.add(line):
+            if (name, line[77:80], line[15:56]) in retired or not exposures.add(line):
                 continue
             additions.append(line)
             if row.get("rmsRA"):

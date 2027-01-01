@@ -3,7 +3,7 @@
 This document attributes the **62 additional multi-opposition Jovian irregular moon candidates** discovered or linked by other researchers and shared publicly, plus **four additional ITF + archival linkages** found in this project (`S229424`, `j4c0371`, `j1c0071`, `jw14948`; pending collaborator review). They are included in:
 
 - **Orbit explorer (marked with squares `■`):** [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html) (both 3D Orbits and 2D Polar Atlas)
-- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) (`1428` lines, `1363` records, `66` blocks, 80-column MPC format)
+- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) (`1443` lines, `1378` records, `66` blocks, 80-column MPC format)
 - **Catalog & 1,000-yr mean elements:** [`catalog/`](catalog/) ([`multi_opp_moons_catalog.csv`](catalog/multi_opp_moons_catalog.csv), [`multi_opp_moons_catalog.json`](catalog/multi_opp_moons_catalog.json), [`mean_elements_1000yr.csv`](catalog/mean_elements_1000yr.csv), [`mean_elements_1000yr.json`](catalog/mean_elements_1000yr.json), [`MEAN_ELEMENTS_1000YR.md`](catalog/MEAN_ELEMENTS_1000YR.md))
 
 ---
@@ -34,14 +34,14 @@ Local names use the earliest ITF tracklet by matching observation time, excludin
 | `J4c8` | `JUL0005` / `EMv15` | Carme | 8 | 36 | 7206.0 | 2005-03–2024-12 | 0.281″ | 17.28 | [MoonSearch `JUL0005`](https://sso.fullnode.pro/n-sats/jul0005/) · [Skydex (E. M. Magvas)](https://skydex.org/jupiter-twelve-moons-longer-paths) |
 | `j005c5` | `JML001` (formerly `U1`) | Carme | 8 | 41 | 7128.7 | 2003-02–2022-09 | 0.212″ | 17.57 | [Skydex `JML001`](https://skydex.org/u1-jovian-link) |
 | `S039419` | `S039419` (`j03r94a19`) | Pasiphae | 4 | 19 | 5554.7 | 2003-02–2018-05 | 0.305″ | 17.73 | [Skydex (P. Friend)](https://skydex.org/jupiter-irregular-moon-candidate-2003-2011) |
-| `jw8120c` | `jw8120c` / `EMv11` | Carme | 6 | 28 | 7566.7 | 2001-12–2022-08 | 0.171″ | 17.05 | [Skydex (P. Friend)](https://skydex.org/jupiter-irregular-moon-candidate-2003-2018) · [Skydex (E. M. Magvas)](https://skydex.org/jupiter-twelve-moons-longer-paths) |
+| `jw8120c` | `jw8120c` / `EMv11` | Carme | 6 | 27 | 7566.7 | 2001-12–2022-08 | 0.172″ | 17.07 | [Skydex (P. Friend)](https://skydex.org/jupiter-irregular-moon-candidate-2003-2018) · [Skydex (E. M. Magvas)](https://skydex.org/jupiter-twelve-moons-longer-paths) |
 | `S229424` | `j22r94a24` / `JMRDS12` / `j1c142b` / `j3131c5` | Carme | 4 | 33 | 5613.8 | 2010-09–2026-01 | 0.535″ | 17.62 | This project (ITF + 2011 CFHT; pending review) |
 | `j4c0371` | `j3c115a` / `j2055c2` | Ananke (Hermippe) | 4 | 17 | 5646.7 | 2010-07–2025-12 | 0.434″ | 17.30 | This project (ITF + 2010 CFHT; pending review) |
 | `j1c0071` | `K705616` / `j1c125a` | Carme | 4 | 12 | 2398.4 | 2018-05–2024-12 | 0.182″ | 18.00 | This project (ITF + 2018 DECam; pending review) |
 | `jw14948` | `j2140c6` | Carme | 6 | 29 | 8362.7 | 2003-02–2026-01 | 0.419″ | 17.36 | This project (ITF + 2003 CFHT / 2019–2022 DECam; pending review) |
 | `j2c0091` | `EMv9` | Carme | 5 | 16 | 4016.0 | 2010-09–2021-09 | 0.252″ | 17.70 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `S1011322` | `EMv10` | Carme | 6 | 20 | 5200.2 | 2010-09–2024-12 | 0.250″ | 17.65 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `EJc0059` | `EMv12` | Carme | 6 | 22 | 7953.1 | 2003-02–2024-12 | 0.199″ | 16.99 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `S1011322` | `EMv10` | Carme | 6 | 21 | 5200.2 | 2010-09–2024-12 | 0.256″ | 17.64 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `EJc0059` | `EMv12` | Carme | 6 | 23 | 7953.1 | 2003-02–2024-12 | 0.199″ | 16.96 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c032a` | `EMv13` | Himalia | 6 | 18 | 8393.0 | 2001-12–2024-12 | 0.167″ | 17.17 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j2067c4` | `EMv14` | Carme | 5 | 20 | 8362.7 | 2003-02–2026-01 | 0.179″ | 17.32 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `K540424` | `EMv16` | Pasiphae | 6 | 20 | 8395.0 | 2001-12–2024-12 | 0.187″ | 17.31 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
@@ -52,32 +52,32 @@ Local names use the earliest ITF tracklet by matching observation time, excludin
 | `j4c1551` | `EMv21` | Pasiphae | 6 | 20 | 8395.0 | 2001-12–2024-12 | 0.152″ | 17.47 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c1121` | `EMv22` | Ananke (Core Ananke) | 4 | 14 | 4398.1 | 2009-08–2021-09 | 0.171″ | 17.67 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c116a` | `EMv23` | Carme | 4 | 14 | 4870.0 | 2011-08–2024-12 | 0.151″ | 17.52 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `K705520` | `EMv24` | Carme | 3 | 10 | 1984.9 | 2017-03–2022-08 | 0.174″ | 17.51 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `K705520` | `EMv24` | Carme | 3 | 10 | 1984.9 | 2017-03–2022-08 | 0.184″ | 17.51 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c124b` | `EMv25` | Ananke (Core Ananke) | 6 | 18 | 8362.2 | 2002-01–2024-12 | 0.140″ | 17.55 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j18W28c` | `EMv26` | Carme | 4 | 14 | 3661.7 | 2009-08–2019-09 | 0.259″ | 17.47 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c100b` | `EMv27` | Ananke (Core Ananke) | 4 | 12 | 4869.0 | 2011-08–2024-12 | 0.171″ | 18.01 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j3135c1` | `EMv28` | Ananke | 5 | 14 | 8384.8 | 2003-02–2026-01 | 0.144″ | 17.73 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `j4c0161` | `EMv29` | Other Prograde | 4 | 16 | 7208.9 | 2001-12–2021-09 | 0.184″ | 17.46 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `S2911225` | `EMv30` | Carme | 4 | 15 | 5200.2 | 2010-09–2024-12 | 0.233″ | 18.16 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `j4c0161` | `EMv29` | Carpo | 4 | 16 | 7208.9 | 2001-12–2021-09 | 0.184″ | 17.46 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `S2911225` | `EMv30` | Carme | 4 | 15 | 5200.2 | 2010-09–2024-12 | 0.288″ | 18.14 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j3c132a` | `EMv31` | Pasiphae | 5 | 12 | 7950.2 | 2003-02–2024-12 | 0.106″ | 17.87 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c119a` | `EMv32` | Carme | 5 | 14 | 5262.0 | 2010-07–2024-12 | 0.188″ | 18.03 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c113a` | `EMv33` | Carme | 6 | 14 | 7953.1 | 2003-02–2024-12 | 0.208″ | 17.64 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c036a` | `EMv34` | Carme | 4 | 12 | 7950.2 | 2003-02–2024-12 | 0.203″ | 18.02 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c105b` | `EMv35` | Carme | 6 | 14 | 8394.0 | 2001-12–2024-12 | 0.224″ | 17.63 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `118a12` | `EMv36` | Carme | 6 | 24 | 7570.6 | 2001-12–2022-09 | 0.235″ | 16.76 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `j1c101a` | `EMv44` | Other Prograde | 5 | 10 | 8362.2 | 2002-01–2024-12 | 0.160″ | 17.50 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `JMRDS27` | `EMv45` | Pasiphae | 7 | 17 | 8807.7 | 2001-12–2026-01 | 0.151″ | 17.44 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `118a12` | `EMv36` | Carme | 6 | 28 | 7570.6 | 2001-12–2022-09 | 0.268″ | 16.74 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `j1c101a` | `EMv44` | Carpo | 5 | 10 | 8362.2 | 2002-01–2024-12 | 0.160″ | 17.50 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `JMRDS27` | `EMv45` | Pasiphae | 7 | 20 | 8807.7 | 2001-12–2026-01 | 0.171″ | 17.44 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j1c1131` | `EMv46` | Pasiphae | 4 | 18 | 6765.0 | 2003-02–2021-09 | 0.139″ | 17.07 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c040a` | `EMv48` | Pasiphae | 4 | 14 | 8395.0 | 2001-12–2024-12 | 0.210″ | 17.43 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `S339822` | `EMv49` | Carme | 6 | 18 | 7207.0 | 2005-03–2024-12 | 0.249″ | 18.08 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `S339822` | `EMv49` | Carme | 6 | 18 | 7207.0 | 2005-03–2024-12 | 0.279″ | 18.14 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `K1047c8` | `EMv50` | Pasiphae | 7 | 20 | 8806.6 | 2001-12–2026-01 | 0.220″ | 17.46 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j3c103a` | `EMv51` | Carme | 5 | 14 | 8395.1 | 2001-12–2024-12 | 0.175″ | 17.91 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j1c017a` | `EMv52` | Carme | 6 | 18 | 7953.1 | 2003-02–2024-12 | 0.155″ | 17.54 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `JMRDS07` | `EMv53` | Carme | 5 | 16 | 5176.2 | 2010-10–2024-12 | 0.160″ | 17.62 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `JMRDS07` | `EMv53` | Carme | 5 | 21 | 5176.2 | 2010-10–2024-12 | 0.268″ | 17.64 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j3c0451` | `EMv54` | Pasiphae | 6 | 16 | 8362.3 | 2002-01–2024-12 | 0.190″ | 17.40 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `S119926` | `EMv55` | Pasiphae | 5 | 11 | 8392.1 | 2001-12–2024-12 | 0.246″ | 17.61 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `S119926` | `EMv55` | Pasiphae | 5 | 13 | 8392.1 | 2001-12–2024-12 | 0.263″ | 17.62 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j1c034a` | `EMv56` | Carme | 4 | 16 | 7951.2 | 2003-02–2024-12 | 0.144″ | 17.49 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `S2711826` | `EMv57` | Carme | 4 | 13 | 5200.2 | 2010-09–2024-12 | 0.326″ | 18.17 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `S2711826` | `EMv57` | Carme | 4 | 13 | 5200.2 | 2010-09–2024-12 | 0.351″ | 18.17 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j1c130a` | `EMv63` | Carme | 5 | 16 | 8363.3 | 2002-01–2024-12 | 0.244″ | 17.72 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j2c016b` | `EMv66` | Ananke (Core Ananke) | 4 | 18 | 2838.9 | 2017-02–2024-12 | 0.167″ | 17.62 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 
@@ -140,42 +140,46 @@ Local names use the earliest ITF tracklet by matching observation time, excludin
 
 ### 8. Eric Michael Magvas — two Skydex reports (Dec 31, 2026)
 
-- [41 candidate moons](https://skydex.org/jupiter-forty-one-moon-candidates) · [ADES positions, tracklets and orbits](https://github.com/dexes-org/skydex/tree/9f172ae/findings/code/jupiter-forty-one-moon-candidates). All 476 positions are included. Magvas reported 57 ITF matches as comparisons. Our joint fits include 186 of those 218 positions, plus six supplemental measurements (below).
+- [41 candidate moons](https://skydex.org/jupiter-forty-one-moon-candidates) · [ADES positions, tracklets and orbits](https://github.com/dexes-org/skydex/tree/9f172ae/findings/code/jupiter-forty-one-moon-candidates). The joint fits use **454 of 476 Magvas positions** and **230 tracklet positions**: 215 of the 218 positions from the 57 matches reported as comparisons, plus 15 supplemental measurements (below).
 - [Twelve recoveries](https://skydex.org/jupiter-twelve-moons-longer-paths) · [ADES positions, published identities and orbits](https://github.com/dexes-org/skydex/tree/51fa846/findings/code/jupiter-twelve-moons-longer-paths). Ten JMRD orbits enter the multi-opposition catalog. The two earlier candidates retain their discovery credits. `J4c8` was previously named `j4c103b` for its 2024 observations. These are candidates pending MPC review, not official designations.
 
-| Magvas | Catalog name | Other published IDs | Additional ITF matches (new positions / total) |
+| Magvas | Catalog name | Other published IDs | Additional ITF matches (tracklet positions fitted / total) |
 |---|---|---|---|
 | `EMv11` | `jw8120c` | — | — |
 | `EMv15` | `J4c8` | `JUL0005` / `j4c103b` | `J4c8` (6/6) |
-| `EMv37` | `JMRD302` | — | `K705508` (2/4) |
+| `EMv37` | `JMRD302` | — | `K705508` (4/4) |
 | `EMv38` | `JMRD203` | — | `j1c010a` (4/4) |
 | `EMv39` | `JMRD251` | `JMRD206` / `S03B008` | `j3c130a` (4/4) / `as09c6c` (3/3) / `S85180` (0/4) |
 | `EMv40` | `JMRD303` | — | `j1c040a` (4/4) |
 | `EMv41` | `JMRD201` | — | — |
 | `EMv47` | `JMRDS49` | — | `j4c1101` (3/3) / `S2011225` (3/4) |
 | `EMv60` | `JMRD214` | `S02B003` | `j1133c8` (4/4) / `S3511526` (4/4) |
-| `EMv61` | `JMRD231` | `S03B005` | `j1c137c` (2/2) / `JMRDS10` (3/5) |
+| `EMv61` | `JMRD231` | `S03B005` | `j1c137c` (2/2) / `JMRDS10` (5/5) |
 | `EMv64` | `JMRD304` | `JMRD216` | `j4c016a` (4/4) |
 | `EMv67` | `JMRD243` | — | `j4c114a` (4/4) / `S85279b` (0/4) |
 
-The last column lists 16 additional Gemini-assisted matches checked locally against the catalog orbits, separate from the 57 comparisons in Magvas’s first report. All 63 ITF positions were within 1.4″ of the pre-refit predictions. The joint fits add **50 distinct measurements**: 44 for nine JMRDs and six for `J4c8`. For 13 repeats within two seconds we retained the existing reductions, accounting for `568` versus `T09`/`T14` at Maunakea and `807` versus `W84` at Blanco. This includes all four positions each of `S85180` and `S85279b`. The catalog’s `ext_sources` records the net additions by tracklet.
+The last column lists 16 additional Gemini-assisted matches checked locally against the catalog orbits, separate from the 57 comparisons in Magvas’s first report. All 63 positions were within 1.4″ of the pre-refit predictions. The joint fits use **54 tracklet measurements**: 48 for nine JMRDs and six for `J4c8`. We retained the original JMRD `T09` measurements for the eight 2003 Subaru repeats (`S85180`, `S85279b`) and the original `T14` position for one `S2011225` repeat. The catalog’s `ext_sources` counts fitted tracklet positions, not the net increase in observations.
 
 **ITF search and joint fits for the 41 candidates.** We projected all 53 pre-update orbits against the [MPC ITF](https://minorplanetcenter.net/iau/ITF/itf.txt.gz) (2026-12-31 23:27 UTC, SHA-256 `00510a2edc7ae36104bdda1035184537de5ad69913b46f2355345b880f3cf24b`). We screened a wide field around Jupiter without a velocity cut, then calculated topocentric residuals for 64,847 observations, excluding 40 SOHO rows without spacecraft offsets. We repeated the search after fitting. We also checked earlier regional files, the project’s Dec 22 compilation and supplementary MPC observations. These are proposed linkages, not MPC identifications.
 
-- The live file adds `JMRDS27` = `EMv45` = `j1134c1` (five CFHT positions within 0.46″). All five frames already contribute to the 2010 stacks. For the 57 reported matches we excluded 29 overlapping positions using [the individual exposure times](https://github.com/dexes-org/skydex/blob/9f172ae/findings/code/jupiter-forty-one-moon-candidates/images.csv) within two seconds, not just stack midpoints. Both `K705520` frames were already included, so that orbit is unchanged.
+- The live file adds `JMRDS27` = `EMv45` = `j1134c1` (five CFHT positions within 0.46″). We use all five in place of the two overlapping Magvas stacks. We also use all nine `JMRDS07` positions, both `K705520` positions and the full `EJc0059`, `LyJ1801`, `S339822` and `S119926` matches.
 - `jcc8sep` contributes September 5, 2021 only; September 3 misses by 41″. `K1047c8` contributes October 15, 2022 only; October 16 misses by 1.9″. `118a12` refers to the 2003 observations only. The December 2024 track for `EMv66` is `j2c016b` in the current ITF, not the reused `j2c016a` label in the older compilation.
-- Three [Ashton, Beaudoin & Gladman (2020), Table A1](https://doi.org/10.3847/PSJ/abad95) CFHT matches appear in the project compilation and MPC WAMO records but not the downloaded ITF: `S1011322` = `EMv10`, `S2911225` = `EMv30`, `S2711826` = `EMv57`. Of seven positions, four overlap the published frames; we added one per object. Stacks may still be correlated.
-- The Dec 22 compilation supplies two more `j18W28c` positions (May 11–12, 2018, W84) and the isolated `j3c036c` measurement (December 3, 2024, T09). The latter completes the `j4c036c` sequence for `S1011322` and was within 0.07″ before fitting. We rejected the May 17 `jw14908` pair near `JMRDS07`: offsets near 3″ and a joint RMS of 0.88″ versus 0.16″ without it.
+- Three [Ashton, Beaudoin & Gladman (2020), Table A1](https://doi.org/10.3847/PSJ/abad95) CFHT matches appear in the project compilation and MPC WAMO records but not the downloaded ITF: `S1011322` = `EMv10`, `S2911225` = `EMv30`, `S2711826` = `EMv57`. We use all seven positions, four of which replace overlapping stack measurements.
+- The Dec 22 compilation supplies two more `j18W28c` positions (May 11–12, 2018, W84) and the isolated `j3c036c` measurement (December 3, 2024, T09). The latter completes the `j4c036c` sequence for `S1011322` and was within 0.07″ before fitting. We rejected the May 17 `jw14908` pair near `JMRDS07`: offsets near 3″ and a joint RMS of 0.88″ versus 0.16″ without it in the original screening fit.
 
-**Processing.** We combined the nightly `trkSub` suffixes, converted UTC and coordinates to MPC80 precision and `Sr` to `r`, and preserved per-axis errors in `ades_uncertainties.csv`. See the linked originals for full precision, exposure lists and stack metadata. For the twelve matches we kept existing measurements in preference to 25 remeasurements within two seconds at the same telescope (including `807`/`W84` at Blanco). Different stack midpoints can still share frames; errors need not be independent. Of 166 positions, 110 augment JMRD and 31 augment `jw8120c` and `J4c8`. The five discrepant 2003-02-12 positions for `JMRD231`/`JMRD243` were not in the combined input and are not used.
+**Choosing measurements.** When an accepted tracklet and a Magvas reduction share a frame, we use the tracklet, except for pre-2018 Sheppard astrometry, which can be offset by about 1″. This is not a general date cut: the 2010 Ashton et al. CFHT survey and JMRD measurements are distinct from Sheppard’s. We checked individual exposure times within two seconds, including `807`/`W84` at Blanco and the Maunakea `568`/`T09`/`T14` station codes, using the [first](https://github.com/dexes-org/skydex/blob/9f172ae/findings/code/jupiter-forty-one-moon-candidates/images.csv) and [second](https://github.com/dexes-org/skydex/blob/51fa846/findings/code/jupiter-twelve-moons-longer-paths/images.csv) exposure lists. A stack is dropped if any contributing frame overlaps, even when its reference time differs. Adjacent measurements may still have correlated errors.
 
-The local fits use the published ICRF states as initial guesses for full-arc N-body correction to the catalog epoch, not the published 2017 elements as 2025 elements. The ten JMRD fits also reproduce via Stage 5 without those seeds. `EMv29` and `EMv44` are ungrouped in the report and listed as Other Prograde here. `EMv17`, `EMv22`, `EMv25`, `EMv27` and `EMv66` fall within the catalog’s Core Ananke mean-inclination range; `JMRD251` and `EMv28` are left without a subgroup.
+The [replacement table](data/astrometry/itf_replacements.csv) pairs each superseded position with the fitted tracklet position(s) by station and MPC80 columns 16–56. Across both reports we removed 31 Magvas reductions (22 + 9) in favor of 51 tracklet positions; nine of those positions were already fitted. The twelve recoveries already excluded 25 repeats, so **132 of 166 Magvas positions** remain: 102 for JMRD, 16 for `jw8120c` and 14 for `J4c8`. The five disputed 2003-02-12 positions for `JMRD231`/`JMRD243` remain excluded.
 
-**Cautions from the reports.** The original `EMv17` and `EMv66` arcs covered only 2017–19; the joint fits extend to 2023 and 2024 respectively. `EMv40` and `EMv41` need 2018 to distinguish orbit solutions. The author’s Dec 31 notes flag `EMv44` (2003-02-28), `EMv53` (2010-10-02), `EMv60` (2019-09-01) and the first `EMv66` position on 2018-04-13. These measurements are retained as published.
+**Processing.** We combined nightly `trkSub` suffixes, converted UTC and coordinates to MPC80 precision and `Sr` to `r`, and kept the per-axis errors of retained measurements in `ades_uncertainties.csv`. Errors from retired stacks are not assigned to their replacements.
+
+The local fits use the published ICRF states as initial guesses for full-arc N-body correction to the catalog epoch, not the published 2017 elements as 2025 elements. The ten JMRD fits also reproduce via Stage 5 without those seeds. The report leaves `EMv29` and `EMv44` ungrouped. This catalog places both in Carpo alongside Valetudo, Carpo, `S/2018 J 4` and `JMRD210`. `EMv17`, `EMv22`, `EMv25`, `EMv27` and `EMv66` fall within the catalog’s Core Ananke mean-inclination range; `JMRD251` and `EMv28` are left without a subgroup.
+
+**Cautions from the reports.** The original `EMv17` and `EMv66` arcs covered only 2017–19; the joint fits extend to 2023 and 2024 respectively. `EMv40` and `EMv41` need 2018 to distinguish orbit solutions. The author’s Dec 31 notes flag `EMv44` (2003-02-28), `EMv53` (2010-10-02), `EMv60` (2019-09-01) and the first `EMv66` position on 2018-04-13. The `EMv53` stacks are replaced by `JMRDS07` positions; the other flagged measurements are retained as published.
 
 ## Astrometry & Fit Notes
-- [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) contains the combined astrometry for all 66 candidates under their local names (`1428` lines, `1363` non-blank 80-column MPC records across 66 blocks).
-- For **`j17E09a`**, **`j17W29a`**, and **`j17W59b`**, the catalog orbits and 1,000-year mean elements also incorporate additional public MPC ITF observations overlapping those tracklets (bringing their fitted counts to `34`, `40`, and `43` observations, respectively).
+- [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) contains the combined astrometry for all 66 candidates under their local names (`1443` lines, `1378` non-blank 80-column MPC records across 66 blocks).
+- For **`j17E09a`**, **`j17W29a`**, and **`j17W59b`**, the catalog orbits and 1,000-year mean elements also incorporate additional public MPC ITF observations overlapping those tracklets (bringing their December 2026 fitted counts to `34`, `40`, and `43` observations, respectively).
 - All 66 orbits were fit locally (common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
 
 ## Unreviewed Archival Extensions (Published Moons)

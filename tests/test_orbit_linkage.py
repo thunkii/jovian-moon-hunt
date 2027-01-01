@@ -73,7 +73,7 @@ class OrbitLinkageTest(unittest.TestCase):
         self.assertEqual(len(rows), 37)
         self.assertEqual(set(rows), {k for k, v in info.items() if v["group"]})
         self.assertEqual(sum(r["multi_year"] for r in catalog), 34)
-        self.assertEqual(sum(r["n_obs"] for r in catalog), 822)
+        self.assertEqual(sum(r["n_obs"] for r in catalog), 818)
         self.assertEqual(Counter(r["group"] for r in catalog), {"Carme": 26, "Ananke": 5, "Himalia": 2, "Carpo": 1, "Pasiphae": 3})
         for alias, primary in (("JMRD206", "JMRD251"), ("JMRD216", "JMRD304")):
             self.assertNotIn(alias, rows)
@@ -83,9 +83,9 @@ class OrbitLinkageTest(unittest.TestCase):
         # Imported ITF astrometry reaches 2026; repeated frames (including
         # alternate station codes) must not count as additional observations.
         expected = {
-            "JMRD201": (18, 4), "JMRD203": (19, 5), "JMRD214": (25, 9),
+            "JMRD201": (18, 4), "JMRD203": (19, 5), "JMRD214": (23, 9),
             "JMRD231": (20, 6), "JMRD243": (17, 5), "JMRD251": (27, 8),
-            "JMRD302": (18, 6), "JMRD303": (15, 5), "JMRD304": (18, 5), "JMRDS49": (23, 6),
+            "JMRD302": (18, 6), "JMRD303": (15, 5), "JMRD304": (18, 5), "JMRDS49": (21, 6),
         }
         self.assertEqual(set(parse_mpc80_file(ASTROMETRY_DIR / "jmrd_recoveries.mpc")), set(expected))
         self.assertEqual(rows["JMRD214"]["date_end"], "2026-01-20")

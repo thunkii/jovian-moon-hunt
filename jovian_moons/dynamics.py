@@ -39,10 +39,14 @@ EPOCH_COMMON_JD = 2460676.5  # 2025-01-01 00:00:00 TDB
 
 
 def classify_group(a_mkm, e, i_deg, name=""):
-    """Classify a Jovian moon into its standard dynamical family."""
+    """Use curated identities where available, otherwise estimate the family from the orbit."""
     if a_mkm < 2.5:
         return "Galilean" if name in ("Io", "Europa", "Ganymede", "Callisto") else "Inner"
     if i_deg < 90.0:
+        # These catalog members can fall outside the osculating Carpo box.
+        # Keep the same labels across Horizons refreshes and candidate refits.
+        if name in ("Carpo", "S/2018 J 4", "JMRD210", "Valetudo", "j4c0161", "EMv29", "j1c101a", "EMv44"):
+            return "Carpo"
         if 10.5 <= a_mkm <= 13.5 and 22.0 <= i_deg <= 34.0:
             return "Himalia"
         if 14.5 <= a_mkm <= 19.0 and i_deg >= 42.0:

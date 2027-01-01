@@ -65,7 +65,7 @@ For example, extract only the [EMv24](https://skydex.org/jupiter-forty-one-moon-
 {
   "EMv24": {
     "rows": ["EMv24a", "EMv24b", "EMv24c", "EMv24d", "EMv24e"],
-    "itf": {"K705520": "2022-08-30T04:18:20.894Z"}
+    "itf": {"K705520": "2022-08-30T04:18:20.160Z"}
   }
 }
 ```
@@ -95,6 +95,12 @@ This object is already in the catalog, so the example should report ten shared m
 - `target` is the current primary name of an existing external candidate. Supply it explicitly for new measurements, even if the new public ID is identical. This refits the master observations plus the additions. Omit `itf` if there are no new matches. If supplying new ITF IDs, include the current primary and its first matched time too. An earlier primary, a public-only candidate’s first ITF identification, a cross-source merger, or a published/JMRD recovery needs separate identity review; this command does not rename or merge catalog objects.
 - Optional `seed`: six numbers `[x,y,z,vx,vy,vz]`, Jupiter-system-relative ICRF, AU and AU/day, **JD 2460676.5 TDB**. Use if the blind search fails; it is refined against all positions. An extension otherwise starts from the previous state. `H_V` is an optional positive absolute magnitude override; otherwise use the median H–G estimate (`G=0.15`) or previous value if no usable photometry. Diameters assume 4% albedo.
 - Review automatic osculating-element family assignments against the means. Optional `group` is `Himalia`, `Carpo`, `Other Prograde`, `Ananke`, `Pasiphae` or `Carme`. Optional Ananke `subgroup` is `Core Ananke`, `Euporie`, `Hermippe` or `null`. Existing labels are retained unless overridden. Set overrides before installing: a replay with no new measurements does not change metadata.
+
+## Choosing a reduction
+
+For an exposure measured both by Magvas and in a verified ITF tracklet, use the ITF position. **Exception:** keep the better reduction for pre-2018 Sheppard astrometry, which can be off by about 1″. Check who measured the tracklet, not just the telescope or observation date. Compare every frame in a stack, not just its reference time. Omit the overlapping stack if using the tracklet. Supply the selected measurements, not both alternatives: an `itf` mapping identifies the object but does not fetch or substitute positions.
+
+The [replacement table](data/astrometry/itf_replacements.csv) prevents the December 2026 superseded stacks from re-entering on replay. For any new replacement of already fitted positions, review the affected arc and uncertainty rows separately; this importer only adds measurements.
 
 ## What gets checked and generated
 

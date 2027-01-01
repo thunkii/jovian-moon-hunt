@@ -21,12 +21,12 @@ Consolidated lookup mapping moons with linked ITF/survey tracklets, JMRD aliases
 | `JMRD208` | Carme | 4 | 19 | 2002-01–2026-01 | `j1160c2`, `j3c017a` | — | — |
 | `JMRD210` | Carpo | 7 | 28 | 2002-01–2024-12 | `K1047b2`, `j1c100a` | — | — |
 | `JMRD212` | Carme | 5 | 19 | 2002-01–2026-01 | `j17E41b`, `j1c0121`, `j2123c5` | — | — |
-| `JMRD214` | Carme | 9 | 25 | 2002-01–2026-01 | `S3511526` (+4 fitted), `j1133c8` (+4 fitted) | — | `EMv60`, `S02B003` |
+| `JMRD214` | Carme | 9 | 23 | 2002-01–2026-01 | `S3511526` (+4 fitted), `j1133c8` (+4 fitted) | — | `EMv60`, `S02B003` |
 | `JMRD218` | Himalia | 6 | 20 | 2002-01–2026-01 | `EJc0016`, `j2074c7`, `j2139c3`, `j4c016b` | — | — |
 | `JMRD223` | Himalia | 4 | 27 | 2003-02–2026-01 | `JMRDS36`, `j1c126a`, `j2160c3` | — | — |
 | `JMRD226` | Carme | 5 | 30 | 2003-02–2024-12 | `j2c041a` | — | — |
 | `JMRD227` | Carme | 7 | 35 | 2002-01–2024-12 | `J1wc1`, `JMRDS37`, `j2c1061`, `j3c103d` | `JMRD205` | — |
-| `JMRD231` | Pasiphae | 6 | 20 | 2002-01–2024-12 | `JMRDS10` (+3 fitted), `j1c137c` (+2 fitted) | — | `EMv61`, `S03B005` |
+| `JMRD231` | Pasiphae | 6 | 20 | 2002-01–2024-12 | `JMRDS10` (+5 fitted), `j1c137c` (+2 fitted) | — | `EMv61`, `S03B005` |
 | `JMRD233` | Carme | 5 | 21 | 2003-02–2024-12 | `JMRDS42`, `j3c103b` | — | — |
 | `JMRD234` | Carme | 5 | 22 | 2002-01–2024-12 | `j1c038a` | — | — |
 | `JMRD236` | Carme | 5 | 33 | 2002-01–2018-05 | `S309720`, `j30r97a20` | — | — |
@@ -44,11 +44,11 @@ Consolidated lookup mapping moons with linked ITF/survey tracklets, JMRD aliases
 | `JMRD261` | Carme | 4 | 21 | 2002-01–2022-08 | `S85292` | `JMRD211` | — |
 | `JMRD263` | Ananke (Core Ananke) | 4 | 23 | 2003-02–2024-12 | `j1c041a` | — | — |
 | `JMRD301` | Ananke (Euporie) | 5 | 20 | 2003-02–2024-12 | `j2c115a`, `j4c155b` | — | — |
-| `JMRD302` | Pasiphae | 6 | 18 | 2003-02–2022-09 | `K705508` (+2 fitted) | — | `EMv37` |
+| `JMRD302` | Pasiphae | 6 | 18 | 2003-02–2022-09 | `K705508` (+4 fitted) | — | `EMv37` |
 | `JMRD303` | Carme | 5 | 15 | 2005-03–2024-12 | `j1c040a` (+4 fitted) | — | `EMv40` |
 | `JMRD304` | Carme | 5 | 18 | 2002-01–2024-12 | `j4c016a` (+4 fitted) | `JMRD216` | `EMv64` |
 | `JMRD306` | Carme | 5 | 17 | 2005-03–2026-01 | `j1152c2`, `j2c042a`, `j3c7a21` | — | — |
-| `JMRDS49` | Carme | 6 | 23 | 2002-01–2021-09 | `JMRDS49`, `S2011225` (+3 fitted), `j4c1101` (+3 fitted) | — | `EMv47` |
+| `JMRDS49` | Carme | 6 | 21 | 2002-01–2021-09 | `JMRDS49`, `S2011225` (+3 fitted), `j4c1101` (+3 fitted) | — | `EMv47` |
 | `JMRD235` | Carme | 1 | 10 | 2003-02–2003-03 | — | — | — |
 | `JMRD237` | Carme | 1 | 8 | 2003-02–2003-02 | — | — | — |
 | `JMRD239` | Carme | 1 | 7 | 2003-02–2003-02 | — | — | — |
@@ -64,26 +64,26 @@ Consolidated lookup mapping moons with linked ITF/survey tracklets, JMRD aliases
 
 ### External Public Candidates (`62`)
 
-Local names use the earliest linked ITF observation, not an archival precovery. `EMv` aliases are [Skydex](../SOURCES.md) public IDs. `+N fitted` counts additional positions in our joint fits, excluding repeated exposures.
+Local names use the earliest linked ITF observation, not an archival precovery. `EMv` aliases are [Skydex](../SOURCES.md) public IDs. `+N fitted` counts tracklet positions in the joint fit, including those used instead of overlapping remeasurements.
 
 | Primary ID | Other Public ID(s) | Group | Opp | Obs | Date Span | Linked ITF Tracklets |
 |---|---|---|---:|---:|---|---|
-| `118a12` | `EMv36` | Carme | 6 | 24 | 2001-12–2022-09 | `118a12` (+3 fitted; 2003 only), `LyJ1801` (+3 fitted) |
-| `EJc0059` | `EMv12` | Carme | 6 | 22 | 2003-02–2024-12 | `EJc0059` (+6 fitted), `j1c110a` (+2 fitted) |
+| `118a12` | `EMv36` | Carme | 6 | 28 | 2001-12–2022-09 | `118a12` (+3 fitted; 2003 only), `LyJ1801` (+13 fitted) |
+| `EJc0059` | `EMv12` | Carme | 6 | 23 | 2003-02–2024-12 | `EJc0059` (+9 fitted), `j1c110a` (+2 fitted) |
 | `J0c6a` | `JW-174BF7` | Carme | 6 | 27 | 2002-01–2024-12 | `J0c6a`, `K1055c5`, `j1c024a` |
 | `J4c8` | `EMv15`, `JUL0005` | Carme | 8 | 36 | 2005-03–2024-12 | `J4c8` (+6 fitted), `j4c103b` |
-| `JMRDS07` | `EMv53` | Carme | 5 | 16 | 2010-10–2024-12 | `JMRDS07` (nine frames already in 2010 CFHT stacks), `j3c025a` (+4 fitted) |
-| `JMRDS27` | `EMv45` | Pasiphae | 7 | 17 | 2001-12–2026-01 | `JMRDS27` (five frames already in 2010 CFHT stacks), `j1134c1` (+3 fitted) |
+| `JMRDS07` | `EMv53` | Carme | 5 | 21 | 2010-10–2024-12 | `JMRDS07` (+9 fitted), `j3c025a` (+4 fitted) |
+| `JMRDS27` | `EMv45` | Pasiphae | 7 | 20 | 2001-12–2026-01 | `JMRDS27` (+5 fitted), `j1134c1` (+3 fitted) |
 | `K1047c8` | `EMv50` | Pasiphae | 7 | 20 | 2001-12–2026-01 | `K1047c8` (+2 fitted; 2022-10-15 only), `j1c132c` (+2 fitted), `j2116c3` (+4 fitted) |
 | `K540424` | `EMv16` | Pasiphae | 6 | 20 | 2001-12–2024-12 | `K540424` (+2 fitted), `j3c112a` (+4 fitted) |
-| `K705520` | `EMv24` | Carme | 3 | 10 | 2017-03–2022-08 | `K705520` (both exposures already fitted as W84) |
+| `K705520` | `EMv24` | Carme | 3 | 10 | 2017-03–2022-08 | `K705520` (+2 fitted) |
 | `K705622` | `J-B6419F` | Carme | 8 | 35 | 2009-09–2026-01 | `K705622`, `j1152c8`, `j1c143a`, `j2c046c` |
 | `S039419` | — | Pasiphae | 4 | 19 | 2003-02–2018-05 | `S039419`, `j03r94a19` |
-| `S1011322` | `EMv10` | Carme | 6 | 20 | 2010-09–2024-12 | `S1011322` (+1 fitted), `as11c7a` (+3 fitted), `j3c036c` (+1 fitted; singleton with j4c036c), `j4c036c` (+3 fitted) |
-| `S119926` | `EMv55` | Pasiphae | 5 | 11 | 2001-12–2024-12 | `S119926` (+1 fitted), `j3c024b` (+2 fitted) |
-| `S2711826` | `EMv57` | Carme | 4 | 13 | 2010-09–2024-12 | `S2711826` (+1 fitted), `j3c030a` (+4 fitted) |
-| `S2911225` | `EMv30` | Carme | 4 | 15 | 2010-09–2024-12 | `S2911225` (+1 fitted), `j4c022b` (+4 fitted) |
-| `S339822` | `EMv49` | Carme | 6 | 18 | 2005-03–2024-12 | `S339822` (+1 fitted), `j1c144c` (+3 fitted), `j2c045d` (+2 fitted) |
+| `S1011322` | `EMv10` | Carme | 6 | 21 | 2010-09–2024-12 | `S1011322` (+3 fitted), `as11c7a` (+3 fitted), `j3c036c` (+1 fitted; singleton with j4c036c), `j4c036c` (+3 fitted) |
+| `S119926` | `EMv55` | Pasiphae | 5 | 13 | 2001-12–2024-12 | `S119926` (+5 fitted), `j3c024b` (+2 fitted) |
+| `S2711826` | `EMv57` | Carme | 4 | 13 | 2010-09–2024-12 | `S2711826` (+2 fitted), `j3c030a` (+4 fitted) |
+| `S2911225` | `EMv30` | Carme | 4 | 15 | 2010-09–2024-12 | `S2911225` (+2 fitted), `j4c022b` (+4 fitted) |
+| `S339822` | `EMv49` | Carme | 6 | 18 | 2005-03–2024-12 | `S339822` (+2 fitted), `j1c144c` (+3 fitted), `j2c045d` (+2 fitted) |
 | `as02c2b` | `J-F303DF` | Carme | 7 | 22 | 2003-02–2026-01 | `as02c2b`, `j2139c2`, `j4c013a` |
 | `as03c1b` | `J-A4CE1C` | Carme | 6 | 22 | 2003-02–2024-12 | `as03c1b`, `j3c017b`, `j4c4sep` |
 | `as07c2b` | `MLJ03` | Carme | 9 | 39 | 2003-02–2026-01 | `as07c2b`, `j1069c4`, `j1152c3`, `j3134c1`, `j4c1241`, `j4c3sep` |
@@ -100,7 +100,7 @@ Local names use the earliest linked ITF observation, not an archival precovery. 
 | `j1c0091` | `JD-30932A4A89-B` | Carme | 6 | 37 | 2005-03–2024-12 | `j1c004a`, `j1c0091` |
 | `j1c017a` | `EMv52` | Carme | 6 | 18 | 2003-02–2024-12 | `j1c017a` (+4 fitted) |
 | `j1c034a` | `EMv56` | Carme | 4 | 16 | 2003-02–2024-12 | `j1c034a` (+4 fitted) |
-| `j1c101a` | `EMv44` | Other Prograde | 5 | 10 | 2002-01–2024-12 | `j1c101a` (+2 fitted) |
+| `j1c101a` | `EMv44` | Carpo | 5 | 10 | 2002-01–2024-12 | `j1c101a` (+2 fitted) |
 | `j1c1131` | `EMv46` | Pasiphae | 4 | 18 | 2003-02–2021-09 | `j1c1131` (+4 fitted) |
 | `j1c130a` | `EMv63` | Carme | 5 | 16 | 2002-01–2024-12 | `j1c130a` (+4 fitted) |
 | `j2067c4` | `EMv14` | Carme | 5 | 20 | 2003-02–2026-01 | `j2067c4` (+2 fitted), `j2145c8` (+4 fitted) |
@@ -114,7 +114,7 @@ Local names use the earliest linked ITF observation, not an archival precovery. 
 | `j3c139b` | — | Himalia | 4 | 22 | 2009-06–2026-01 | `j1161c4`, `j2145c1`, `j3c025z`, `j3c139b`, `j4c054b` |
 | `j4c0041` | `JQ-6FCE8A2D18` | Carme | 6 | 19 | 2003-02–2026-01 | `j2116c1`, `j3116c4`, `j4c0041` |
 | `j4c005a` | `EMv20` | Pasiphae | 5 | 18 | 2002-01–2024-12 | `j4c005a` (+4 fitted) |
-| `j4c0161` | `EMv29` | Other Prograde | 4 | 16 | 2001-12–2021-09 | `j4c0161` (+4 fitted) |
+| `j4c0161` | `EMv29` | Carpo | 4 | 16 | 2001-12–2021-09 | `j4c0161` (+4 fitted) |
 | `j4c032a` | `EMv13` | Himalia | 6 | 18 | 2001-12–2024-12 | `j4c032a` (+4 fitted) |
 | `j4c036a` | `EMv34` | Carme | 4 | 12 | 2003-02–2024-12 | `j4c036a` (+4 fitted) |
 | `j4c040a` | `EMv48` | Pasiphae | 4 | 14 | 2001-12–2024-12 | `j4c040a` (+4 fitted) |
@@ -129,7 +129,7 @@ Local names use the earliest linked ITF observation, not an archival precovery. 
 | `j4c1551` | `EMv21` | Pasiphae | 6 | 20 | 2001-12–2024-12 | `j3c039a` (+4 fitted), `j4c1551` (+4 fitted) |
 | `j4c3seb` | `J-C1C88A` | Carme | 4 | 18 | 2003-02–2026-01 | `j1151c5`, `j4c0321`, `j4c3seb` |
 | `jcc8sep` | `EMv17` | Ananke (Core Ananke) | 5 | 22 | 2017-03–2023-12 | `j1c1441` (+4 fitted), `jcc8sep` (+2 fitted; 2021-09-05 only), `p100010` (+4 fitted) |
-| `jw8120c` | `EMv11` | Carme | 6 | 28 | 2001-12–2022-08 | `jw8120c` |
+| `jw8120c` | `EMv11` | Carme | 6 | 27 | 2001-12–2022-08 | `jw8120c` |
 
 ### Published Moons with Linked Tracklets / Extensions (`33`: `28` extended + `5` with ITF aliases)
 

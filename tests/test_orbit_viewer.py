@@ -135,7 +135,7 @@ class OrbitViewerTest(unittest.TestCase):
             total_obs += m["n_obs"]
             first_ln = mpc_lines[m["mpc_first_line"] - 1]
             self.assertEqual(first_ln[:12].strip(), m["mpc_id"], m["name"])
-        self.assertEqual(total_obs - sum(m["n_obs"] for m in self.atlas["extra_moons"]), 24631)
+        self.assertEqual(total_obs - sum(m["n_obs"] for m in self.atlas["extra_moons"]), 24627)
         self.assertEqual(total_obs, cat_j["astrometry"]["observations"])
         ast_path = REPO_ROOT / "data/astrometry/extra_unpublished_moons.mpc"
         self.assertTrue(ast_path.is_file())
@@ -164,9 +164,39 @@ class OrbitViewerTest(unittest.TestCase):
 
         self.assertEqual(days("jcc8sep", "2021 09"), ["05"] * 4 + ["06"] * 2)
         self.assertEqual(days("K1047c8", "2022 10"), ["15"] * 2)
-        # Five JMRDS27 frames contribute to two stacks, not seven observations.
-        self.assertEqual(days("JMRDS27", "2010 10"), ["02", "02"])
+        # Five direct measurements instead of two overlapping stacks, never seven.
+        self.assertEqual(days("JMRDS27", "2010 10"), ["02"] * 5)
+        self.assertEqual(len(days("JMRDS07", "2010 10")), 9)
+        self.assertEqual([l[77:] for l in lines if l[:12].strip() == "K705520"
+                          and l[15:25] == "2022 08 30"], ["807", "807"])
         self.assertEqual(days("J4c8", "2010 09"), ["11"] * 3 + ["12"] * 3)
+
+    def test_itf_replacements(self):
+        root = REPO_ROOT / "data/astrometry"
+        with (root / "itf_replacements.csv").open(newline="") as f:
+            replacements = list(csv.DictReader(f))
+        with (root / "ades_uncertainties.csv").open(newline="") as f:
+            errors = {(r["desig"], r["stn"], r["mpc_key"]): r["source"] for r in csv.DictReader(f)}
+        retired = {(r["name"], r["stn"], r["superseded_mpc_key"]) for r in replacements}
+        fitted = {(r["name"], r["itf_stn"], r["fitted_mpc_key"]) for r in replacements}
+        self.assertEqual((len(retired), len(fitted)), (31, 51))
+        self.assertTrue(retired.isdisjoint(errors))
+        # Existing ITF rows from Friend keep their own errors, never the stack's.
+        self.assertEqual([errors[k] for k in fitted & errors.keys()], ["friend_jw8120c_positions_csv"] * 2)
+
+        def check_positions(*paths):
+            positions = Counter((l[:12].strip(), l[77:], l[15:56]) for p in paths
+                                for l in p.read_text().splitlines() if l)
+            self.assertTrue(retired.isdisjoint(positions))
+            self.assertTrue(all(positions[key] == 1 for key in fitted))
+            return positions
+
+        check_positions(root / "extra_unpublished_moons.mpc", root / "jmrd_recoveries.mpc")
+        master = check_positions(REPO_ROOT / "catalog/multi_opp_moons_astrometry.mpc")
+        # The 2003 Subaru repeats S85180 and S85279b retain our T09 reductions.
+        for name in ("JMRD251", "JMRD243"):
+            self.assertEqual({stn for n, stn, key in master if name == n and key.startswith("2003 02")
+                              and stn in {"T09", "568"}}, {"T09"})
 
     def test_skydex_designations_and_links(self):
         rows = {m["n"]: m for m in self.payload["extra"] + self.payload["jmrd"]}
@@ -185,7 +215,7 @@ class OrbitViewerTest(unittest.TestCase):
         self.assertEqual(len(candidates), 41)
         added = sum(r["added"] for m in self.catalog["moons"] if m["name"] in candidates
                     for r in m.get("external_updates", []))
-        self.assertEqual(sum(rows[n]["nobs"] for n in candidates), 476 + 192 + added)
+        self.assertEqual(sum(rows[n]["nobs"] for n in candidates), 454 + 230 + added)
         for name in candidates | recovered:
             m = rows[name]
             self.assertIn("mean", m, name)
