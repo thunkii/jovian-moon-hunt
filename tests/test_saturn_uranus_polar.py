@@ -402,7 +402,8 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertIn("j1c041a", jup_by["JMRD263"].get("desig", "") or jup_by["JMRD263"].get("alias", ""))
         for p in (SAT_HTML, URA_HTML, NEP_HTML):
             ptxt = p.read_text(encoding="utf-8")
-            self.assertIn('`Diameter ${m.measured ? "" : "≈ "}${m.diameter} km`', ptxt)
+            self.assertIn('`Diameter ${m.measured ? "" : "≈ "}${diameter} km`', ptxt)
+            self.assertNotIn("Radius ${", ptxt)
             for label in (
                 " / oppositions",
                 "Observational arc",

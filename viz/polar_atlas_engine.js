@@ -52,11 +52,8 @@
   }
   function diameterLabel(m) {
     if (m.diameter == null) return "Diameter unavailable";
-    if (m.radius != null && m.diameter < 20) {
-      const approx = m.measured ? "" : "≈ ";
-      return `Radius ${approx}${m.radius.toFixed(2)} km · Diameter ${approx}${m.diameter.toFixed(2)} km`;
-    }
-    return `Diameter ${m.measured ? "" : "≈ "}${m.diameter} km`;
+    const diameter = m.radius != null && m.radius < 10 ? m.diameter.toFixed(2) : m.diameter;
+    return `Diameter ${m.measured ? "" : "≈ "}${diameter} km`;
   }
   function symbolClass(extra) {
     return "moonSymbol" + (extra ? " extra" : "");
@@ -578,8 +575,7 @@
     bg.textContent = orbitLabel(m);
     const orbit = values(m);
     const sense = orbit.i >= 90 ? "Retrograde" : "Prograde";
-    const sizes = diameterLabel(m).split(" · ").map(s => s.replaceAll(" ", "\u00a0"));
-    gp.textContent = `${m.sg ? `${m.g} · ${subgroupLabel(m)}` : `${m.g} group`} · ${sense} · ${sizes.join(" · ")}`;
+    gp.textContent = `${m.sg ? `${m.g} · ${subgroupLabel(m)}` : `${m.g} group`} · ${sense} · ${diameterLabel(m).replaceAll(" ", "\u00a0")}`;
 
     lk.innerHTML = "";
     const noteParts = [];
