@@ -40,26 +40,24 @@ class SaturnUranusPolarTest(unittest.TestCase):
 
         # A tabulated whole-km diameter must not override an independent H.
         size = atlas.published_size("Saturn", "test", "Inuit", None, {"hv": 17.1, "d_km": 2}, [], {})
-        self.assertEqual((size["radius"], size["diameter"]), (1.26, 2.53))
+        self.assertEqual(size["diameter"], 2.53)
         measured = atlas.published_size("Uranus", "test", "Inner", 1.23, None, [], {})
-        self.assertEqual((measured["radius"], measured["diameter"]), (1.23, 2.46))
+        self.assertEqual(measured["diameter"], 2.46)
 
         catalog = json.loads((REPO / "catalog/outer_irregular_moons.json").read_text())
         rows = {(m["planet"], m["name"]): m for m in catalog["moons"]}
         for path, planet in ((SAT_HTML, "Saturn"), (URA_HTML, "Uranus")):
             _, raw, _ = extract_payload(path)
             for m in raw["known"] + raw["extra"]:
-                if m["radius"] >= 10:
-                    continue
-                self.assertAlmostEqual(m["radius"] * 2, m["diameter"], delta=0.01001)
-                if m["g"] in ("Inner", "Major"):
+                self.assertNotIn("radius", m)
+                if m["diameter"] >= 20 or m["g"] in ("Inner", "Major"):
                     continue
                 row = rows[planet, m["n"]]
-                self.assertEqual((m["radius"], m["diameter"]), (row["radius_km"], row["diameter_km"]))
+                self.assertEqual(m["diameter"], row["diameter_km"])
                 if not m["x"] and not m["measured"]:
                     d = 6645 * 10 ** (-m["H"] / 5)
-                    self.assertEqual((m["radius"], m["diameter"]), (round(d / 2, 2), round(d, 2)))
-        self.assertEqual(rows["Uranus", "u24108b"]["radius_km"], 3.80)
+                    self.assertEqual(m["diameter"], round(d, 2))
+        self.assertEqual(rows["Uranus", "u24108b"]["diameter_km"], 7.59)
 
     def test_atlas_counts_and_schema(self):
         cases = [
@@ -520,7 +518,8 @@ class SaturnUranusPolarTest(unittest.TestCase):
             self.assertAlmostEqual(float(cr["e"]), m["e"], places=4)
             self.assertAlmostEqual(float(cr["i_ecl_deg"]), m["i_ecl_deg"], places=2)
             self.assertEqual(cr["diameter_km"], f"{m['diameter_km']:.2f}")
-            self.assertEqual(cr["radius_km"], f"{m['radius_km']:.2f}")
+            self.assertNotIn("radius_km", m)
+            self.assertNotIn("radius_km", cr)
 
         extras = json.loads((REPO / "data/orbits/outer_extra_moons.json").read_text(encoding="utf-8"))
         ext_in_cat = {(m["planet"], m["name"]): m for m in moons if m["source"] == "extra_public"}

@@ -52,7 +52,7 @@
   }
   function diameterLabel(m) {
     if (m.diameter == null) return "Diameter unavailable";
-    const diameter = m.radius != null && m.radius < 10 ? m.diameter.toFixed(2) : m.diameter;
+    const diameter = CONFIG.slug !== "neptune" && m.diameter < 20 ? m.diameter.toFixed(2) : m.diameter;
     return `Diameter ${m.measured ? "" : "≈ "}${diameter} km`;
   }
   function symbolClass(extra) {

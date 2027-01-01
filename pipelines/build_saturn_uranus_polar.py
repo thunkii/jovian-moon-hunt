@@ -5,7 +5,6 @@ import gzip
 import json
 import math
 import re
-from decimal import Decimal, ROUND_HALF_UP
 from html import unescape
 from pathlib import Path
 
@@ -544,13 +543,6 @@ INNER_ALBEDO = {
 }
 
 
-def candidate_size(candidate):
-    # Tabulated diameters can give exact half steps (7.59 / 2 -> 3.80 km).
-    diam = candidate["diameter_km"]
-    radius = (Decimal(str(diam)) / 2).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    return dict(H=candidate["H_V"], diameter=diam, radius=float(radius), measured=False)
-
-
 def published_size(planet, name, group, rad_km, sh, pts, vec):
     """Use independent photometry instead of inverting a whole-km size."""
     measured = rad_km is not None
@@ -574,9 +566,7 @@ def published_size(planet, name, group, rad_km, sh, pts, vec):
         raise ValueError(f"Missing diameter for {planet} moon: {name}")
     if hv is None:
         hv = hv_from_diam(diam, INNER_ALBEDO.get((planet, name), 0.04))
-    # Round only at output: halving a rounded diameter can shift the last digit.
-    radius = rad_km if measured else diam / 2
-    return dict(H=hv, diameter=round(diam, 2), radius=round(radius, 2), measured=measured)
+    return dict(H=hv, diameter=round(diam, 2), measured=measured)
 
 
 def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
@@ -708,7 +698,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             n="S/2009 S 1", g="Inner", x=0,
             a=0.117, e=0.0,
             i=i_std_s1, porb=i_porb_s1, ecl=i_ecl_s1, P=0.4726,
-            diameter=diam_s1, radius=round(diam_s1 / 2, 2), measured=False,
+            diameter=diam_s1, measured=False,
             H=hv_from_diam(diam_s1, INNER_ALBEDO[("Saturn", "S/2009 S 1")]),
             eph="Sheppard", frame="equatorial", ep="2009-07-26",
             year=2009,
@@ -723,7 +713,7 @@ def build_saturn(jpl_sat, phys, shep_sat, outer_extras, vec, obs_cov):
             a=round(em["a_mean_mkm"], 4), e=round(em["e_mean"], 4),
             i=round(em["i_ecl_mean_deg"], 2), porb=round(em["i_porb_mean_deg"], 2),
             ecl=round(em["i_ecl_mean_deg"], 2), P=round(em["P_mean_days"], 2),
-            **candidate_size(c),
+            diameter=c["diameter_km"], measured=False, H=c["H_V"],
             arc=c["arc_days"], nobs=c["n_obs"], opp=c["n_opp"],
             rms=c["rms_2d_arcsec"], span=f"{c['date_start']} to {c['date_end']}",
             ep=jd_to_iso_date(c["epoch_jdtdb"]),
@@ -786,7 +776,7 @@ def ice_giant_candidates(outer_extras, planet):
             a=round(em["a_mean_mkm"], 4), e=round(em["e_mean"], 4),
             i=round(em["i_ecl_mean_deg"], 2), porb=round(em["i_porb_mean_deg"], 2),
             ecl=round(em["i_ecl_mean_deg"], 2), P=round(em["P_mean_days"], 2),
-            **candidate_size(c),
+            diameter=c["diameter_km"], measured=False, H=c["H_V"],
             arc=c["arc_days"], nobs=c["n_obs"], opp=c["n_opp"],
             rms=c["rms_2d_arcsec"],
             span=f"{c['date_start']} to {c['date_end']}",
@@ -1121,7 +1111,6 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
                 "P_days": float(m["P"]),
                 "H_V": m.get("H"),
                 "diameter_km": float(m["diameter"]),
-                "radius_km": m.get("radius", round(m["diameter"] / 2, 2)),
                 "diameter_src": "measured" if m.get("measured") else "estimated_4pct",
                 "year": m.get("year"),
                 "n_opp": m.get("opp"),
@@ -1155,7 +1144,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
     csv_cols = [
         "planet", "name", "source", "group", "subgroup", "element_type", "epoch", "ephemeris",
         "a_mkm", "e", "q_mkm", "Q_mkm", "i_ecl_deg", "i_porb_deg", "P_days",
-        "H_V", "diameter_km", "radius_km", "diameter_src", "year", "n_opp", "n_obs", "arc_days",
+        "H_V", "diameter_km", "diameter_src", "year", "n_opp", "n_obs", "arc_days",
         "date_start", "date_end", "rms_2d_arcsec", "aliases", "source_urls",
     ]
     csv_path = cat_dir / "outer_irregular_moons.csv"
@@ -1163,7 +1152,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         w = csv.DictWriter(f, fieldnames=csv_cols, extrasaction="ignore")
         w.writeheader()
         for r in rows:
-            w.writerow({**r, "diameter_km": f"{r['diameter_km']:.2f}", "radius_km": f"{r['radius_km']:.2f}"})
+            w.writerow({**r, "diameter_km": f"{r['diameter_km']:.2f}"})
 
     total_pub = sum(v["published"] for v in counts_by_planet.values())
     total_ext = sum(v["extra_public"] for v in counts_by_planet.values())
@@ -1196,7 +1185,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         f"`{counts_by_planet['Uranus']['total']}` Uranus (`{counts_by_planet['Uranus']['published']}` published + `{counts_by_planet['Uranus']['extra_public']}` extra public) · "
         f"`{counts_by_planet['Neptune']['total']}` Neptune (`{counts_by_planet['Neptune']['published']}` published + `{counts_by_planet['Neptune']['extra_public']}` extra public). Regular moons (`Major` / `Inner`) are excluded.",
         f"- **Published moons (`{total_pub}`):** Mean elements from [JPL SSD](https://ssd.jpl.nasa.gov/sats/elem/) (`ecliptic` frame; `Phoebe` Laplace) and reference sizes/discovery years from JPL SSD [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and Scott Sheppard's satellite tables. `i_porb` is the secular average inclination relative to the host planet's orbital plane. Saturn Norse subgroups (`Kari`, `Mundilfari`, `Phoebe`) follow Ashton et al. (2025, PSJ, [`10.3847/PSJ/ae1d62`](https://doi.org/10.3847/PSJ/ae1d62)), with the low-`i` ≤ 151.7° tail split at 148° into `Narvi` and `Skathi`.",
-        "- **Sizes:** `D` is diameter and `R` is radius. For published irregulars of Saturn and Uranus with reference radius below 10 km, use Sheppard’s absolute magnitude or, where absent, estimate `H_V` from MPC `SatObs.txt.gz` photometry. Sizes assume 4% geometric albedo. Two decimals indicate rounding, not measurement accuracy.",
+        "- **Diameters (`D`):** For published irregulars of Saturn and Uranus with reference diameter below 20 km, use Sheppard’s absolute magnitude or, where absent, estimate `H_V` from MPC `SatObs.txt.gz` photometry. Sizes assume 4% geometric albedo. Two decimals indicate rounding, not measurement accuracy.",
         f"- **Extra public candidates (`{total_ext}`):** N-body means from 2025-01-01 TDB (`JD 2460676.5`; {intervals}) integrated in the Sun+Inner, Jupiter, Saturn, Uranus, Neptune system (source orbits in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json); credits in [`SOURCES.md`](../SOURCES.md)).",
         "- **Machine-readable files:** [`outer_irregular_moons.csv`](outer_irregular_moons.csv) · [`outer_irregular_moons.json`](outer_irregular_moons.json)",
         "- **Extended published Saturn moons (`11`):** Five long-arc ITF precoveries — `S/2023 S 48` (`1 → 4` opp, `18` obs, `2004-12–2023-10`, `0.465″` RMS), `S/2019 S 32` (`2 → 4` opp, `28` obs, `2004-12–2023-10`, `0.589″` RMS, excluding the 6 zig-zagging `2007-01-16` lines of `T09655`), Paul Friend's Skydex precoveries for `S/2023 S 7` (`1 → 5` opp, `22` obs, `2004-12–2023-10`, `0.238″` RMS) and `S/2023 S 22` (`1 → 3` opp, `17` obs, `2004-12–2023-10`, `0.141″` RMS), and Anton Sibilev's tentative Skydex extension for `S/2023 S 23` (`1 → 3` opp, `17` obs, `2006-02–2023-10`, `0.180″` RMS; pending a 4th season) — plus six archival CFHT/MegaPrime shift-and-stack precoveries from this repo: `S/2023 S 16` (`1 → 4` opp, `17` obs, `2019-07–2023-10`, `0.226″` RMS), `S/2023 S 18` (`1 → 4` opp, `20` obs, `2019-07–2023-10`, `0.248″` RMS), `S/2023 S 32` (`1 → 3` opp, `16` obs, `2019-07–2023-10`, `0.291″` RMS), `S/2023 S 34` (`1 → 3` opp, `16` obs, `2019-07–2023-10`, `0.198″` RMS), `S/2023 S 45` (`1 → 3` opp, `16` obs, `2020-07–2023-10`, `0.265″` RMS), and `S/2023 S 46` (`1 → 2` opp, `16` obs, `2020-06–2023-10`, `0.246″` RMS). Astrometry in [`data/astrometry/saturn_published_extensions.mpc`](../data/astrometry/saturn_published_extensions.mpc); 1,000-yr N-body mean elements stored under `saturn_refits` in [`data/orbits/outer_extra_moons.json`](../data/orbits/outer_extra_moons.json).",
@@ -1228,8 +1217,8 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         "",
         f"## External Public Candidates (`{total_ext}`)",
         "",
-        "| Planet | Name | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | `R` (km) | Opp | Obs | Arc (d) | RMS | Links |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        "| Planet | Name | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | Opp | Obs | Arc (d) | RMS | Links |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for r in rows:
         if r["source"] != "extra_public":
@@ -1238,7 +1227,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
         lines.append(
             f"| {r['planet']} | `{r['name']}` | {r['group']} | {r['a_mkm']:.3f} | {r['e']:.4f} | "
             f"{r['i_ecl_deg']:.2f} | {r['i_porb_deg']:.2f} | {r['P_days']:.1f} | {r['H_V']:.2f} | "
-            f"{r['diameter_km']:.2f} | {r['radius_km']:.2f} | {r['n_opp']} | {r['n_obs']} | {r['arc_days']} | {r['rms_2d_arcsec']:.3f}″ | {link_md} |"
+            f"{r['diameter_km']:.2f} | {r['n_opp']} | {r['n_obs']} | {r['arc_days']} | {r['rms_2d_arcsec']:.3f}″ | {link_md} |"
         )
 
     for planet in ("Saturn", "Uranus", "Neptune"):
@@ -1247,8 +1236,8 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
             "",
             f"## {planet} (`{len(prows)}`)",
             "",
-            "| Name | Source | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | `R` (km) | Ephemeris / Epoch |",
-            "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+            "| Name | Source | Group | `a` (Gm) | `e` | `i_ecl` (°) | `i_porb` (°) | `P` (d) | `H_V` | `D` (km) | Ephemeris / Epoch |",
+            "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
         ]
         for r in prows:
             grp_txt = f"{r['group']} ({r['subgroup']})" if r["subgroup"] else r["group"]
@@ -1258,7 +1247,7 @@ def export_outer_irregular_catalog(sat_payload, ura_payload, nep_payload, outer_
             lines.append(
                 f"| `{r['name']}` | {src_txt} | {grp_txt} | {r['a_mkm']:.3f} | {r['e']:.4f} | "
                 f"{r['i_ecl_deg']:.2f} | {r['i_porb_deg']:.2f} | {r['P_days']:.1f} | {hv_txt} | "
-                f"{r['diameter_km']:.2f} | {r['radius_km']:.2f} | {eph_txt} |"
+                f"{r['diameter_km']:.2f} | {eph_txt} |"
             )
 
     md_path = cat_dir / "OUTER_IRREGULAR_MOONS.md"
