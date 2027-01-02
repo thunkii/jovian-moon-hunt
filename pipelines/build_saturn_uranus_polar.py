@@ -1288,7 +1288,7 @@ def main():
     sat_nav = nav_html("Saturn")
     sat_modes = (
         '<option value="i">Mean · Laplace / Ecliptic</option>'
-        '<option value="porb">Mean · Saturn plane</option>'
+        '<option value="porb">Mean · Saturn orbit plane</option>'
         '<option value="ecl">Mean · True ecliptic</option>'
     )
     sat_html = render_html(
@@ -1310,7 +1310,7 @@ def main():
     ura_nav = nav_html("Uranus")
     ura_modes = (
         '<option value="i">Mean · Laplace / Ecliptic</option>'
-        '<option value="porb">Mean · Uranus plane</option>'
+        '<option value="porb">Mean · Uranus orbit plane</option>'
         '<option value="ecl">Mean · True ecliptic</option>'
     )
     ura_html = render_html(
@@ -1332,7 +1332,7 @@ def main():
     nep_nav = nav_html("Neptune")
     nep_modes = (
         '<option value="i">Mean · Laplace / Ecliptic</option>'
-        '<option value="porb">Mean · Neptune plane</option>'
+        '<option value="porb">Mean · Neptune orbit plane</option>'
         '<option value="ecl">Mean · True ecliptic</option>'
     )
     nep_html = render_html(
