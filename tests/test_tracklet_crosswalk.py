@@ -32,8 +32,8 @@ class TrackletCrosswalkTest(unittest.TestCase):
         catalog = json.loads((REPO / "catalog/multi_opp_moons_catalog.json").read_text())
         extras = {m["name"]: m for m in catalog["moons"] if m["source"].startswith("extra_unpublished")}
         self.assertGreaterEqual(len(extras), 66)
-        self.assertEqual(len(moons), 94 + len(extras))
-        self.assertEqual(by_planet["Jupiter"], 70 + len(extras))
+        self.assertEqual(len(moons), 98 + len(extras))
+        self.assertEqual(by_planet["Jupiter"], 74 + len(extras))
         self.assertEqual(by_planet["Saturn"], 19)
         self.assertEqual(by_planet["Uranus"], 5)
 
@@ -43,7 +43,7 @@ class TrackletCrosswalkTest(unittest.TestCase):
         self.assertEqual(by_j_cat["project_linkage"], 4)
         self.assertEqual(by_j_cat["external_public"], len(extras) - 4)
         self.assertEqual(by_j_cat["published_extended"], 28)
-        self.assertEqual(by_j_cat["published"], 5)
+        self.assertEqual(by_j_cat["published"], 9)
 
         candidates = [m for m in moons if m["planet"] == "Jupiter" and
                       m["category"] in ("project_linkage", "external_public")]
@@ -66,12 +66,20 @@ class TrackletCrosswalkTest(unittest.TestCase):
             rows = list(csv.DictReader(f))
         owner_map = {(r["planet"], r["tracklet_id"]): r["moon_name"] for r in rows}
         packed_re = re.compile(r"^(?:SK\d{2}[JSU]\d{2}[0-9A-Z]|J\d{3}S)$")
+        subaru_re = re.compile(r"^S0[23]B\d{3}$")
+
+        # Subaru blind-search IDs are omitted from the crosswalk entirely
+        for r in rows:
+            self.assertNotRegex(r["tracklet_id"], subaru_re)
 
         with (REPO / "catalog/multi_opp_moons_catalog.csv").open(newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 for tok in r["aliases"].split(";"):
                     t = tok.strip().split("@", 1)[0].strip()
                     if not t or packed_re.match(t):
+                        continue
+                    if subaru_re.match(t):
+                        self.assertNotIn(("Jupiter", t), owner_map)
                         continue
                     self.assertEqual(
                         owner_map.get(("Jupiter", t)),
@@ -135,7 +143,10 @@ class TrackletCrosswalkTest(unittest.TestCase):
         self.assertNotIn("jw14908", tracks)
 
         included = {tag.split("(+")[0] for name in recovered.values() for tag in extensions[name]}
-        repeats = {r["tracklet_id"] for r in rows if r["note"] == "T09 reductions used instead"}
+        repeats = {
+            r["tracklet_id"] for r in rows
+            if r["moon_name"] in recovered.values() and r["note"] == "T09 reductions used instead"
+        }
         self.assertEqual(repeats, {"S85180", "S85279b"})
         recovery_ids = {r["tracklet_id"]: r["moon_name"] for r in rows
                         if r["id_type"] == "itf_tracklet" and r["tracklet_id"] in included | repeats}
@@ -168,9 +179,38 @@ class TrackletCrosswalkTest(unittest.TestCase):
             ("JMRD216", "Jupiter", "JMRD304", "jmrd_alias"),
             ("JMRDS49", "Jupiter", "JMRDS49", "itf_tracklet"),
             ("JMRDS07", "Jupiter", "JMRDS07", "itf_tracklet"),
-            ("S02B003", "Jupiter", "JMRD214", "public_id"),
-            ("S03B005", "Jupiter", "JMRD231", "public_id"),
-            ("S03B008", "Jupiter", "JMRD251", "public_id"),
+            # Non-S85 JMRD aliases
+            ("JMRDS40", "Jupiter", "JMRD236", "itf_tracklet"),
+            ("j2c1181", "Jupiter", "JMRD238", "itf_tracklet"),
+            ("j2049c4", "Jupiter", "JMRD212", "itf_tracklet"),
+            ("SJc0046", "Jupiter", "JMRD252", "itf_tracklet"),
+            # Sheppard 2003 S85* JMRD tracklets (T09 reductions used instead)
+            ("S85174", "Jupiter", "JMRD223", "itf_tracklet"),
+            ("S85175", "Jupiter", "JMRD226", "itf_tracklet"),
+            ("S85175b", "Jupiter", "JMRD227", "itf_tracklet"),
+            ("S85202b", "Jupiter", "JMRD236", "itf_tracklet"),
+            ("S85207b", "Jupiter", "JMRD237", "itf_tracklet"),
+            ("S85279c", "Jupiter", "JMRD242", "itf_tracklet"),
+            ("S85287", "Jupiter", "JMRD256", "itf_tracklet"),
+            ("S85294", "Jupiter", "JMRD258", "itf_tracklet"),
+            # Extended published Jupiter moons
+            ("j1149c8", "Jupiter", "S/2017 J 13", "itf_tracklet"),
+            ("j1142c2", "Jupiter", "S/2017 J 17", "itf_tracklet"),
+            ("109a30", "Jupiter", "S/2017 J 9", "itf_tracklet"),
+            ("je15246", "Jupiter", "S/2003 J 4", "itf_tracklet"),
+            ("C3wV1MT", "Jupiter", "Dia", "itf_tracklet"),
+            ("C3zc1Lc", "Jupiter", "Dia", "itf_tracklet"),
+            ("A0sW1Ms", "Jupiter", "Eirene", "itf_tracklet"),
+            ("C3zc1Oe", "Jupiter", "Eirene", "itf_tracklet"),
+            ("C3za1L4", "Jupiter", "Eupheme", "itf_tracklet"),
+            ("C3za1Iw", "Jupiter", "S/2011 J 1", "itf_tracklet"),
+            # Unextended published Jupiter moons from local ITF
+            ("C3zc1Kh", "Jupiter", "S/2017 J 6", "itf_tracklet"),
+            ("jw14908", "Jupiter", "S/2018 J 5", "itf_tracklet"),
+            ("C3za1M0", "Jupiter", "S/2010 J 1", "itf_tracklet"),
+            ("C3za1M2", "Jupiter", "Philophrosyne", "itf_tracklet"),
+            ("C3za1Oa", "Jupiter", "Ersa", "itf_tracklet"),
+            ("C3zc1KN", "Jupiter", "S/2003 J 16", "itf_tracklet"),
             ("JMRD213", "Jupiter", "S/2011 J 4", "jmrd_alias"),
             ("JMRD221", "Jupiter", "S/2021 J 7", "jmrd_alias"),
             ("JMRD224", "Jupiter", "S/2021 J 7", "jmrd_alias"),
@@ -200,6 +240,15 @@ class TrackletCrosswalkTest(unittest.TestCase):
             self.assertIn(tid, by_tid, tid)
             row = by_tid[tid]
             self.assertEqual((row["planet"], row["moon_name"], row["id_type"]), (planet, moon, id_type), tid)
+        for excluded in ("S02B003", "S03B005", "S03B008"):
+            self.assertNotIn(excluded, by_tid)
+        self.assertEqual(by_tid["SJc0046"]["note"], "2003-02-25 only")
+        self.assertEqual(by_tid["jw14908"]["note"], "2018-05-12, 2018-05-19 only")
+        for s85 in (
+            "S85174", "S85175", "S85175b", "S85180", "S85202b", "S85207b",
+            "S85279b", "S85279c", "S85283", "S85287", "S85292", "S85294", "S85294b",
+        ):
+            self.assertEqual(by_tid[s85]["note"], "T09 reductions used instead", s85)
         self.assertEqual(by_tid["J1wc5"]["note"], "")
 
 

@@ -36,7 +36,37 @@ PACKED_MPC_RE = re.compile(r"^(?:SK\d{2}[JSU]\d{2}[0-9A-Z]|J\d{3}S)$")
 JMRD_ALIAS_RE = re.compile(r"^JMRD\d+$")
 EMV_RE = re.compile(r"^EMv\d+$")
 SUBARU_PUBLIC_RE = re.compile(r"^S0[23]B\d{3}$")
+SHEPPARD_S85_RE = re.compile(r"^S85\d+[a-z]?$")
 SAT_PUBLIC_RE = re.compile(r"^S-[0-9A-F]{6}$")
+
+# Tracklets excluded from orbital fits / catalog aliases but mapped here for MPC disambiguation.
+CROSSWALK_ONLY_ITF: dict[tuple[str, str], tuple[str, ...]] = {
+    # Sheppard 2003-02-05/06 (568) JMRD repeats (T09 reductions used instead)
+    ("Jupiter", "JMRD223"): ("S85174",),
+    ("Jupiter", "JMRD226"): ("S85175",),
+    ("Jupiter", "JMRD227"): ("S85175b",),
+    ("Jupiter", "JMRD236"): ("S85202b",),
+    ("Jupiter", "JMRD237"): ("S85207b",),
+    ("Jupiter", "JMRD242"): ("S85279c",),
+    ("Jupiter", "JMRD256"): ("S85287",),
+    ("Jupiter", "JMRD258"): ("S85294",),
+    # Extended published Jupiter moons
+    ("Jupiter", "S/2017 J 13"): ("j1149c8",),
+    ("Jupiter", "S/2017 J 17"): ("j1142c2",),
+    ("Jupiter", "S/2017 J 9"): ("109a30",),
+    ("Jupiter", "S/2003 J 4"): ("je15246",),
+    ("Jupiter", "Dia"): ("C3wV1MT", "C3zc1Lc"),
+    ("Jupiter", "Eirene"): ("A0sW1Ms", "C3zc1Oe"),
+    ("Jupiter", "Eupheme"): ("C3za1L4",),
+    ("Jupiter", "S/2011 J 1"): ("C3za1Iw",),
+    # Unextended published Jupiter moons from local ITF file
+    ("Jupiter", "S/2017 J 6"): ("C3zc1Kh",),
+    ("Jupiter", "S/2018 J 5"): ("jw14908",),
+    ("Jupiter", "S/2010 J 1"): ("C3za1M0",),
+    ("Jupiter", "Philophrosyne"): ("C3za1M2",),
+    ("Jupiter", "Ersa"): ("C3za1Oa",),
+    ("Jupiter", "S/2003 J 16"): ("C3zc1KN",),
+}
 
 ARCHIVAL_NOTES = {
     "j5w8417": "2017 DECam archival",
@@ -55,6 +85,7 @@ SPECIAL_ITF_NOTES = {
     ("Jupiter", "JMRD251", "S85180"): "T09 reductions used instead",
     ("Jupiter", "JMRD243", "S85279b"): "T09 reductions used instead",
     ("Jupiter", "S/2017 J 17", "jw14930"): "",
+    ("Jupiter", "S/2018 J 5", "jw14908"): "2018-05-12, 2018-05-19 only",
     ("Jupiter", "S/2021 J 8", "J1wc5"): "",
     ("Saturn", "S/2019 S 32", "T09655"): "2007-01-17 only",
     ("Saturn", "S/2023 S 23", "S64574"): "tentative; pending 4th season",
@@ -125,7 +156,7 @@ def parse_sources_jupiter() -> tuple[dict[str, list[str]], set[str]]:
 def classify_jupiter_token(tok: str) -> str:
     if tok in ARCHIVAL_NOTES:
         return "archival_tag"
-    if EMV_RE.match(tok) or SUBARU_PUBLIC_RE.match(tok):
+    if EMV_RE.match(tok):
         return "public_id"
     if JMRD_ALIAS_RE.match(tok):
         return "jmrd_alias"
@@ -140,7 +171,7 @@ def add_token(
     forced_type: str | None = None,
 ) -> None:
     tok = raw_tok.strip()
-    if not tok or PACKED_MPC_RE.match(tok):
+    if not tok or PACKED_MPC_RE.match(tok) or SUBARU_PUBLIC_RE.match(tok):
         return
     note = ""
     if "@" in tok:
@@ -148,12 +179,14 @@ def add_token(
         tok = base.strip()
         if qualifier.strip():
             note = f"{qualifier.strip()} only"
-    if not tok or PACKED_MPC_RE.match(tok):
+    if not tok or PACKED_MPC_RE.match(tok) or SUBARU_PUBLIC_RE.match(tok):
         return
     id_type = forced_type or classify_jupiter_token(tok)
     special_key = (planet, moon_name, tok)
     if special_key in SPECIAL_ITF_NOTES:
         note = SPECIAL_ITF_NOTES[special_key]
+    elif planet == "Jupiter" and moon_name.startswith("JMRD") and SHEPPARD_S85_RE.match(tok):
+        note = "T09 reductions used instead"
     elif not note:
         note = ARCHIVAL_NOTES.get(tok, "")
     if tok in store:
@@ -196,7 +229,11 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
         j_rows = list(csv.DictReader(f))
     for r in j_rows:
         src = r["source"]
-        has_links = bool(r["aliases"].strip() or r["ext_sources"].strip())
+        has_links = bool(
+            r["aliases"].strip()
+            or r["ext_sources"].strip()
+            or ("Jupiter", r["name"]) in CROSSWALK_ONLY_ITF
+        )
         if src == "published" and not has_links:
             continue
         name = r["name"]
@@ -222,6 +259,8 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
         for raw in r["ext_sources"].split(";"):
             tag = raw.strip().partition("(+")[0]
             add_token(tokens, tag, "Jupiter", name)
+        for tok in CROSSWALK_ONLY_ITF.get(("Jupiter", name), ()):
+            add_token(tokens, tok, "Jupiter", name, forced_type="itf_tracklet")
 
         span = f"{r['date_start'][:7]}–{r['date_end'][:7]}" if r["date_start"] and r["date_end"] else ""
         moons.append({
@@ -244,6 +283,9 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
         if r["n_opp"] != "1":
             continue
         span = f"{r['date_start'][:7]}–{r['date_end'][:7]}" if r["date_start"] and r["date_end"] else ""
+        tokens: dict[str, tuple[str, str]] = {}
+        for tok in CROSSWALK_ONLY_ITF.get(("Jupiter", r["name"]), ()):
+            add_token(tokens, tok, "Jupiter", r["name"], forced_type="itf_tracklet")
         moons.append({
             "planet": "Jupiter",
             "moon_name": r["name"],
@@ -254,7 +296,7 @@ def build_crosswalk_data() -> tuple[list[dict], list[dict]]:
             "n_opp": r["n_opp"],
             "n_obs": r["n_obs"],
             "span": span,
-            "tokens": {},
+            "tokens": tokens,
         })
 
     # 3. Saturn & Uranus external public candidates + extended published refits
@@ -379,6 +421,8 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
     j_proj = subset("Jupiter", ("project_linkage",))
     j_ext = subset("Jupiter", ("external_public",))
     j_pub = subset("Jupiter", ("published_extended", "published"))
+    j_pub_ext = sum(m["category"] == "published_extended" for m in j_pub)
+    j_pub_alias = len(j_pub) - j_pub_ext
     s_ext = subset("Saturn", ("external_public",))
     s_pub = subset("Saturn", ("published_extended",))
     u_ext = subset("Uranus", ("external_public",))
@@ -394,9 +438,9 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
         f"`{len(j_ext)}` external public, `{len(j_pub)}` published) · "
         f"**Saturn** `{by_p['Saturn']}` (`{len(s_ext)}` external public, `{len(s_pub)}` extended published) · "
         f"**Uranus** `{by_p['Uranus']}` (`{len(u_ext)}` external public, `{len(u_pub)}` extended published).",
-        f"- **Unique linked IDs in [`tracklet_crosswalk.csv`](tracklet_crosswalk.csv):** `{len(csv_rows)}` (`{by_type['itf_tracklet']}` ITF/survey tracklets, `{by_type['public_id']}` public designations, `{by_type['jmrd_alias']}` JMRD aliases, `{by_type['archival_tag']}` local archival recovery tags). Packed MPC designations (`SK*`, `J*S`) are kept in `mpc_id` rather than repeated as tracklets.",
+        f"- **Unique linked IDs in [`tracklet_crosswalk.csv`](tracklet_crosswalk.csv):** `{len(csv_rows)}` (`{by_type['itf_tracklet']}` ITF/survey tracklets, `{by_type['public_id']}` public designations, `{by_type['jmrd_alias']}` JMRD aliases, `{by_type['archival_tag']}` local archival recovery tags). Packed MPC designations (`SK*`, `J*S`) are kept in `mpc_id` rather than repeated as tracklets, and local Subaru blind-search IDs (`S02B*`, `S03B*`) are omitted.",
         "- **Generated by:** [`pipelines/build_tracklet_crosswalk.py`](../pipelines/build_tracklet_crosswalk.py) (verified by [`tests/test_tracklet_crosswalk.py`](../tests/test_tracklet_crosswalk.py)).",
-        "- **Single-opp JMRDs:** `JMRD235`, `JMRD237`, and `JMRD239` have no external ITF tracklets linked yet and are shown with `—` below.",
+        "- **Single-opp JMRDs:** `JMRD235`, `JMRD237`, and `JMRD239` remain single-opposition (`JMRD237` has only a same-night Sheppard `568` ITF repeat, `S85207b`).",
         "",
         "---",
         "",
@@ -450,7 +494,7 @@ def render_markdown(moons: list[dict], csv_rows: list[dict]) -> str:
 
     lines += [
         "",
-        f"### Published Moons with Linked Tracklets / Extensions (`{len(j_pub)}`: `28` extended + `5` with ITF aliases)",
+        f"### Published Moons with Linked Tracklets / Extensions (`{len(j_pub)}`: `{j_pub_ext}` extended + `{j_pub_alias}` with ITF aliases)",
         "",
         "| Moon | MPC ID | Status | Group | Opp | Obs | Linked ITF Tracklets | JMRD Aliases | Archival Tags |",
         "|---|---|---|---|---:|---:|---|---|---|",

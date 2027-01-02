@@ -5519,6 +5519,7 @@
       "aliases": [
         "j17E41b",
         "j1c0121",
+        "j2049c4",
         "j2123c5"
       ],
       "ext_sources": [],
@@ -6902,6 +6903,7 @@
       "arc_days_pub": null,
       "epoch_jdtdb": 2460676.5,
       "aliases": [
+        "JMRDS40",
         "S309720",
         "j30r97a20"
       ],
@@ -9427,6 +9429,7 @@
       "arc_days_pub": null,
       "epoch_jdtdb": 2460676.5,
       "aliases": [
+        "SJc0046@2003-02-25",
         "j3c0161"
       ],
       "ext_sources": [],
@@ -9807,6 +9810,7 @@
       "arc_days_pub": null,
       "epoch_jdtdb": 2460676.5,
       "aliases": [
+        "j2c1181",
         "j3c137a",
         "j4c056a"
       ],
