@@ -25,7 +25,7 @@ _COLUMNS = set(CANONICAL_COLUMNS) | {
 }
 _MODE = {MPC80_MODE_TO_ADES[c]: c for c in "CBMPVTE"}
 _CATALOG = {name: code for code, name in MPC80_ASTCAT_TO_ADES.items()}
-_BAND = {f"S{b}": b for b in "ugriz"} | {"UNK": " "}
+_BAND = {f"S{b}": b for b in "ugriz"} | {"VR": "w", "UNK": " "}
 
 
 def _check_name(name: str) -> None:

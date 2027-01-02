@@ -3,7 +3,7 @@
 This document attributes the **63 additional multi-opposition Jovian irregular moon candidates** discovered or linked by other researchers and shared publicly, plus **four additional ITF + archival linkages** found in this project (`S229424`, `j4c0371`, `j1c0071`, `jw14948`; pending collaborator review). They are included in:
 
 - **Orbit explorer (marked with squares `■`):** [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html) (both 3D Orbits and 2D Polar Atlas)
-- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) (`1456` lines, `1390` records, `67` blocks, 80-column MPC format)
+- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) (`1493` lines, `1427` records, `67` blocks, 80-column MPC format)
 - **Catalog & 1,000-yr mean elements:** [`catalog/`](catalog/) ([`multi_opp_moons_catalog.csv`](catalog/multi_opp_moons_catalog.csv), [`multi_opp_moons_catalog.json`](catalog/multi_opp_moons_catalog.json), [`mean_elements_1000yr.csv`](catalog/mean_elements_1000yr.csv), [`mean_elements_1000yr.json`](catalog/mean_elements_1000yr.json), [`MEAN_ELEMENTS_1000YR.md`](catalog/MEAN_ELEMENTS_1000YR.md))
 
 ---
@@ -49,12 +49,12 @@ Local names use the earliest ITF tracklet by matching observation time, excludin
 | `j2139c8` | `EMv18` | Carme | 6 | 20 | 7620.6 | 2005-03–2026-01 | 0.160″ | 17.42 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j1069c3` | `EMv19` | Carme | 5 | 20 | 8334.9 | 2003-02–2025-12 | 0.146″ | 17.30 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c005a` | `EMv20` | Pasiphae | 5 | 18 | 8362.2 | 2002-01–2024-12 | 0.134″ | 17.51 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `j4c1551` | `EMv21` | Pasiphae | 6 | 20 | 8395.0 | 2001-12–2024-12 | 0.152″ | 17.47 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `j4c1551` | `EMv21` / `D170019` | Pasiphae | 9 | 25 | 8395.0 | 2001-12–2024-12 | 0.149″ | 17.46 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) · [MoonSearch (Anton Sibilev)](https://skydex.org/jupiter-forty-one-moon-candidates#followup-moonsearch-five-jupiter-arcs) |
 | `j4c1121` | `EMv22` | Ananke (Core Ananke) | 4 | 14 | 4398.1 | 2009-08–2021-09 | 0.171″ | 17.67 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c116a` | `EMv23` | Carme | 4 | 14 | 4870.0 | 2011-08–2024-12 | 0.151″ | 17.52 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `K705520` | `EMv24` | Carme | 3 | 10 | 1984.9 | 2017-03–2022-08 | 0.184″ | 17.51 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `j4c124b` | `EMv25` | Ananke (Core Ananke) | 6 | 18 | 8362.2 | 2002-01–2024-12 | 0.140″ | 17.55 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `j18W28c` | `EMv26` | Carme | 4 | 14 | 3661.7 | 2009-08–2019-09 | 0.259″ | 17.47 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `j4c124b` | `EMv25` / `DW70010` | Ananke (Core Ananke) | 7 | 25 | 8362.2 | 2002-01–2024-12 | 0.138″ | 17.56 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) · [MoonSearch (Anton Sibilev)](https://skydex.org/jupiter-forty-one-moon-candidates#followup-moonsearch-five-jupiter-arcs) |
+| `j18W28c` | `EMv26` / `DW70005` | Carme | 8 | 25 | 7953.1 | 2003-02–2024-12 | 0.239″ | 17.47 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) · [MoonSearch (Anton Sibilev)](https://skydex.org/jupiter-forty-one-moon-candidates#followup-moonsearch-five-jupiter-arcs) |
 | `j4c100b` | `EMv27` | Ananke (Core Ananke) | 4 | 12 | 4869.0 | 2011-08–2024-12 | 0.171″ | 18.01 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j3135c1` | `EMv28` | Ananke (Hermippe) | 5 | 14 | 8384.8 | 2003-02–2026-01 | 0.144″ | 17.73 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c0161` | `EMv29` | Carpo | 4 | 16 | 7208.9 | 2001-12–2021-09 | 0.184″ | 17.46 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
@@ -64,10 +64,10 @@ Local names use the earliest ITF tracklet by matching observation time, excludin
 | `j4c113a` | `EMv33` | Carme | 6 | 14 | 7953.1 | 2003-02–2024-12 | 0.208″ | 17.64 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c036a` | `EMv34` | Carme | 4 | 12 | 7950.2 | 2003-02–2024-12 | 0.203″ | 18.02 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j4c105b` | `EMv35` | Carme | 6 | 14 | 8394.0 | 2001-12–2024-12 | 0.224″ | 17.63 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `118a12` | `EMv36` | Carme | 6 | 28 | 7570.6 | 2001-12–2022-09 | 0.268″ | 16.74 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `118a12` | `EMv36` / `U110016` | Carme | 6 | 33 | 7570.6 | 2001-12–2022-09 | 0.249″ | 16.74 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) · [MoonSearch (Anton Sibilev)](https://skydex.org/jupiter-forty-one-moon-candidates#followup-moonsearch-five-jupiter-arcs) |
 | `j1c101a` | `EMv44` | Carpo | 5 | 10 | 8362.2 | 2002-01–2024-12 | 0.160″ | 17.50 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `JMRDS27` | `EMv45` | Pasiphae | 7 | 20 | 8807.7 | 2001-12–2026-01 | 0.171″ | 17.44 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
-| `j1c1131` | `EMv46` | Pasiphae | 4 | 18 | 6765.0 | 2003-02–2021-09 | 0.139″ | 17.07 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `j1c1131` | `EMv46` / `D170025` | Pasiphae | 4 | 27 | 6765.0 | 2003-02–2021-09 | 0.136″ | 16.93 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) · [MoonSearch (Anton Sibilev)](https://skydex.org/jupiter-forty-one-moon-candidates#followup-moonsearch-five-jupiter-arcs) |
 | `j4c040a` | `EMv48` | Pasiphae | 4 | 14 | 8395.0 | 2001-12–2024-12 | 0.210″ | 17.43 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `S339822` | `EMv49` | Carme | 6 | 18 | 7207.0 | 2005-03–2024-12 | 0.279″ | 18.14 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `K1047c8` | `EMv50` | Pasiphae | 7 | 20 | 8806.6 | 2001-12–2026-01 | 0.220″ | 17.46 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
@@ -179,7 +179,7 @@ The local fits use the published ICRF states as initial guesses for full-arc N-b
 **Cautions from the reports.** The original `EMv17` and `EMv66` arcs covered only 2017–19; the joint fits extend to 2023 and 2024 respectively. `EMv40` and `EMv41` need 2018 to distinguish orbit solutions. The author’s Dec 31 notes flag `EMv44` (2003-02-28), `EMv53` (2010-10-02), `EMv60` (2019-09-01) and the first `EMv66` position on 2018-04-13. The `EMv53` stacks are replaced by `JMRDS07` positions; the other flagged measurements are retained as published.
 
 ## Astrometry & Fit Notes
-- [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) contains the combined astrometry for all 67 candidates under their local names (`1456` lines, `1390` non-blank 80-column MPC records across 67 blocks).
+- [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) contains the combined astrometry for all 67 candidates under their local names (`1493` lines, `1427` non-blank 80-column MPC records across 67 blocks).
 - For **`j17E09a`**, **`j17W29a`**, and **`j17W59b`**, the catalog orbits and 1,000-year mean elements also incorporate additional public MPC ITF observations overlapping those tracklets (bringing their December 2026 fitted counts to `34`, `40`, and `43` observations, respectively).
 - All 67 orbits were fit locally (common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
 

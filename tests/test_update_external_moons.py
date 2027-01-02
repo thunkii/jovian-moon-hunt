@@ -64,6 +64,9 @@ class ExternalUpdateTest(unittest.TestCase):
                 ext.batches(self.args(spec))
         args = ext.parser().parse_args([*self.cli, "--public-names"])
         self.assertEqual(ext.batches(args)[0][:2], ("TestA", "TestA"))
+        self.table.write_text(self.header + "\nTestB|CCD|W84|2017-03-25T05:22:03.646563Z|196.8|-5.7|Gaia3|23.8|VR|||\n")
+        row = read_candidates(self.table)["TestB"][0]
+        self.assertEqual(mpc_line(row, "TestB")[70], "w")
         args.url = "javascript:alert(1)"
         with self.assertRaisesRegex(ValueError, "HTTPS"):
             ext.batches(args)

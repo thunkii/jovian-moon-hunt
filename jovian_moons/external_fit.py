@@ -17,6 +17,7 @@ from .photometry import estimate_H_V
 _EXTRA_STATIONS = {
     "309": dict(name="Cerro Paranal", lon_deg=289.59569, rcos=0.909943, rsin=-0.414336),
     "675": dict(name="Palomar Mountain", lon_deg=243.13746, rcos=0.836357, rsin=0.546831),
+    "X11": dict(name="VLT Survey Telescope, Paranal", lon_deg=289.59604, rcos=0.909953, rsin=-0.414324),
 }
 
 

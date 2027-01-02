@@ -77,7 +77,7 @@ class TestCandidateInput(unittest.TestCase):
             {"ra": "360"}, {"ra": "12:20:11"}, {"dec": "-90.1"}, {"dec": "NaN"},
             {"rmsRA": "0.10"}, {"rmsRA": "-1", "rmsDec": ".1"}, {"rmsCorr": "0"},
             {"rmsRA": ".1", "rmsDec": ".1", "rmsCorr": "1.1"}, {"disc": "x"}, {"notes": "KK"},
-            {"mag": "24.1"}, {"band": "V"}, {"mag": "inf", "band": "V"}, {"mag": "21", "band": "VR"},
+            {"mag": "24.1"}, {"band": "V"}, {"mag": "inf", "band": "V"}, {"mag": "21", "band": "UV"},
         ]:
             row = defaults | invalid
             with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "in.psv:2:"):

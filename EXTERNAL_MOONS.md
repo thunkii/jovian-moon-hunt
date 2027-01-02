@@ -53,7 +53,7 @@ trkSub|mode|stn|obsTime|ra|dec|astCat|mag|band|rmsRA|rmsDec|rmsCorr
 EMv24a|CCD|W84|2017-03-24T06:19:06.096Z|197.184358|-5.055072|Gaia3|24.19|r|0.197|0.197|
 ```
 
-Required: `trkSub`, `mode`, `stn`, `obsTime` (UTC `Z`), `ra` and `dec` (decimal degrees, ICRS), `astCat`. Use an unnumbered candidate, no `permID`/`provID`, no satellite observer or frame override. Input labels and final MPC names must be 1–8 ASCII alphanumerics. Supply `mag` and `band` together (e.g. `Sr` becomes `r`); omit both for unmeasured photometry. Supply both positive per-axis uncertainties in arcseconds or neither; correlation is optional. Unsupported columns, catalogs, modes and malformed rows are errors, not silently discarded. See [intake definitions](jovian_moons/ades_input.py).
+Required: `trkSub`, `mode`, `stn`, `obsTime` (UTC `Z`), `ra` and `dec` (decimal degrees, ICRS), `astCat`. Use an unnumbered candidate, no `permID`/`provID`, no satellite observer or frame override. Input labels and final MPC names must be 1–8 ASCII alphanumerics. Supply `mag` and `band` together (e.g. `Sr` becomes `r`, `VR` becomes `w`); omit both for unmeasured photometry. Supply both positive per-axis uncertainties in arcseconds or neither; correlation is optional. Unsupported columns, catalogs, modes and malformed rows are errors, not silently discarded. See [intake definitions](jovian_moons/ades_input.py).
 
 All files in a command share a credit and URL. Only include the reviewed rows; **every** `trkSub` in all files must be assigned exactly once. A label repeated across files refers to the same set of observations. Filter out other objects first. Preserve the original tables and stack/exposure metadata separately: generated PSV files are interoperable exports at MPC80 precision, not lossless copies.
 
@@ -144,4 +144,4 @@ mkdir -p work
 python -c 'from jovian_moons.ephemeris import fetch_planetary_npz; fetch_planetary_npz("work/extended.npz", start="2001-11-01", stop="2028-03-01")'
 ```
 
-Add `--vectors work/extended.npz` to both preview and apply. Do not overwrite the historical survey bundle. Ground sites supported by the checked-in geometry: `269`, `304`, `309`, `568`, `675`, `807`, `T09`, `T14`, `T15`, `W84`. For an unknown site, verify and add its MPC observatory constants before attempting a fit; never substitute a nearby station.
+Add `--vectors work/extended.npz` to both preview and apply. Do not overwrite the historical survey bundle. Ground sites supported by the checked-in geometry: `269`, `304`, `309`, `568`, `675`, `807`, `T09`, `T14`, `T15`, `W84`, `X11`. For an unknown site, verify and add its MPC observatory constants before attempting a fit; never substitute a nearby station.
