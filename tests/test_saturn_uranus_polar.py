@@ -398,6 +398,11 @@ class SaturnUranusPolarTest(unittest.TestCase):
         self.assertIn("Jupiter LIII", jup_by["Dia"]["alias"])
         self.assertIn("S/2000 J 11", jup_by["Dia"]["alias"])
         self.assertIn("j1c041a", jup_by["JMRD263"].get("desig", "") or jup_by["JMRD263"].get("alias", ""))
+        for p in (REPO / "viz/jupiter_jmrd_3d_orbits.html", SAT_HTML, URA_HTML, NEP_HTML):
+            ptxt = p.read_text(encoding="utf-8")
+            self.assertIn("Mean · Laplace / Ecliptic", ptxt, p.name)
+            self.assertIn("Mean · True ecliptic", ptxt, p.name)
+            self.assertNotIn("Equatorial / Ecliptic", ptxt, p.name)
         for p in (SAT_HTML, URA_HTML, NEP_HTML):
             ptxt = p.read_text(encoding="utf-8")
             self.assertIn('`Diameter ${m.measured ? "" : "≈ "}${diameter} km`', ptxt)

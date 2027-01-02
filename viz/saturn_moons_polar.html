@@ -918,7 +918,7 @@
       if (state.catFilter === "known" && m.x) return false;
       if (q && ![m.n, m.g, m.sg, m.alias, m.note].some(s => s && s.toLowerCase().includes(q))) return false;
       return true;
-    });
+    }).sort((a, b) => ((a.x ? 0 : 1) - (b.x ? 0 : 1)) || (b.a - a.a) || a.n.localeCompare(b.n));
     listEl.innerHTML = "";
     if (!filtered.length) {
       listEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-4 text-center">No matching moons</div>`;
@@ -930,9 +930,7 @@
       const row = document.createElement("button");
       row.className = `w-full text-left px-2 py-1.5 flex items-center justify-between gap-2 hover:bg-[var(--secondary)] transition rounded ${isSel ? "bg-[var(--secondary)]" : ""}`;
       const orbit = values(m);
-      const rightTxt = m.x
-        ? `${(m.arc / 365.25).toFixed(1)}y · ${orbit.a.toFixed(1)}`
-        : `${orbit.a.toFixed(orbit.a < 1 ? 2 : 1)} Gm · ${orbit.i.toFixed(0)}°`;
+      const rightTxt = `${orbit.a.toFixed(orbit.a < 1 ? 2 : 1)} Gm · ${orbit.i.toFixed(0)}°`;
       row.innerHTML = `
         <span class="flex items-center gap-2 min-w-0">
           ${symbol(col, m.x)}

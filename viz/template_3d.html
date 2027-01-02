@@ -46,7 +46,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  #stageWrap { position:relative; height:clamp(380px, 58vh, 540px); min-height:360px; }
+  #stageWrap { position:relative; height:clamp(480px, 72vh, 720px); min-height:460px; }
   canvas { display: block; touch-action: none; position:absolute; inset:0; }
   .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
   .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -155,9 +155,10 @@
       <div id="atlasPanel" hidden>
         <div class="atlasBar border-b border-[var(--border)]">
           <select id="atlasMode" aria-label="Orbital elements and reference plane">
-            <option value="mean">1,000 yr mean · Ecliptic</option>
-            <option value="jorb">1,000 yr mean · Jupiter plane</option>
-            <option value="epoch">2025 epoch · Ecliptic</option>
+            <option value="laplace">Mean · Laplace / Ecliptic</option>
+            <option value="jorb">Mean · Jupiter plane</option>
+            <option value="ecl">Mean · True ecliptic</option>
+            <option value="epoch">2025 epoch · True ecliptic</option>
           </select>
           <select id="atlasGroup" aria-label="Zoom to a family"><option value="">Fit family…</option></select>
           <label class="flex items-center gap-1"><input id="atlasSpans" type="checkbox" checked> Spans</label>
@@ -272,10 +273,6 @@
           <label class="flex items-center gap-1.5 cursor-pointer select-none">
             <input id="chkJmrdLabels" type="checkbox" checked class="rounded" />
             <span>JMRD labels</span>
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer select-none">
-            <input id="chkExtraLabels" type="checkbox" checked class="rounded" />
-            <span>Other labels</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer select-none">
             <input id="chkKnownLabels" type="checkbox" class="rounded" />
@@ -520,7 +517,6 @@
     selected: null,
     hovered: null,
     showJmrdLabels: true,
-    showExtraLabels: true,
     showKnownLabels: false,
     showHill: true,
     showGrid: true,
@@ -722,18 +718,12 @@
       ctx.globalAlpha = 1;
     };
 
-    // Known moon trails
+    // Known and other public moon trails
     if (state.knownOrbitAlpha > 0) {
       for (const m of visibleMoons) {
-        if (m.j || m.x || m === state.selected || m === state.hovered) continue;
+        if (m.j || m === state.selected || m === state.hovered) continue;
         drawOrbit(m, moonColor(m), state.knownOrbitAlpha, m.g === "Galilean" ? 1.2 : 0.85, false);
       }
-    }
-
-    // Other public candidate trails (same thin width and subtle weight as known irregular moons)
-    for (const m of visibleMoons) {
-      if (!m.x || m === state.selected || m === state.hovered) continue;
-      drawOrbit(m, moonColor(m), state.knownOrbitAlpha || 0.22, 0.85, false);
     }
 
     // JMRD moon trails (crisp depth-cued)
@@ -807,7 +797,7 @@
       if (!p) continue;
       if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) continue;
       drawList.push({ type: "moon", m, z: p.z, p });
-      hitMarkers.push({ m, x: p.x, y: p.y, r: m.j || m.x ? 10 : 7 });
+      hitMarkers.push({ m, x: p.x, y: p.y, r: m.j ? 10 : 7 });
     }
     // Back-to-front painter's sort
     drawList.sort((a, b) => b.z - a.z);
@@ -875,32 +865,8 @@
           ctx.font = (isSel || isHov ? "600 12px " : "500 11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
           moonLabel(m, p.x + sz + 4, p.y + 4);
         }
-      } else if (m.x) {
-        // Other public candidate: crisp axis-aligned square marker
-        const sz = isSel ? 7.5 : (isHov ? 6.8 : 5.4);
-        const half = sz / Math.SQRT2;
-        if (isSel || isHov) {
-          ctx.save();
-          ctx.strokeStyle = pal.selectGlow;
-          ctx.globalAlpha = isSel ? 0.9 : 0.65;
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, sz + 4.5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-        ctx.fillStyle = col;
-        ctx.fillRect(p.x - half, p.y - half, half * 2, half * 2);
-        ctx.strokeStyle = pal.canvasBg;
-        ctx.lineWidth = 0.8;
-        ctx.strokeRect(p.x - half, p.y - half, half * 2, half * 2);
-
-        if ((state.showExtraLabels && state.dist > 8) || isSel || isHov) {
-          ctx.font = (isSel || isHov ? "600 12px " : "500 11px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
-          moonLabel(m, p.x + half + 5, p.y + 4);
-        }
       } else {
-        // Known Moon: clean circle
+        // Known & non-JMRD moons: clean circle
         const rad = isSel ? 5.5 : (isHov ? 4.8 : 2.6);
         if (isSel || isHov) {
           ctx.strokeStyle = pal.selectGlow;
@@ -927,7 +893,7 @@
   __ATLAS_JS__
 
   // === RESIZE & RENDER LOOP ===
-  let canvasW = 800, canvasH = 540, dpr = 1;
+  let canvasW = 800, canvasH = 640, dpr = 1;
   function resizeCanvas() {
     if (state.view === "2d") return atlas.draw();
     const rect = stageWrap.getBoundingClientRect();
@@ -999,7 +965,7 @@
       const d = Math.hypot(h.x - mx, h.y - my);
       if (d <= h.r + 3) {
         // Slightly prefer JMRD and other public candidates when markers overlap
-        const score = d - (h.m.j ? 2.5 : h.m.x ? 2.0 : 0);
+        const score = d - (h.m.j ? 2.5 : 0);
         if (score < bestScore) { bestScore = score; best = h.m; }
       }
     }
@@ -1239,13 +1205,15 @@
   function renderMoonList() {
     const listEl = document.getElementById("moonList");
     const q = state.search.trim().toLowerCase();
+    const properA = (m) => (m.mean ? m.mean.a : m.a);
+    const tier = (m) => (m.j ? 0 : m.x ? 1 : 2);
     const filtered = MOONS.filter(m => {
       if (state.catFilter === "jmrd" && !m.j) return false;
       if (state.catFilter === "extra" && !m.x) return false;
       if (state.catFilter === "known" && (m.j || m.x)) return false;
       if (q && ![m.n, m.g, m.sg, m.alias, m.desig, m.note].some(s => s && s.toLowerCase().includes(q))) return false;
       return true;
-    });
+    }).sort((a, b) => (tier(a) - tier(b)) || (properA(b) - properA(a)) || a.n.localeCompare(b.n));
 
     listEl.innerHTML = "";
     if (!filtered.length) {
@@ -1260,9 +1228,9 @@
       row.className = `w-full text-left px-2 py-1.5 flex items-center justify-between gap-2 hover:bg-[var(--secondary)] transition rounded ${isSel ? "bg-[var(--secondary)]" : ""}`;
       const shape = symbol(col, m.j, m.my, m.x);
       const orbit = state.view === "2d" ? atlas.values(m) : m;
-      const rightTxt = state.view === "2d" && atlas.isMean() && !m.mean ? "Epoch only" : (m.j || m.x)
-        ? `${m.arc >= 365 ? (m.arc / 365.25).toFixed(1) + "y" : m.arc.toFixed(0) + "d"} \u00b7 ${orbit.a.toFixed(1)}`
-        : `${orbit.a.toFixed(1)} Gm \u00b7 ${orbit.i.toFixed(0)}\u00b0`;
+      const rightTxt = state.view === "2d" && atlas.isMean() && !m.mean
+        ? "Epoch only"
+        : `${orbit.a.toFixed(orbit.a < 1 ? 2 : 1)} Gm \u00b7 ${orbit.i.toFixed(0)}\u00b0`;
       row.innerHTML = `
         <span class="flex items-center gap-2 min-w-0">
           ${shape}
@@ -1342,7 +1310,6 @@
   document.getElementById("selSpeed").onchange = e => { state.speedDaysPerSec = Number(e.target.value); };
 
   document.getElementById("chkJmrdLabels").onchange = e => { state.showJmrdLabels = e.target.checked; render(); };
-  document.getElementById("chkExtraLabels").onchange = e => { state.showExtraLabels = e.target.checked; render(); };
   document.getElementById("chkKnownLabels").onchange = e => { state.showKnownLabels = e.target.checked; render(); };
   document.getElementById("chkHill").onchange = e => { state.showHill = e.target.checked; render(); };
   document.getElementById("chkGrid").onchange = e => { state.showGrid = e.target.checked; render(); };

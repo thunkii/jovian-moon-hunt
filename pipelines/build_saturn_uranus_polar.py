@@ -1331,7 +1331,7 @@ def main():
     nep_payload, nep_cfg = build_neptune(jpl_nep, phys, shep_nep, obs_cov, outer_extras)
     nep_nav = nav_html("Neptune")
     nep_modes = (
-        '<option value="i">Mean · Equatorial / Ecliptic</option>'
+        '<option value="i">Mean · Laplace / Ecliptic</option>'
         '<option value="porb">Mean · Neptune plane</option>'
         '<option value="ecl">Mean · True ecliptic</option>'
     )

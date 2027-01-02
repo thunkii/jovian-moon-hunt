@@ -35,8 +35,9 @@ const atlas = (() => {
   }
   function values(m) {
     if (mode.value === "epoch" || !m.mean) return m;
-    const { a, e, P, i, jorb } = m.mean;
-    return { a, e, P, i: mode.value === "jorb" ? jorb : i, q: a * (1 - e), Q: a * (1 + e) };
+    const { a, e, P, i, jorb, eq } = m.mean;
+    const inc = mode.value === "jorb" ? jorb : mode.value === "laplace" ? (eq ?? i) : i;
+    return { a, e, P, i: inc, q: a * (1 - e), Q: a * (1 + e) };
   }
   function eligible(m) {
     return mode.value === "epoch" || !!m.mean;
@@ -274,14 +275,10 @@ const atlas = (() => {
       const anchors = [
         ["Pasiphae", -44, -85],
         ["Ananke", 68, -70],
-        ["Iocaste", 62, -44],
-        ["Hermippe", 56, -18],
-        ["Euporie", 78, 17],
         ["Carme", -32, 48],
         ["Himalia", 57, 37],
         ["Carpo", 40, -52],
         ["Themisto", -36, -23],
-        ["Valetudo", 71, 5],
       ];
       for (const [name, ox, oy] of anchors) {
         if (small && !["Carme", "Ananke", "Himalia"].includes(name)) continue;

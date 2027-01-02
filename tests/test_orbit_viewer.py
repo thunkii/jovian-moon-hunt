@@ -29,6 +29,15 @@ class OrbitViewerTest(unittest.TestCase):
             self.assertEqual(out.read_text(encoding="utf-8"), self.html)
         self.assertIn((VIZ_DIR / "orbital_atlas.js").read_text(encoding="utf-8"), self.html)
         self.assertNotRegex(self.html, r"__[A-Z_]+__")
+        self.assertIn('<option value="laplace">Mean · Laplace / Ecliptic</option>', self.html)
+        mode_block = self.html.split('id="atlasMode"', 1)[1].split("</select>", 1)[0]
+        self.assertTrue(mode_block.lstrip().startswith('aria-label="Orbital elements and reference plane">\n            <option value="laplace">Mean · Laplace / Ecliptic</option>'))
+        self.assertNotIn("chkExtraLabels", self.html)
+        self.assertNotIn("showExtraLabels", self.html)
+        atlas_js = (VIZ_DIR / "orbital_atlas.js").read_text(encoding="utf-8")
+        anchors_block = atlas_js.split("const anchors = [", 1)[1].split("];", 1)[0]
+        for omitted in ("Iocaste", "Hermippe", "Euporie", "Valetudo"):
+            self.assertNotIn(omitted, anchors_block)
 
     def test_public_roster_and_mean_coverage(self):
         names = {r["name"] for r in self.known + self.jmrd}
@@ -52,9 +61,14 @@ class OrbitViewerTest(unittest.TestCase):
                     self.assertNotIn("mean", m)
                     continue
                 ref = self.atlas["means"][m["n"]]
-                self.assertEqual(m["mean"], dict(a=ref["a_mean_mkm"], e=ref["e_mean"],
-                                                  i=ref["i_ecl_mean_deg"], jorb=ref["i_jorb_mean_deg"],
-                                                  P=ref["P_mean_days"]))
+                expected_mean = dict(a=ref["a_mean_mkm"], e=ref["e_mean"],
+                                     i=ref["i_ecl_mean_deg"], jorb=ref["i_jorb_mean_deg"],
+                                     P=ref["P_mean_days"])
+                if "i_eq_mean_deg" in ref:
+                    expected_mean["eq"] = ref["i_eq_mean_deg"]
+                self.assertEqual(m["mean"], expected_mean)
+                if m["g"] in ("Inner", "Galilean"):
+                    self.assertIn("eq", m["mean"], m["n"])
         all_rows = {m["n"]: m for m in self.payload["known"] + self.payload["jmrd"] + self.payload["extra"]}
         sg_counts = Counter()
         for m in all_rows.values():

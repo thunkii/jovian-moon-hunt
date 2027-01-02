@@ -258,8 +258,11 @@ def build_compact_payload(jmrd_path, known_path, atlas_path=ORBITS_DIR / "viewer
                 row["note"] = note
         mean = atlas["means"].get(name)
         if mean and row["my"]:
-            row["mean"] = dict(a=mean["a_mean_mkm"], e=mean["e_mean"], i=mean["i_ecl_mean_deg"],
-                               jorb=mean["i_jorb_mean_deg"], P=mean["P_mean_days"])
+            mean_row = dict(a=mean["a_mean_mkm"], e=mean["e_mean"], i=mean["i_ecl_mean_deg"],
+                            jorb=mean["i_jorb_mean_deg"], P=mean["P_mean_days"])
+            if mean.get("i_eq_mean_deg") is not None:
+                mean_row["eq"] = mean["i_eq_mean_deg"]
+            row["mean"] = mean_row
             row["diameter"] = mean["diameter_km"]
             if mean.get("subgroup"):
                 row["sg"] = mean["subgroup"]
