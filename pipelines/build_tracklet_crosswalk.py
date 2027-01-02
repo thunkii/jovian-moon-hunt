@@ -50,22 +50,6 @@ CROSSWALK_ONLY_ITF: dict[tuple[str, str], tuple[str, ...]] = {
     ("Jupiter", "JMRD242"): ("S85279c",),
     ("Jupiter", "JMRD256"): ("S85287",),
     ("Jupiter", "JMRD258"): ("S85294",),
-    # Extended published Jupiter moons
-    ("Jupiter", "S/2017 J 13"): ("j1149c8",),
-    ("Jupiter", "S/2017 J 17"): ("j1142c2",),
-    ("Jupiter", "S/2017 J 9"): ("109a30",),
-    ("Jupiter", "S/2003 J 4"): ("je15246",),
-    ("Jupiter", "Dia"): ("C3wV1MT", "C3zc1Lc"),
-    ("Jupiter", "Eirene"): ("A0sW1Ms", "C3zc1Oe"),
-    ("Jupiter", "Eupheme"): ("C3za1L4",),
-    ("Jupiter", "S/2011 J 1"): ("C3za1Iw",),
-    # Unextended published Jupiter moons from local ITF file
-    ("Jupiter", "S/2017 J 6"): ("C3zc1Kh",),
-    ("Jupiter", "S/2018 J 5"): ("jw14908",),
-    ("Jupiter", "S/2010 J 1"): ("C3za1M0",),
-    ("Jupiter", "Philophrosyne"): ("C3za1M2",),
-    ("Jupiter", "Ersa"): ("C3za1Oa",),
-    ("Jupiter", "S/2003 J 16"): ("C3zc1KN",),
 }
 
 ARCHIVAL_NOTES = {

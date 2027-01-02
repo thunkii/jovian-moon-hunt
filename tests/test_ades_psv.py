@@ -46,7 +46,7 @@ EXPECTED_COUNTS = {
     "data/astrometry/subaru_blind_all.psv": 79,
     "data/astrometry/uranus_published_extensions.psv": 20,
     "data/astrometry/jmrd_recoveries.psv": 161,
-    "catalog/multi_opp_moons_astrometry.psv": 26031,
+    "catalog/multi_opp_moons_astrometry.psv": 26088,
 }
 
 EXPECTED_JMRD_ENRICHED = {

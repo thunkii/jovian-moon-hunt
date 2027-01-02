@@ -42,8 +42,8 @@ class TrackletCrosswalkTest(unittest.TestCase):
         self.assertEqual(by_j_cat["jmrd_single_opp"], 3)
         self.assertEqual(by_j_cat["project_linkage"], 4)
         self.assertEqual(by_j_cat["external_public"], len(extras) - 4)
-        self.assertEqual(by_j_cat["published_extended"], 28)
-        self.assertEqual(by_j_cat["published"], 9)
+        self.assertEqual(by_j_cat["published_extended"], 34)
+        self.assertEqual(by_j_cat["published"], 3)
 
         candidates = [m for m in moons if m["planet"] == "Jupiter" and
                       m["category"] in ("project_linkage", "external_public")]

@@ -132,46 +132,46 @@ Local names use the earliest linked ITF observation, not an archival precovery. 
 | `jcc8sep` | `EMv17` | Ananke (Core Ananke) | 5 | 22 | 2017-03–2023-12 | `j1c1441`, `jcc8sep` (2021-09-05 only), `p100010` |
 | `jw8120c` | `EMv11` | Carme | 6 | 27 | 2001-12–2022-08 | `jw8120c` |
 
-### Published Moons with Linked Tracklets / Extensions (`37`: `28` extended + `9` with ITF aliases)
+### Published Moons with Linked Tracklets / Extensions (`37`: `34` extended + `3` with ITF aliases)
 
 | Moon | MPC ID | Status | Group | Opp | Obs | Linked ITF Tracklets | JMRD Aliases | Archival Tags |
 |---|---|---|---|---:|---:|---|---|---|
-| `Dia` | `J053S` | extended | Himalia | 6 | 44 | `C3wV1MT`, `C3zc1Lc`, `K705511` (2022-09-02 only) | — | — |
-| `Eirene` | `J057S` | extended | Carme | 7 | 51 | `A0sW1Ms`, `C3zc1Oe`, `as09c5a` | — | — |
-| `Eupheme` | `J060S` | extended | Ananke (Core Ananke) | 4 | 34 | `C3za1L4`, `ast01c1` | — | — |
+| `Dia` | `J053S` | extended | Himalia | 6 | 52 | `C3wV1MT`, `C3zc1Lc`, `K705511` (2022-09-02 only) | — | — |
+| `Eirene` | `J057S` | extended | Carme | 7 | 64 | `A0sW1Ms`, `C3zc1Oe`, `as09c5a` | — | — |
+| `Ersa` | `J071S` | extended | Himalia | 11 | 71 | `C3za1Oa` | — | — |
+| `Eupheme` | `J060S` | extended | Ananke (Core Ananke) | 4 | 36 | `C3za1L4`, `ast01c1` | — | — |
 | `Pandia` | `J065S` | extended | Himalia | 6 | 44 | `J3ec4`, `ast05c6`, `ast06c3` | — | — |
+| `Philophrosyne` | `J058S` | extended | Pasiphae | 4 | 29 | `C3za1M2`, `j17E10a` | — | — |
+| `S/2003 J 16` | `SK03J160` | extended | Ananke (Core Ananke) | 6 | 63 | `C3zc1KN`, `j31r105a28` | — | — |
 | `S/2003 J 4` | `SK03J040` | extended | Pasiphae | 6 | 51 | `JW7c8`, `je15246` | — | — |
+| `S/2010 J 1` | `J051S` | extended | Carme | 6 | 173 | `C3za1M0` | — | — |
 | `S/2010 J 3` | `SK10J030` | extended | Pasiphae | 3 | 30 | `J2wc2a`, `JMRDS08`, `K1056c6`, `jw24650` | — | — |
 | `S/2010 J 4` | `SK10J040` | extended | Carme | 7 | 33 | `J3ec3`, `j17E09b`, `j1c000a`, `j4c0021` | — | — |
 | `S/2010 J 5` | `SK10J050` | extended | Carme | 4 | 26 | `JMRDS06`, `j1c026a`, `j32r98a26` | — | `j5w8417` (2017 DECam archival), `j5w8418` (2018 DECam archival) |
 | `S/2010 J 6` | `SK10J060` | extended | Pasiphae | 4 | 44 | `JMRDS35`, `j1167c8`, `j2c107a`, `je0342a` | — | — |
-| `S/2011 J 1` | `J072S` | extended | Carme | 5 | 39 | `C3za1Iw`, `J2wc2b`, `j17E32a` | — | — |
+| `S/2011 J 1` | `J072S` | extended | Carme | 5 | 41 | `C3za1Iw`, `J2wc2b`, `j17E32a` | — | — |
 | `S/2011 J 4` | `SK11J040` | extended | Himalia | 4 | 30 | — | `JMRD213` | — |
 | `S/2011 J 5` | `SK11J050` | extended | Carme | 7 | 46 | `as07c4a`, `j1160c3`, `j17E17a`, `jw14932` | — | — |
 | `S/2011 J 6` | `SK11J060` | extended | Carme | 5 | 38 | `K1054c5`, `as21c2b`, `jw14940` | — | — |
 | `S/2017 J 11` | `SK17J110` | extended | Carme | 8 | 58 | `j4c120a` | — | — |
 | `S/2017 J 12` | `SK17J120` | extended | Carme | 6 | 36 | `j17E39b` | — | — |
-| `S/2017 J 13` | `SK17J130` | extended | Carme | 3 | 22 | `j1149c8`, `j17W59a`, `j3144c7`, `j4c1031` | — | — |
+| `S/2017 J 13` | `SK17J130` | extended | Carme | 3 | 26 | `j1149c8`, `j17W59a`, `j3144c7`, `j4c1031` | — | — |
 | `S/2017 J 14` | `SK17J140` | extended | Pasiphae | 6 | 39 | `j17W31a` | — | — |
 | `S/2017 J 16` | `SK17J160` | extended | Carme | 7 | 46 | `JMRDS16`, `j17E41a`, `j1c145a`, `j2c044a`, `je0417a` | — | — |
-| `S/2017 J 17` | `SK17J170` | extended | Himalia | 6 | 23 | `K705620`, `j1142c2`, `j17W39a`, `j1c145c`, `jw14930` | — | — |
+| `S/2017 J 17` | `SK17J170` | extended | Himalia | 6 | 27 | `K705620`, `j1142c2`, `j17W39a`, `j1c145c`, `jw14930` | — | — |
 | `S/2017 J 18` | `SK17J180` | extended | Carme | 5 | 31 | `j17E35b`, `j2c056c`, `je0429a` | — | — |
 | `S/2017 J 5` | `J066S` | extended | Carme | 4 | 24 | `402a11`, `702a11` | — | — |
+| `S/2017 J 6` | `J067S` | extended | Pasiphae | 4 | 27 | `C3zc1Kh` | — | — |
 | `S/2017 J 7` | `J068S` | extended | Ananke (Core Ananke) | 6 | 34 | — | — | `j17j7ar` (archival recovery; not yet in MPC ADES submission package) |
-| `S/2017 J 9` | `J070S` | extended | Ananke | 4 | 37 | `109a30`, `403a4`, `503b7`, `703b7` | — | — |
+| `S/2017 J 9` | `J070S` | extended | Ananke | 4 | 40 | `109a30`, `403a4`, `503b7`, `703b7` | — | — |
+| `S/2018 J 5` | `SK18J050` | extended | Carme | 3 | 20 | `jw14908` (2018-05-12, 2018-05-19 only) | — | — |
 | `S/2021 J 3` | `SK21J030` | extended | Ananke (Core Ananke) | 5 | 21 | — | — | `j21j3ar` (archival recovery; not yet in MPC ADES submission package) |
 | `S/2021 J 4` | `SK21J040` | extended | Carme | 5 | 18 | `702a23`, `j4c010b` | — | — |
 | `S/2021 J 5` | `SK21J050` | extended | Carme | 5 | 24 | — | — | `j21j5ar` (archival recovery; not yet in MPC ADES submission package) |
 | `S/2021 J 7` | `SK21J070` | extended | Ananke (Core Ananke) | 6 | 33 | `j1c116a`, `j4c1281` | `JMRD221`, `JMRD224` | — |
 | `S/2021 J 8` | `SK21J080` | extended | Ananke (Core Ananke) | 5 | 33 | `J1wc5`, `j4c1561` | `JMRD265` | `j8t0917` (2017 Subaru HSC archival (A. Sibilev)) |
-| `Ersa` | `J071S` | alias only | Himalia | 11 | 67 | `C3za1Oa` | — | — |
-| `Philophrosyne` | `J058S` | alias only | Pasiphae | 4 | 25 | `C3za1M2`, `j17E10a` | — | — |
-| `S/2003 J 16` | `SK03J160` | alias only | Ananke (Core Ananke) | 6 | 59 | `C3zc1KN`, `j31r105a28` | — | — |
-| `S/2010 J 1` | `J051S` | alias only | Carme | 6 | 169 | `C3za1M0` | — | — |
 | `S/2017 J 15` | `SK17J150` | alias only | Pasiphae | 5 | 29 | `JMRDS04`, `j17E56a`, `j1c137a`, `j2c056b`, `je15222` | — | — |
-| `S/2017 J 6` | `J067S` | alias only | Pasiphae | 4 | 24 | `C3zc1Kh` | — | — |
 | `S/2017 J 8` | `J069S` | alias only | Carme | 4 | 27 | `j31r113a26` | — | — |
-| `S/2018 J 5` | `SK18J050` | alias only | Carme | 3 | 18 | `jw14908` (2018-05-12, 2018-05-19 only) | — | — |
 | `S/2021 J 2` | `SK21J020` | alias only | Ananke (Core Ananke) | 3 | 21 | `j3c101b` | — | — |
 
 ---
