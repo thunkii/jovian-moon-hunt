@@ -1,16 +1,17 @@
-"""Read ground-based ADES optical measurements for external candidate updates."""
+"""Read ground-based ADES and local ITF measurements for external candidate updates."""
 
 from __future__ import annotations
 
 import csv
 from datetime import datetime
+import hashlib
 import math
 from pathlib import Path
 import re
 
 from .ades import (
     CANONICAL_COLUMNS, CORE_COLUMNS, MPC80_ASTCAT_TO_ADES, MPC80_MODE_TO_ADES,
-    iso_to_mjd, unpack_mpc80_designation,
+    iso_to_mjd, parse_mpc80_lines, unpack_mpc80_designation,
 )
 from .mpc import format_mpc80_line
 
@@ -140,9 +141,49 @@ def read_candidates(path: Path) -> dict[str, list[dict[str, str]]]:
     return groups
 
 
+def read_itf(path: Path, tags: set[str]) -> tuple[dict[str, list[dict[str, str]]], str]:
+    """Select exact MPC80 designations in one pass over a local, possibly annotated ITF."""
+    groups = {tag: [] for tag in tags}
+    wanted = {tag.encode("ascii"): tag for tag in tags}
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for n, raw in enumerate(stream, 1):
+            digest.update(raw)
+            tag = wanted.get(raw[:12].strip())
+            if tag is None:
+                continue
+            try:
+                line = raw.rstrip(b"\r\n").decode("ascii")
+                if not re.fullmatch(r"[ -~]{80}", line):
+                    raise ValueError("expected an 80-column MPC80 record")
+                if line[12] not in " *" or line[14] not in _MODE.values() or line[72:77].lower() == "synth":
+                    raise ValueError("expected a ground-based optical observation")
+                # The exporter converts sexagesimal fields arithmetically, so
+                # check component ranges here (e.g. 81 arcminutes is not valid).
+                if (not re.fullmatch(r"\d{4} \d\d \d\d\.\d+ *", line[15:32])
+                        or not re.fullmatch(r"(?:[01]\d|2[0-3]) [0-5]\d [0-5]\d(?:\.\d+)? *", line[32:44])
+                        or not re.fullmatch(r"[+-]\d\d [0-5]\d [0-5]\d(?:\.\d+)? *", line[44:56])):
+                    raise ValueError("invalid MPC80 date or coordinates")
+                rows, _ = parse_mpc80_lines([line])
+                row = rows[0]
+                _validate(row)
+                # Conversion to ADES rounds times/angles and drops program codes.
+                # Keep the original for fitting and export, not a round trip.
+                row["_mpc80"] = line
+                groups[tag].append(row)
+            except ValueError as exc:
+                raise ValueError(f"{path}:{n}: {tag}: {exc}") from exc
+    missing = sorted(tag for tag, rows in groups.items() if not rows)
+    if missing:
+        raise ValueError(f"{path}: missing ITF tracklets: {missing}")
+    return groups, digest.hexdigest()
+
+
 def mpc_line(row: dict[str, str], name: str) -> str:
     """Project a validated input row to MPC80 under a reviewed candidate name."""
     _check_name(name)
+    if "_mpc80" in row:
+        return f"{name:>12}" + row["_mpc80"][12:]
     line = format_mpc80_line(
         name, iso_to_mjd(row["obsTime"]), float(row["ra"]), float(row["dec"]),
         stn=row["stn"], cat=_CATALOG[row["astCat"]], note=row.get("notes") or " ",

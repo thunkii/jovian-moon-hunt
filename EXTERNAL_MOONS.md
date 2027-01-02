@@ -2,7 +2,7 @@
 
 Use [`pipelines/update_external_moons.py`](pipelines/update_external_moons.py) for **one public report at a time**. A report may contain multiple candidates, observatories and files. You can also add positions to an existing external candidate. The pipeline fits the complete arcs locally; it does not import a source’s orbit as a solution.
 
-Use a clean checkout and the [Python 3.10+ environment](REPLICATION.md#environment-setup), with `cc` (C99 and libm; e.g. Xcode Command Line Tools or GCC) on macOS/Linux. Run from the repository root with the environment activated. No private `work/` files, network access or precompiled integrator are needed within the bundled dates.
+Use a clean checkout and the [Python 3.10+ environment](REPLICATION.md#environment-setup), with `cc` (C99 and libm; e.g. Xcode Command Line Tools or GCC) on macOS/Linux. Run from the repository root with the environment activated. No network access or precompiled integrator is needed within the bundled dates. ADES-only imports need no private `work/` files. To import ITF positions directly, supply a local MPC80 file.
 
 ## Quick start
 
@@ -91,21 +91,47 @@ This object is already in the catalog, so the example should report ten shared m
 ```
 
 - Keys are the public IDs (letters, digits, `-`, `_`, `.`; start with a letter or digit). `rows` defaults to the key itself. Nightly suffixes are **not** guessed or promoted to independent ITF aliases.
-- `itf` maps each **verified** ITF ID to the UTC time of its first valid matching observation. Earliest time wins, regardless of order; exclude archival precoveries. An explicit `{}` means no match. These entries describe identities, **not** extra astrometry: include any distinct additional ITF positions in the input tables and group their `trkSub` values in `rows`.
+- `itf` maps each **verified** ITF ID to the UTC time of its first valid matching observation. Earliest time wins, regardless of order; exclude archival precoveries. An explicit `{}` means no match. These entries describe identities, **not** extra astrometry. To include tracklet measurements, use `itf_rows` below or supply them as ADES in `rows`, not both.
 - `target` is the current primary name of an existing external candidate. Supply it explicitly for new measurements, even if the new public ID is identical. This refits the master observations plus the additions. Omit `itf` if there are no new matches. If supplying new ITF IDs, include the current primary and its first matched time too. An earlier primary, a public-only candidate’s first ITF identification, a cross-source merger, or a published/JMRD recovery needs separate identity review; this command does not rename or merge catalog objects.
 - Optional `seed`: six numbers `[x,y,z,vx,vy,vz]`, Jupiter-system-relative ICRF, AU and AU/day, **JD 2460676.5 TDB**. Use if the blind search fails; it is refined against all positions. An extension otherwise starts from the previous state. `H_V` is an optional positive absolute magnitude override; otherwise use the median H–G estimate (`G=0.15`) or previous value if no usable photometry. Diameters assume 4% albedo.
 - Review automatic osculating-element family assignments against the means. Optional `group` is `Himalia`, `Carpo`, `Other Prograde`, `Ananke`, `Pasiphae` or `Carme`. Optional Ananke `subgroup` is `Core Ananke`, `Euporie`, `Iocaste`, `Hermippe` or `null`. Existing labels are retained unless overridden. Set overrides before installing: a replay with no new measurements does not change metadata.
 
+## Pulling tracklets from a local ITF
+
+Keep only the author's positions in the ADES table. For example, with the ten EMv81 measurements in `emv81.psv`, save this as `report.json`:
+
+```json
+{
+  "EMv81": {
+    "rows": ["EMv81a", "EMv81b", "EMv81c", "EMv81d", "EMv81e"],
+    "itf_rows": ["j3124c3"]
+  }
+}
+```
+
+```bash
+python pipelines/update_external_moons.py emv81.psv --metadata report.json \
+  --itf-file work/ITF_moons_2026-12-22.txt \
+  --credit 'Skydex (Eric Magvas)' --url https://skydex.org/jupiter-moon-candidate-emv81
+```
+
+Use your own local path. This example pulls two positions from station `269` and should skip all 12 exposures on replay. No conversion or hand-entered tracklet time is needed.
+
+- `itf_rows` selects **all** records with each exact, case-sensitive ID in columns 1–12. Only request verified linkages. Each ID can be requested once per batch. Missing IDs or malformed matching records stop the import; unrelated records and notes are ignored. If only some rows are appropriate, use a reviewed MPC80 extract.
+- The earliest observation of each selected tracklet supplies its `itf` date. You can still use `itf` for other identity-only links. If you also give a selected ID's date, it must agree within one second; the file date wins. The existing primary-name and `target` rules still apply.
+- Use `"rows": []` for a candidate with only ITF additions. Omit the positional ADES arguments if the whole batch is ITF-only. `--itf-names` does **not** request local observations.
+- Only the designation is rewritten in each retained MPC80 record. The pipeline preserves the original precision, flags and catalog code, assigns no invented uncertainties, and records `itf_rows` and the local file's `itf_sha256` in `external_updates`. Keep that input snapshot for replay.
+
 ## Choosing a reduction
 
-For an exposure measured both by Magvas and in a verified ITF tracklet, use the ITF position. **Exception:** keep the better reduction for pre-2018 Sheppard astrometry, which can be off by about 1″. Check who measured the tracklet, not just the telescope or observation date. Compare every frame in a stack, not just its reference time. Omit the overlapping stack if using the tracklet. Supply the selected measurements, not both alternatives: an `itf` mapping identifies the object but does not fetch or substitute positions.
+For an exposure measured both by Magvas and in a verified ITF tracklet, use the ITF position. **Exception:** keep the better reduction for pre-2018 Sheppard astrometry, which can be off by about 1″. Check who measured the tracklet, not just the telescope or observation date. Compare every frame in a stack, not just its reference time. Omit the overlapping stack if using the tracklet. Supply the selected measurements, not both alternatives. For overlapping exposures, existing catalog rows win, then requested `itf_rows`, then new ADES rows. An `itf` mapping alone never fetches or substitutes positions.
 
 The [replacement table](data/astrometry/itf_replacements.csv) prevents the December 2026 superseded stacks from re-entering on replay. For any new replacement of already fitted positions, review the affected arc and uncertainty rows separately; this importer only adds measurements.
 
 ## What gets checked and generated
 
 1. Check aliases against the catalog and [crosswalk](catalog/TRACKLET_CROSSWALK.md). Screen repeated exposures within two seconds at the same station (also `807`/`W84` and `568`/`T09`/`T14`). For the same object and positions within 3″, the existing or first reduction wins. Conflicts or a close overlap with another object stop the batch. **Review image stacks manually**: shared frames with different mean times can evade this check. The pipeline neither searches the entire ITF nor establishes discovery priority.
-2. Fit the stored MPC80 positions (six decimal places of day, millisecond of RA time, hundredth of an arcsecond in Dec). Require at least four observations, two oppositions separated by a gap >120 days, a bound full-rank fit, 2D RMS ≤1″ and peak residual ≤3″. No clipping. Per-row uncertainties and correlations are preserved for export, not used as weights. Close matches to other master states at the 2025 epoch (within 0.002 AU **and** 0.00003 AU/day) require review. This screen cannot prove an identification or uniqueness.
+2. Fit the stored MPC80 positions (native precision for ITF; six decimal places of day, millisecond of RA time, hundredth of an arcsecond in Dec for ADES). Require at least four observations, two oppositions separated by a gap >120 days, a bound full-rank fit, 2D RMS ≤1″ and peak residual ≤3″. No clipping. Per-row uncertainties and correlations are preserved for export, not used as weights. Close matches to other master states at the 2025 epoch (within 0.002 AU **and** 0.00003 AU/day) require review. This screen cannot prove an identification or uniqueness.
 3. Integrate each changed orbit for 1,000 years with the catalog’s fourth-order Yoshida model. Reject unstable trajectories. Unchanged fits and means are retained. A successful fit and survival check are **not** MPC confirmation.
 4. Rebuild the master and external MPC80/ADES files, uncertainty sidecar, epoch and mean JSON/CSV, mean Markdown, source table and totals, crosswalk CSV/Markdown, viewer atlas, standalone Jupiter viewer and launcher. Family plots read the mean catalog directly. Each affected master JSON row records `external_updates` with credit, URL, input SHA-256 hashes, labels, mappings, supplied overrides and counts. Replaying unchanged positions does not add records, uncertainty rows or credits.
 

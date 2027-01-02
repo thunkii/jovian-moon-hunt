@@ -11,6 +11,7 @@ from unittest.mock import patch
 import numpy as np
 from astropy.time import Time
 
+from jovian_moons.ades_input import mpc_line, read_candidates
 from jovian_moons.config import REPO_ROOT
 from jovian_moons.dynamics import EPOCH_COMMON_JD, JupDynamics
 from jovian_moons.long_term import el_to_icrf
@@ -24,6 +25,7 @@ class ExternalUpdateTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.table = self.root / "report.psv"
         self.metadata = self.root / "spec.json"
+        self.itf = self.root / "local.mpc"
         self.cli = [str(self.table), "--credit", "Test observers", "--url", "https://example.org/report"]
         self.header = "trkSub|mode|stn|obsTime|ra|dec|astCat|mag|band|rmsRA|rmsDec|rmsCorr"
 
@@ -65,6 +67,50 @@ class ExternalUpdateTest(unittest.TestCase):
         args.url = "javascript:alert(1)"
         with self.assertRaisesRegex(ValueError, "HTTPS"):
             ext.batches(args)
+
+    def test_itf_selection_and_dates(self):
+        self.table.write_text(self.header + "\nTestA|CCD|568|2003-02-01T00:00:00Z|0|2|Gaia3|23|r|||\n")
+        first = "     Early  *7C2022 08 30.17940 00 20 47.316+01 07 41.45         24.0 rV     807"
+        second = first.replace("*7", " 7").replace(".17940", ".18956")
+        later = first.replace("Early  ", "Later77").replace("2022", "2023")
+        self.itf.write_text("\r\n".join(["# notes", first.replace("Early", "early"), second,
+                                        "     Early9    unrelated", later, first]))
+        refs = {"itf_rows": ["Later77", "Early"], "itf": {"Other": "2024-01-01T00:00:00Z"}}
+        args = self.args({"TestA": refs}, "--itf-file", str(self.itf))
+        (name, _, spec, rows), = ext.batches(args)
+        self.assertEqual(name, "Early")  # not the ADES precovery or first file entry
+        self.assertEqual(spec["itf"][name], "2022-08-30T04:18:20.2Z")
+        self.assertEqual(set(spec["itf"]), {"Early", "Later77", "Other"})
+        self.assertEqual(spec["itf_sha256"], ext.digest(self.itf))
+        self.assertEqual(len(rows), 4)
+        self.assertEqual([mpc_line(r, name) for r in rows[:3]],
+                         [f"{name:>12}" + l[12:] for l in (first, second, later)])
+        args = self.args({"TestA": {"rows": [], "itf_rows": ["Early"]}}, "--itf-file", str(self.itf))
+        args.tables = []
+        self.assertEqual(len(ext.batches(args)[0][-1]), 2)
+
+    def test_bad_itf_requests_fail_closed(self):
+        self.table.write_text(self.header + "\nTestA|CCD|568|2021-01-01T00:00:00Z|0|2|Gaia3|23|r|||\n")
+        good = "     Sample1*7C2022 08 30.17940 00 20 47.316+01 07 41.45         24.0 rV     807"
+        self.itf.write_text(good + "\n")
+        opt = ("--itf-file", str(self.itf))
+        spec = {"TestA": {"itf_rows": ["Sample1"]}}
+        with self.assertRaisesRegex(ValueError, "requires --itf-file"):
+            ext.batches(self.args(spec))
+        for bad, reason in [({"itf": {}}, "requires itf_rows"), ({"itf_rows": "Sample1"}, "must list"),
+                            ({"itf_rows": ["Sample"]}, "missing ITF"),
+                            ({"itf_rows": ["Sample1", "Sample1"]}, "repeated"),
+                            ({"itf_rows": ["Sample1"], "itf": {"Sample1": "2023-01-01T00:00:00Z"}}, "disagrees")]:
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, reason):
+                ext.batches(self.args({"TestA": bad}, *opt))
+        self.checkout()
+        before = self.snapshot()
+        for bad in [good[:-1], good.replace("+01 07", "+01 81"), good.replace("7C", "7S"),
+                    good.replace("V     ", "VSYNTH"), good.replace("08 30", "02 30")]:
+            self.itf.write_text(good + "\n" + bad + "\n")
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "local.mpc:2: Sample1"):
+                ext.update(self.root, self.args(spec, *opt, "--apply"))
+        self.assertEqual(self.snapshot(), before)
 
     def test_same_telescope_conflicts_and_known_objects(self):
         line = next(l for l in (REPO_ROOT / ext.EXTRA).read_text().splitlines() if l.endswith("W84"))
@@ -117,10 +163,16 @@ class ExternalUpdateTest(unittest.TestCase):
                     tag = f"N{i}a" if night < 58630 else f"N{i}b"
                     stamp = Time(night + dt, format="mjd").isot
                     rows.append(f"{tag}|CCD|T09|{stamp}Z|{ra:.7f}|{dec:.7f}|Gaia3|23.7|r|0.3|0.2|-0.01")
-        specs["New0"]["itf"] = {"LateItf": "2020-06-30T00:00:00Z", "FirstItf": "2019-05-27T00:00:00Z"}
-        self.table.write_text("\n".join([self.header, *rows[:-1], rows[0]]) + "\n")
+        specs["New0"]["itf"] = {"FirstItf": "2019-05-27T00:00:00Z"}
+        specs["New0"]["itf_rows"] = ["LateItf"]
+        # One ITF-only position and one shared with ADES. Do not transfer
+        # uncertainties from the skipped reduction to the ITF measurement.
+        self.table.write_text("\n".join([self.header, *rows[12:14]]) + "\n")
+        local = [mpc_line(r, "LateItf") for r in read_candidates(self.table)["N0b"]]
+        self.itf.write_text("\n".join(local) + "\n")
+        self.table.write_text("\n".join([self.header, *rows[:12], *rows[13:-1], rows[0]]) + "\n")
         preview = self.root / "preview"
-        changes = ext.update(self.root, self.args(specs, "--output", str(preview)))
+        changes = ext.update(self.root, self.args(specs, "--itf-file", str(self.itf), "--output", str(preview)))
         self.assertEqual(self.snapshot(), before)
         self.assertIn(ext.VIEW, changes)
         old_means = ext.read_json(self.root / (ext.MEAN + ".json"))["moons"]
@@ -137,9 +189,15 @@ class ExternalUpdateTest(unittest.TestCase):
         self.assertIn("https://example.org/report", (preview / ext.VIEW).read_text())
         psv = (preview / ext.MASTER).with_suffix(".psv").read_text().splitlines()
         correlated = [line for line in psv if "FirstItf" in line and "-0.01" in line]
-        self.assertEqual(len(correlated), 16)
+        self.assertEqual(len(correlated), 14)
+        new = next(m for m in proposed["moons"] if m["name"] == "FirstItf")
+        report = new["external_updates"][0]
+        self.assertEqual(report["itf_rows"], ["LateItf"])
+        self.assertEqual(report["itf_sha256"], ext.digest(self.itf))
+        self.assertEqual(report["added"], 16)
         for rel in changes:
             shutil.copy2(preview / rel, self.root / rel)
+        self.assertEqual(ext.update(self.root, self.args(specs, "--itf-file", str(self.itf), "--apply")), [])
         # A valid extension followed by a bad object must not install even the extension.
         snapshot = self.snapshot()
         broken = self.header + "\n" + rows[-1] + "\n" + rows[0].replace("N0a", "Fail1").replace("2017-", "2016-")

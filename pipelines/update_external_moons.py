@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a Jovian catalog update from external optical ADES tables. Preview by default."""
+"""Build a Jovian catalog update from ADES tables and optional local ITF tracklets. Preview by default."""
 from __future__ import annotations
 
 import argparse
@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from jovian_moons.ades import cal_to_mjd, iso_to_mjd, mpc80_ra_dec_to_deg
-from jovian_moons.ades_input import read_candidates, mpc_line
+from jovian_moons.ades_input import mpc_line, read_candidates, read_itf
 from jovian_moons.config import REPO_ROOT
 from jovian_moons.external_fit import fit_candidate
 from jovian_moons.long_term import compute_means, el_to_icrf
@@ -50,6 +50,28 @@ def unique_keys(pairs):
     return obj
 
 
+def selected_tracklets(specs, path):
+    """Only itf_rows requests observations; legacy itf mappings are identities."""
+    requested = set()
+    for public, spec in specs.items():
+        if not isinstance(spec, dict):
+            raise ValueError(f"{public}: expected a candidate metadata object")
+        tags = spec.get("itf_rows", [])
+        if not isinstance(tags, list):
+            raise ValueError(f"{public}: itf_rows must list ITF IDs")
+        for tag in tags:
+            if not isinstance(tag, str) or not re.fullmatch(r"[A-Za-z0-9]{1,8}", tag) or tag in requested:
+                raise ValueError(f"{public}: invalid or repeated itf_rows ID {tag!r}")
+            requested.add(tag)
+    if requested:
+        if not path:
+            raise ValueError("itf_rows requires --itf-file PATH")
+        return read_itf(path, requested)
+    if path:
+        raise ValueError("--itf-file requires itf_rows in --metadata")
+    return {}, None
+
+
 def batches(args):
     """Resolve nightly labels explicitly. An archival timestamp is not an ITF date."""
     if (not args.credit.strip() or re.search(r"[\x00-\x1f|`\[\]<>]", args.credit)
@@ -72,15 +94,19 @@ def batches(args):
         # The reviewed primary need not be the label of the oldest image.
         # A table alone cannot supply an ITF date for archival precoveries.
         specs = {tag: {} for tag in groups}
+    local, itf_hash = selected_tracklets(specs, args.itf_file)
+    if not groups and not local:
+        raise ValueError("Supply ADES tables or select itf_rows in --metadata")
     used, primaries = set(), set()
     result = []
-    allowed = {"itf", "rows", "target", "seed", "H_V", "group", "subgroup"}
+    allowed = {"itf", "itf_rows", "rows", "target", "seed", "H_V", "group", "subgroup"}
     for public, spec in specs.items():
         if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", public)
-                or not isinstance(spec, dict) or spec.keys() - allowed):
+                or spec.keys() - allowed):
             raise ValueError(f"Invalid candidate key or metadata fields for {public!r}")
         tags = spec.get("rows", [public])
-        if not isinstance(tags, list) or not tags:
+        refs = spec.get("itf_rows", [])
+        if not isinstance(tags, list) or not (tags or refs):
             raise ValueError(f"{public}: rows must list the input trkSub values")
         positions = []
         for tag in tags:
@@ -90,10 +116,10 @@ def batches(args):
             positions.extend(groups[tag])
         itf = spec.get("itf", {})
         target = spec.get("target")
-        if not isinstance(itf, dict) or (args.metadata and not target and "itf" not in spec):
+        if not isinstance(itf, dict) or (args.metadata and not target and not refs and "itf" not in spec):
             raise ValueError(f"{public}: supply confirmed ITF IDs and first UTC times, or an existing target")
         times = {}
-        for tag in ([public] if args.itf_names else itf):
+        for tag in ([public] if args.itf_names else [*itf, *refs]):
             if (not re.fullmatch(r"[A-Za-z0-9]{1,8}", tag)
                     or re.fullmatch(r"(?:EMv|JMRD)\d+|J\d{3}S|SK\d{2}[JSU]\d{2}[A-Z0-9]|S0[23]B\d{3}", tag)):
                 raise ValueError(f"{public}: invalid ITF ID {tag!r}")
@@ -102,6 +128,19 @@ def batches(args):
                 raise ValueError(f"{public}: invalid ITF ID or UTC time for {tag!r}")
             datetime.fromisoformat(stamp[:-1])
             times[tag] = iso_to_mjd(stamp)
+        if refs:
+            spec["itf"] = itf
+            spec["itf_sha256"] = itf_hash
+        for tag in refs:
+            observations = local[tag]
+            positions.extend(observations)
+            first = min(observations, key=lambda r: iso_to_mjd(r["obsTime"]))["obsTime"]
+            # Existing identity mappings may be rounded to whole seconds.
+            if tag in times and abs(times[tag] - iso_to_mjd(first)) * 86400 > 1:
+                raise ValueError(f"{public}: {tag} first ITF time disagrees with --itf-file")
+            itf[tag] = first
+            times[tag] = iso_to_mjd(first)
+            print(f"{public}: {tag} · {len(observations)} ITF rows from {first}")
         if target is not None and (not isinstance(target, str) or not target):
             raise ValueError(f"{public}: invalid target")
         name = target or (min(times, key=times.get) if times else public)
@@ -118,7 +157,10 @@ def batches(args):
                 if (not isinstance(values, list) or len(values) != (6 if key == "seed" else 1)
                         or not all(type(x) in (int, float) and math.isfinite(x) for x in values)):
                     raise ValueError(f"{public}: invalid {key}")
-        result.append((name, public, spec, sorted(positions, key=lambda r: iso_to_mjd(r["obsTime"]))))
+        # Existing exposures win, then requested ITF reductions, then ADES.
+        # The complete arc is sorted chronologically before the fit.
+        positions.sort(key=lambda r: ("_mpc80" not in r, iso_to_mjd(r["obsTime"])))
+        result.append((name, public, spec, positions))
     if used != groups.keys():
         raise ValueError(f"Unassigned trkSub values: {sorted(groups.keys() - used)}")
     return result
@@ -274,7 +316,7 @@ def build(root, args):
                       itf=itf, public_only=not previous and not itf and not args.itf_names,
                       trkSub=sorted({r["trkSub"] for r in rows}), sha256=hashes,
                       received=len(rows), added=len(additions))
-        for key in ("seed", "H_V", "group", "subgroup"):
+        for key in ("itf_rows", "itf_sha256", "seed", "H_V", "group", "subgroup"):
             if key in spec:
                 report[key] = spec[key]
         if args.vectors:
@@ -345,13 +387,14 @@ def update(root, args):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__, epilog="See EXTERNAL_MOONS.md for naming and metadata examples.")
-    p.add_argument("tables", type=Path, nargs="+", help="ADES optical PSV or CSV tables from one report")
+    p.add_argument("tables", type=Path, nargs="*", help="ADES optical PSV or CSV tables from one report")
     p.add_argument("--credit", required=True, help="source or author for SOURCES.md and viewer links")
     p.add_argument("--url", required=True, help="HTTPS report URL")
     identity = p.add_mutually_exclusive_group(required=True)
     identity.add_argument("--public-names", action="store_true", help="no ITF match: each trkSub is one public candidate ID")
     identity.add_argument("--itf-names", action="store_true", help="each trkSub is already the earliest confirmed ITF name of a separate candidate")
     identity.add_argument("--metadata", type=Path, help="JSON identities, ITF dates, grouping and optional fit inputs")
+    p.add_argument("--itf-file", type=Path, help="local MPC80 file for itf_rows in --metadata")
     p.add_argument("--vectors", type=Path, help="alternative Horizons vector .npz for fits outside the bundled interval")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true", help="install after all validation and generation succeeds")
