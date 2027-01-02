@@ -1,10 +1,10 @@
-# 1,000-Year Mean Orbital Elements — All `215` Multi-Opposition Jovian Moons
+# 1,000-Year Mean Orbital Elements — All `216` Multi-Opposition Jovian Moons
 
-- **Window:** `2025–3025` (`1,000 yr` from `2025-01-01 00:00 TDB`, `JD 2460676.5`). **All `215/215` moons survived bound.**
+- **Window:** `2025–3025` (`1,000 yr` from `2025-01-01 00:00 TDB`, `JD 2460676.5`). **All `216/216` moons survived bound.**
 - **Regular moons (`8`):** 4th-order Yoshida, `h=0.02 d` (`samp=2.0 d`), mutually gravitating Galileans + Jupiter `J2`/`J4` + solar tide.
-- **Irregular moons (`207`):** 4th-order Yoshida, `h_out=2.0 d` (`samp=4.0 d`, `1 d` inside `12 Mkm`, `0.5 d` inside `7 Mkm`, `1/32 d` microsteps inside `4 Mkm`/near moon), Galilean quadrupole outside `12 Mkm`, explicit moving Ganymede + Callisto and Io/Europa quadrupole inside, Jupiter `J2`/`J4`, and full Sun + Saturn + Uranus + Neptune tides.
+- **Irregular moons (`208`):** 4th-order Yoshida, `h_out=2.0 d` (`samp=4.0 d`, `1 d` inside `12 Mkm`, `0.5 d` inside `7 Mkm`, `1/32 d` microsteps inside `4 Mkm`/near moon), Galilean quadrupole outside `12 Mkm`, explicit moving Ganymede + Callisto and Io/Europa quadrupole inside, Jupiter `J2`/`J4`, and full Sun + Saturn + Uranus + Neptune tides.
 - **Planes:** `i_jorb` = inclination to **Jupiter's instantaneous orbital plane** (standard for irregular moons); `i_ecl` = J2000 ecliptic; `i_eq` = Jupiter's equator (regular moons).
-- **`H_V` & Diameter:** Regular moon `H_V` from JPL SSD; irregular moon `H_V` from a supplied estimate or median IAU H–G (`G=0.15`) V-band absolute magnitude from observations (`SatObs.txt.gz` / JMRD / extended / unpublished). Diameters = `2 * radius_km` for the `16` moons with measured radii in `data/orbits/known_moons_elements.json`, and `D = (1329 / sqrt(0.04)) * 10^(-H_V/5)` km (assumed `p_V = 0.04`) for the remaining `199` irregular moons.
+- **`H_V` & Diameter:** Regular moon `H_V` from JPL SSD; irregular moon `H_V` from a supplied estimate or median IAU H–G (`G=0.15`) V-band absolute magnitude from observations (`SatObs.txt.gz` / JMRD / extended / unpublished). Diameters = `2 * radius_km` for the `16` moons with measured radii in `data/orbits/known_moons_elements.json`, and `D = (1329 / sqrt(0.04)) * 10^(-H_V/5)` km (assumed `p_V = 0.04`) for the remaining `200` irregular moons.
 
 ## Convergence Check (`h_out=2.0 d` vs `1.0 d`, `1,000 yr`)
 
@@ -22,7 +22,7 @@
 |---|---:|---|---|---|---|---|
 | Inner | 4 | 0.129–0.222 | 0.0045–0.0172 | 3.12–3.21 | 7.10–12.00 | 16.4–167.0 |
 | Galilean | 4 | 0.422–1.883 | 0.0018–0.0093 | 2.66–3.12 | -2.09–-1.05 | 3121.6–5262.4 |
-| Himalia | 16 | 11.104–12.258 | 0.1016–0.2365 | 27.62–29.23 | 7.92–17.53 | 2.07–170.0 |
+| Himalia | 17 | 11.104–12.258 | 0.1016–0.2365 | 27.62–29.23 | 7.92–17.53 | 2.07–170.0 |
 | Carpo | 6 | 16.338–19.222 | 0.1961–0.4847 | 34.56–53.10 | 16.30–17.50 | 2.10–3.65 |
 | Other Prograde | 1 | 7.397–7.397 | 0.2519–0.2519 | 44.40–44.40 | 13.08–13.08 | 16.1–16.1 |
 | Ananke | 42 | 19.272–21.764 | 0.1039–0.2915 | 144.15–155.45 | 11.80–18.34 | 1.43–20.0 |
@@ -51,7 +51,7 @@
 | `Ganymede` | -2.09 | 5262.4 | 1.07082 | 7.1591 | 0.00182 (0.00001–0.00345) | 0.202 | 3.030 | 2.129 | 1.06714–1.07466 |
 | `Callisto` | -1.05 | 4820.6 | 1.88322 | 16.6971 | 0.00732 (0.00647–0.00824) | 0.510 | 2.659 | 1.787 | 1.86744–1.89976 |
 
-## Himalia (`16`)
+## Himalia (`17`)
 
 | Moon | Src | `H_V` | `D` (km) | `<a>` (Mkm) | `<P>` (d) | `<e>` (`min–max`) | `<i_jorb>` (`min–max`) | `<i_ecl>` | `q_min`–`Q_max` | `P_node` (yr) | `P_peri` (yr) | `lib` |
 |---|---|---:|---:|---:|---:|---|---|---:|---|---:|---:|---:|
@@ -69,6 +69,7 @@
 | `as09c2b` | unpub | 16.95 | 2.71 | 11.905 | 265.4 | 0.134 (0.090–0.179) | 28.30 (27.2–29.3) | 28.20 | 9.78–14.07 | -282 | 128 | 0.45 |
 | `j4c032a` | unpub* | 17.17 | 2.45 | 11.973 | 267.6 | 0.102 (0.065–0.138) | 28.30 (27.4–29.1) | 28.40 | 10.32–13.68 | -287 | 128 | 0.44 |
 | `j3c139b` | unpub | 17.53 | 2.07 | 11.907 | 265.4 | 0.220 (0.158–0.286) | 28.07 (26.5–29.6) | 28.10 | 8.49–15.33 | -256 | 123 | 0.43 |
+| `j3124c3` | unpub | 17.53 | 2.07 | 11.992 | 268.3 | 0.206 (0.144–0.270) | 28.78 (27.3–30.2) | 28.83 | 8.75–15.25 | -259 | 125 | 0.44 |
 | `Dia` | pub* | 16.23 | 3.77 | 12.258 | 277.3 | 0.233 (0.164–0.305) | 28.81 (27.0–30.5) | 28.80 | 8.50–16.01 | -242 | 117 | 0.44 |
 | `JMRD223` | JMRD | 17.34 | 2.26 | 12.254 | 277.1 | 0.236 (0.167–0.309) | 28.93 (27.1–30.7) | 28.96 | 8.45–16.05 | -241 | 118 | 0.46 |
 

@@ -1,14 +1,14 @@
 # External Public Moon Candidate Sources
 
-This document attributes the **62 additional multi-opposition Jovian irregular moon candidates** discovered or linked by other researchers and shared publicly, plus **four additional ITF + archival linkages** found in this project (`S229424`, `j4c0371`, `j1c0071`, `jw14948`; pending collaborator review). They are included in:
+This document attributes the **63 additional multi-opposition Jovian irregular moon candidates** discovered or linked by other researchers and shared publicly, plus **four additional ITF + archival linkages** found in this project (`S229424`, `j4c0371`, `j1c0071`, `jw14948`; pending collaborator review). They are included in:
 
 - **Orbit explorer (marked with squares `■`):** [`viz/jupiter_jmrd_3d_orbits.html`](viz/jupiter_jmrd_3d_orbits.html) (both 3D Orbits and 2D Polar Atlas)
-- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) (`1443` lines, `1378` records, `66` blocks, 80-column MPC format)
+- **Astrometry copy:** [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) (`1456` lines, `1390` records, `67` blocks, 80-column MPC format)
 - **Catalog & 1,000-yr mean elements:** [`catalog/`](catalog/) ([`multi_opp_moons_catalog.csv`](catalog/multi_opp_moons_catalog.csv), [`multi_opp_moons_catalog.json`](catalog/multi_opp_moons_catalog.json), [`mean_elements_1000yr.csv`](catalog/mean_elements_1000yr.csv), [`mean_elements_1000yr.json`](catalog/mean_elements_1000yr.json), [`MEAN_ELEMENTS_1000YR.md`](catalog/MEAN_ELEMENTS_1000YR.md))
 
 ---
 
-## Summary Table (66 Candidates)
+## Summary Table (67 Candidates)
 
 Local names use the earliest ITF tracklet by matching observation time, excluding archival precoveries. The [crosswalk](catalog/TRACKLET_CROSSWALK.md) keeps all `EMv` designations as public aliases. `JMRDS07` and `JMRDS27` are survey tracklet names here, not changes in discovery credit. `as09c2b` and `S229424` were previously listed as `K1054c1` and `JMRDS12`, respectively.
 
@@ -80,6 +80,7 @@ Local names use the earliest ITF tracklet by matching observation time, excludin
 | `S2711826` | `EMv57` | Carme | 4 | 13 | 5200.2 | 2010-09–2024-12 | 0.351″ | 18.17 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j1c130a` | `EMv63` | Carme | 5 | 16 | 8363.3 | 2002-01–2024-12 | 0.244″ | 17.72 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
 | `j2c016b` | `EMv66` | Ananke (Core Ananke) | 4 | 18 | 2838.9 | 2017-02–2024-12 | 0.167″ | 17.62 | [Skydex (E. M. Magvas)](https://skydex.org/jupiter-forty-one-moon-candidates) |
+| `j3124c3` | `EMv81` | Himalia | 5 | 12 | 8363.8 | 2003-02–2026-01 | 0.223″ | 17.53 | [Skydex (Eric Magvas)](https://skydex.org/jupiter-moon-candidate-emv81) |
 
 ---
 
@@ -178,9 +179,9 @@ The local fits use the published ICRF states as initial guesses for full-arc N-b
 **Cautions from the reports.** The original `EMv17` and `EMv66` arcs covered only 2017–19; the joint fits extend to 2023 and 2024 respectively. `EMv40` and `EMv41` need 2018 to distinguish orbit solutions. The author’s Dec 31 notes flag `EMv44` (2003-02-28), `EMv53` (2010-10-02), `EMv60` (2019-09-01) and the first `EMv66` position on 2018-04-13. The `EMv53` stacks are replaced by `JMRDS07` positions; the other flagged measurements are retained as published.
 
 ## Astrometry & Fit Notes
-- [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) contains the combined astrometry for all 66 candidates under their local names (`1443` lines, `1378` non-blank 80-column MPC records across 66 blocks).
+- [`data/astrometry/extra_unpublished_moons.mpc`](data/astrometry/extra_unpublished_moons.mpc) contains the combined astrometry for all 67 candidates under their local names (`1456` lines, `1390` non-blank 80-column MPC records across 67 blocks).
 - For **`j17E09a`**, **`j17W29a`**, and **`j17W59b`**, the catalog orbits and 1,000-year mean elements also incorporate additional public MPC ITF observations overlapping those tracklets (bringing their December 2026 fitted counts to `34`, `40`, and `43` observations, respectively).
-- All 66 orbits were fit locally (common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
+- All 67 orbits were fit locally (common epoch `2025-01-01 00:00 TDB`, `JD 2460676.5`) and integrated for 1,000 years (`2025–3025`) to obtain mean elements.
 
 ## Additional Archival Extensions (Published Moons)
 

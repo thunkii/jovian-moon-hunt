@@ -1005,3 +1005,13 @@ jmrd_recoveries.mpc,JMRD243,W84,2018 05 12.13916114 54 37.685-16 14 15.67,0.086,
 jmrd_recoveries.mpc,JMRD243,W84,2018 05 12.16110814 54 37.038-16 14 13.50,0.089,0.089,,magvas_EMv67
 jmrd_recoveries.mpc,JMRD243,W84,2019 08 31.98804416 46 47.276-21 20 02.52,0.145,0.145,,magvas_EMv67
 jmrd_recoveries.mpc,JMRD243,W84,2019 09 01.01839716 46 47.717-21 20 04.40,0.175,0.175,,magvas_EMv67
+extra_unpublished_moons.mpc,j3124c3,T14,2003 02 27.34189608 47 18.689+19 25 18.05,0.129,0.129,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,T14,2003 02 27.35699908 47 18.250+19 25 19.88,0.090,0.090,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,T14,2003 02 28.43234908 46 49.478+19 26 58.39,0.162,0.162,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,T14,2003 02 28.44736308 46 49.065+19 26 59.64,0.146,0.146,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,W84,2017 03 26.28670313 13 13.704-05 43 18.74,0.198,0.198,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,W84,2017 03 26.32964913 13 12.279-05 43 11.46,0.198,0.198,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,W84,2018 05 12.15010915 05 53.407-15 53 57.92,0.168,0.168,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,W84,2018 05 12.17204215 05 52.808-15 53 54.95,0.098,0.098,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,W84,2022 08 30.17940800 26 06.533+00 50 42.88,0.147,0.147,,external_EMv81
+extra_unpublished_moons.mpc,j3124c3,W84,2022 08 30.18956500 26 06.218+00 50 41.15,0.199,0.199,,external_EMv81
